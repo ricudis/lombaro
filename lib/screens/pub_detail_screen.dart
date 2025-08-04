@@ -38,39 +38,47 @@ class _PubDetailScreenState extends State<PubDetailScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.pub.name),
-        backgroundColor: Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            onPressed: () => _showEditPubDialog(context),
-            tooltip: 'Edit Pub',
+    return Consumer<AppProvider>(
+      builder: (context, provider, child) {
+        // Get the current pub data from the provider
+        final currentPub = provider.pubs.firstWhere(
+          (p) => p.id == widget.pub.id,
+          orElse: () => widget.pub,
+        );
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(currentPub.name),
+            backgroundColor: Theme.of(context).primaryColor,
+            foregroundColor: Colors.white,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit),
+                onPressed: () => _showEditPubDialog(context),
+                tooltip: 'Edit Pub',
+              ),
+            ],
+            bottom: TabBar(
+              controller: _tabController,
+              tabs: const [
+                Tab(text: 'Info'),
+                Tab(text: 'Menu'),
+                Tab(text: 'History'),
+              ],
+            ),
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Info'),
-            Tab(text: 'Menu'),
-            Tab(text: 'History'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildInfoTab(),
-          _buildMenuTab(),
-          _buildHistoryTab(),
-        ],
-      ),
-      floatingActionButton: Consumer<AppProvider>(
-        builder: (context, provider, child) {
-          if (provider.hasActiveVisit) {
-            if (provider.activeVisit?.pubId == widget.pub.id) {
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildInfoTab(),
+              _buildMenuTab(),
+              _buildHistoryTab(),
+            ],
+          ),
+                floatingActionButton: Consumer<AppProvider>(
+            builder: (context, provider, child) {
+              if (provider.hasActiveVisit) {
+                if (provider.activeVisit?.pubId == currentPub.id) {
               return FloatingActionButton.extended(
                 onPressed: () {
                   Navigator.of(context).push(
@@ -107,6 +115,8 @@ class _PubDetailScreenState extends State<PubDetailScreen>
           }
         },
       ),
+        );
+      },
     );
   }
 
@@ -396,6 +406,8 @@ class _PubDetailScreenState extends State<PubDetailScreen>
         switch (action) {
           case 'edit':
             provider.updatePub(pub).then((_) {
+              // Force the screen to rebuild with updated data
+              setState(() {});
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('${pub.name} updated successfully')),
               );
