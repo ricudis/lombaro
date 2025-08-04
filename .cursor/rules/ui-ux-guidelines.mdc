@@ -1,0 +1,189 @@
+# UI/UX Guidelines
+
+## Material Design Principles
+- Follow Material Design 3 guidelines
+- Use consistent spacing and typography
+- Implement proper color schemes and themes
+- Ensure accessibility and usability
+- Use appropriate elevation and shadows
+
+## Color Scheme
+- **Primary**: Blue (Theme.of(context).primaryColor)
+- **Success**: Green for positive actions (add, save)
+- **Warning**: Orange for tips and attention
+- **Error**: Red for destructive actions (delete)
+- **Info**: Purple for waitress-related actions
+- **Neutral**: Gray for disabled states
+
+## Typography
+- Use consistent font sizes throughout the app
+- Headers: 20-24px with bold weight
+- Body text: 14-16px with regular weight
+- Captions: 12px for secondary information
+- Ensure proper contrast ratios for readability
+
+## Layout Patterns
+
+### Screen Structure
+- Use `Scaffold` as the base layout
+- Implement proper `AppBar` with consistent styling
+- Use `SafeArea` for content padding
+- Implement responsive design for different screen sizes
+
+### Card Design
+- Use `Card` widgets for content grouping
+- Apply consistent elevation (2px default)
+- Use rounded corners (12px radius)
+- Include proper padding and margins
+
+### Button Design
+- Use `ElevatedButton` for primary actions
+- Use `TextButton` for secondary actions
+- Implement consistent button sizing
+- Use appropriate icons with buttons
+- Provide clear visual feedback on interaction
+
+## Navigation Patterns
+
+### App Bar Actions
+- **Edit**: Pencil icon for editing content
+- **Add**: Plus icon for creating new items
+- **Delete**: Trash icon for removing items
+- **Close**: X icon for closing dialogs
+- **Save**: Check icon for saving changes
+
+### Tab Navigation
+- Use `TabBar` for organizing related content
+- Implement proper tab indicators
+- Use descriptive tab labels
+- Maintain tab state appropriately
+
+## Dialog Patterns
+
+### Form Dialogs
+- Use `Dialog` with proper sizing
+- Implement form validation with error messages
+- Provide clear action buttons (Cancel/Save)
+- Use appropriate form field types
+- Handle keyboard interactions properly
+
+### Confirmation Dialogs
+- Use `AlertDialog` for confirmations
+- Provide clear action descriptions
+- Use appropriate button styling for actions
+- Implement proper dialog dismissal
+
+### Information Dialogs
+- Use `AlertDialog` for information display
+- Provide clear, concise messages
+- Use appropriate icons for message types
+- Implement proper dialog dismissal
+
+## Loading States
+
+### Loading Indicators
+- Use `CircularProgressIndicator` for loading states
+- Show loading indicators during data operations
+- Implement skeleton screens for content loading
+- Provide loading feedback for user actions
+
+### Empty States
+- Show appropriate messages for empty lists
+- Use descriptive text and icons
+- Provide action buttons when appropriate
+- Maintain consistent empty state design
+
+## User Feedback
+
+### Success Messages
+- Use `SnackBar` for success notifications
+- Provide clear, actionable messages
+- Use green color for success states
+- Auto-dismiss after appropriate duration
+
+### Error Messages
+- Use `SnackBar` for error notifications
+- Provide helpful error descriptions
+- Use red color for error states
+- Include retry options when appropriate
+
+### Validation Feedback
+- Show validation errors inline with form fields
+- Use red color for error states
+- Provide clear error descriptions
+- Clear errors when user starts typing
+
+### Real-time Updates
+- Provide immediate visual feedback after data changes
+- Update UI components automatically when data changes
+- Use reactive patterns for seamless user experience
+- Ensure no manual refresh is required after edits
+
+## Responsive Design
+
+### Screen Adaptations
+- Use `MediaQuery` for screen size detection
+- Implement flexible layouts with `Expanded` and `Flexible`
+- Use `ListView.builder` for scrollable content
+- Adapt dialog sizes for different screen sizes
+
+### Platform Considerations
+- Use platform-appropriate widgets when needed
+- Implement proper touch targets (44px minimum)
+- Consider platform-specific navigation patterns
+- Test on different device sizes
+
+## Accessibility
+
+### Screen Reader Support
+- Use semantic labels for interactive elements
+- Provide alternative text for images
+- Implement proper focus management
+- Use descriptive button labels
+
+### Visual Accessibility
+- Ensure proper color contrast ratios
+- Use appropriate font sizes
+- Implement proper touch target sizes
+- Provide visual indicators for interactive elements
+
+## Animation Guidelines
+
+### Transitions
+- Use smooth transitions for state changes
+- Implement appropriate animation durations
+- Use easing curves for natural motion
+- Avoid excessive animations that distract users
+
+### Micro-interactions
+- Provide subtle feedback for user actions
+- Use appropriate animation scales
+- Implement loading animations for async operations
+- Use animations to guide user attention
+
+## Icon Usage
+
+### Action Icons
+- **Add**: `Icons.add` for creating new items
+- **Edit**: `Icons.edit` for modifying content
+- **Delete**: `Icons.delete` for removing items
+- **Save**: `Icons.check` for saving changes
+- **Close**: `Icons.close` for closing dialogs
+
+### Category Icons
+- **Drinks**: `🍺` emoji for drink items
+- **Food**: `🍕` emoji for food items
+- **Services**: `👩‍💼` emoji for service items
+- **Waitress**: `Icons.person` for waitress-related actions
+- **Time**: `Icons.access_time` for duration displays
+
+### Status Icons
+- **Favorite**: `Icons.favorite` for favorite items
+- **Active**: `Icons.play_arrow` for active states
+- **Completed**: `Icons.check_circle` for completed actions
+- **Warning**: `Icons.warning` for warning states
+- **Error**: `Icons.error` for error states
+description:
+globs:
+alwaysApply: false
+---

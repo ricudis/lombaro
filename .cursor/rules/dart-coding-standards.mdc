@@ -1,0 +1,89 @@
+# Dart Coding Standards
+
+## File Organization
+- Use 2-space indentation (not tabs)
+- Maximum line length of 80 characters
+- Use trailing commas for better formatting
+- Group imports: dart imports, package imports, relative imports
+- Export all models through [models.dart](mdc:lib/models/models.dart)
+
+## Naming Conventions
+- **Classes**: PascalCase (e.g., `Pub`, `Waitress`, `Visit`)
+- **Variables**: camelCase (e.g., `pubName`, `visitDuration`)
+- **Constants**: lowerCamelCase (e.g., `defaultHourlyRate`)
+- **Files**: snake_case (e.g., `pub_detail_screen.dart`)
+- **Directories**: snake_case (e.g., `lib/models/`)
+
+## Null Safety
+- Use null safety throughout the codebase
+- Declare nullable types with `?` when appropriate
+- Use null-aware operators (`?.`, `??`, `??=`)
+- Provide default values for nullable parameters
+- Use `late` keyword sparingly and only when necessary
+
+## Documentation
+- Document all public APIs with dartdoc comments
+- Use `///` for documentation comments
+- Include parameter descriptions and return types
+- Document complex business logic
+- Provide examples for public methods
+
+## Error Handling
+- Use try-catch blocks for async operations
+- Provide meaningful error messages
+- Handle edge cases gracefully
+- Use `orElse` clauses for `firstWhere()` calls
+- Show user-friendly error messages via SnackBars
+- Use `debugPrint()` for production-safe logging
+- Import `package:flutter/foundation.dart` for debugPrint
+
+## Performance
+- Avoid unnecessary widget rebuilds
+- Use `const` constructors when possible
+- Minimize expensive operations in build methods
+- Use `ListView.builder` for large lists
+- Implement proper disposal in StatefulWidget
+
+## Code Style
+- Follow the official Dart style guide
+- Use `flutter_lints` for code quality
+- Run `flutter analyze` before committing
+- Use meaningful variable and function names
+- Keep functions small and focused
+
+## Model Classes
+- Make models immutable using `final` fields
+- Implement `toJson()` and `fromJson()` methods
+- Use factory constructors for creation
+- Include `copyWith()` methods for updates
+- Override `==` and `hashCode` for equality
+
+## Widget Guidelines
+- Use StatelessWidget when possible
+- Implement proper disposal in StatefulWidget
+- Use const constructors for static widgets
+- Extract reusable widgets to separate files
+- Follow the composition over inheritance principle
+
+## State Management
+- Use Provider pattern consistently
+- Keep business logic in providers
+- Use `Consumer<AppProvider>` for reactive updates
+- Call `notifyListeners()` after state changes
+- Avoid direct state manipulation in widgets
+- Implement reactive UI with Consumer widgets
+- Use `setState()` for local widget updates when needed
+
+## Form Handling
+- Use `flutter_form_builder` for all forms
+- Implement comprehensive validation
+- Provide clear error messages
+- Handle form submission properly
+- Use appropriate form field types
+
+## Testing
+- Write unit tests for business logic
+- Test model serialization/deserialization
+- Test provider state changes
+- Mock dependencies for isolated testing
+- Use meaningful test descriptions

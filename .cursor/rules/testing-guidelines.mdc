@@ -1,0 +1,192 @@
+# Testing Guidelines
+
+## Test Structure
+- Place tests in the `test/` directory
+- Use descriptive test file names (e.g., `pub_test.dart`)
+- Group related tests using `group()` blocks
+- Use descriptive test names that explain the expected behavior
+- Follow the AAA pattern: Arrange, Act, Assert
+
+## Unit Testing
+
+### Model Testing
+- Test model creation with factory constructors
+- Test `toJson()` and `fromJson()` serialization
+- Test `copyWith()` methods for immutability
+- Test equality and hashCode implementations
+- Test edge cases and null handling
+
+### Provider Testing
+- Test state changes in [AppProvider](mdc:lib/providers/app_provider.dart)
+- Mock [DataService](mdc:lib/services/data_service.dart) dependencies
+- Test business logic methods
+- Verify `notifyListeners()` calls
+- Test error handling scenarios
+
+### Service Testing
+- Test CRUD operations in [DataService](mdc:lib/services/data_service.dart)
+- Mock SharedPreferences for isolated testing
+- Test data persistence and retrieval
+- Test error handling and edge cases
+- Test sample data loading
+
+## Widget Testing
+
+### Screen Testing
+- Test [HomeScreen](mdc:lib/screens/home_screen.dart) rendering
+- Test [PubDetailScreen](mdc:lib/screens/pub_detail_screen.dart) navigation
+- Test [ActiveVisitScreen](mdc:lib/screens/active_visit_screen.dart) functionality
+- Test loading states and error handling
+- Test user interactions and callbacks
+
+### Dialog Testing
+- Test [PubFormDialog](mdc:lib/widgets/pub_form_dialog.dart) form validation
+- Test [AddOrderDialog](mdc:lib/widgets/add_order_dialog.dart) item selection
+- Test [ChangeWaitressDialog](mdc:lib/widgets/change_waitress_dialog.dart) waitress selection
+- Test [AddTipDialog](mdc:lib/widgets/add_tip_dialog.dart) tip calculation
+- Test [BillSummaryDialog](mdc:lib/widgets/bill_summary_dialog.dart) bill display
+
+### Widget Interaction Testing
+- Test button taps and user interactions
+- Test form field input and validation
+- Test navigation between screens
+- Test dialog opening and closing
+- Test state updates after user actions
+
+## Integration Testing
+
+### End-to-End Testing
+- Test complete user workflows
+- Test pub management (add, edit, delete)
+- Test visit management (start, add orders, end)
+- Test waitress management and changes
+- Test bill calculation and tips
+
+### Data Flow Testing
+- Test data persistence across app sessions
+- Test state management during navigation
+- Test error recovery and fallback scenarios
+- Test performance with large datasets
+- Test memory usage and cleanup
+
+## Mocking and Dependencies
+
+### Mock DataService
+```dart
+class MockDataService extends Mock implements DataService {
+  @override
+  Future<List<Pub>> getPubs() async => [samplePub1, samplePub2];
+  
+  @override
+  Future<void> savePubs(List<Pub> pubs) async {
+    // Mock implementation
+  }
+}
+```
+
+### Mock SharedPreferences
+```dart
+class MockSharedPreferences extends Mock implements SharedPreferences {
+  final Map<String, dynamic> _storage = {};
+  
+  @override
+  Future<String?> getString(String key) async => _storage[key] as String?;
+  
+  @override
+  Future<bool> setString(String key, String value) async {
+    _storage[key] = value;
+    return true;
+  }
+}
+```
+
+## Test Utilities
+
+### Sample Data
+- Create sample data factories for testing
+- Use consistent test data across tests
+- Create realistic test scenarios
+- Include edge cases and error conditions
+- Use descriptive variable names
+
+### Test Helpers
+- Create helper functions for common test setup
+- Implement test utilities for data creation
+- Create mock builders for complex objects
+- Implement test assertions for common patterns
+- Create test fixtures for repeated scenarios
+
+## Test Coverage
+
+### Coverage Targets
+- Aim for 80%+ code coverage
+- Focus on business logic and critical paths
+- Test error handling and edge cases
+- Test user interactions and workflows
+- Test data persistence and state management
+
+### Coverage Reporting
+- Run tests with coverage: `flutter test --coverage`
+- Review coverage reports regularly
+- Identify untested code paths
+- Prioritize testing for critical functionality
+- Document testing decisions and trade-offs
+
+## Performance Testing
+
+### Widget Performance
+- Test widget rebuild performance
+- Monitor memory usage during testing
+- Test with large datasets
+- Profile widget rendering times
+- Test navigation performance
+
+### State Management Performance
+- Test provider performance with large state
+- Monitor memory usage during state changes
+- Test notification performance
+- Profile state update times
+- Test concurrent state modifications
+
+## Continuous Integration
+
+### CI/CD Integration
+- Run tests on every commit
+- Enforce minimum coverage thresholds
+- Run tests on multiple platforms
+- Generate coverage reports
+- Block merges on test failures
+
+### Test Automation
+- Automate test execution
+- Generate test reports
+- Track test performance over time
+- Alert on test failures
+- Maintain test data and fixtures
+
+## Best Practices
+
+### Test Organization
+- Keep tests focused and single-purpose
+- Use descriptive test names
+- Group related tests logically
+- Maintain test data consistency
+- Document complex test scenarios
+
+### Test Maintenance
+- Update tests when code changes
+- Refactor tests for better maintainability
+- Remove obsolete tests
+- Keep test data up to date
+- Review and improve test coverage
+
+### Test Documentation
+- Document test purpose and scope
+- Explain complex test scenarios
+- Document test data requirements
+- Provide examples of test usage
+- Maintain test documentation
+description:
+globs:
+alwaysApply: false
+---

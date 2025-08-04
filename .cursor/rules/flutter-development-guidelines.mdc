@@ -1,0 +1,69 @@
+# Flutter Development Guidelines
+
+## State Management
+- Use **Provider pattern** with `ChangeNotifier` for state management
+- Centralize business logic in [AppProvider](mdc:lib/providers/app_provider.dart)
+- Keep providers simple and focused on specific domains
+- Use `Consumer<AppProvider>` for reactive UI updates
+- Always call `notifyListeners()` after state changes
+
+## Code Organization
+- Follow the established directory structure in [lib/](mdc:lib/)
+- Models go in [lib/models/](mdc:lib/models/)
+- Screens go in [lib/screens/](mdc:lib/screens/)
+- Widgets go in [lib/widgets/](mdc:lib/widgets/)
+- Services go in [lib/services/](mdc:lib/services/)
+- Utilities go in [lib/utils/](mdc:lib/utils/)
+
+## Dependencies
+- Core dependencies are defined in [pubspec.yaml](mdc:pubspec.yaml)
+- Use `provider: ^6.1.1` for state management
+- Use `shared_preferences: ^2.2.2` for local data storage
+- Use `flutter_form_builder: ^10.1.0` for form handling
+- Use `form_builder_validators: ^11.2.0` for form validation
+- Use `intl: ^0.20.2` for date/currency formatting
+- Use `uuid: ^4.3.3` for unique ID generation
+
+## Platform Support
+- **Primary target**: macOS desktop application
+- Ensure compatibility with other platforms (Android, iOS, Web, Windows)
+- Use Material Design components for consistency
+- Test on macOS first, then other platforms
+
+## Data Models
+- All models should be immutable
+- Implement `toJson()` and `fromJson()` methods
+- Use factory constructors with `create()` methods
+- Include proper null safety throughout
+- Define models in separate files under [lib/models/](mdc:lib/models/)
+
+## Error Handling
+- Always handle potential null/empty list scenarios
+- Use `orElse` clauses with `firstWhere()` calls
+- Provide fallback values for missing data
+- Show user-friendly error messages via SnackBars
+- Use `debugPrint()` instead of `print()` for production-safe logging
+- Add debug prints for troubleshooting data loading issues
+
+## UI/UX Guidelines
+- Use Material Design components consistently
+- Implement proper loading states with `CircularProgressIndicator`
+- Provide clear visual feedback for user actions
+- Use appropriate colors and icons for different actions
+- Ensure responsive design for different screen sizes
+
+## Form Management
+- Use `flutter_form_builder` for all forms
+- Implement comprehensive validation with `form_builder_validators`
+- Provide clear error messages for validation failures
+- Use `FormBuilderTextField`, `FormBuilderDropdown`, etc.
+- Handle form submission with proper error handling
+- Ensure immediate UI updates after form submissions
+- Use `setState()` to force rebuilds when needed
+
+## Data Persistence
+- Use `SharedPreferences` for local data storage
+- Implement CRUD operations in [DataService](mdc:lib/services/data_service.dart)
+- Load sample data on first run
+- Handle data loading errors gracefully
+- Provide debug prints for data loading troubleshooting

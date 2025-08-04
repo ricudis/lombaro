@@ -1,0 +1,144 @@
+# CurFlut App-Specific Patterns
+
+## Business Domain Entities
+
+### Pub Management
+- **Pub**: Core entity representing a pub with name, address, menu items, and waitress assignments
+- **MenuItem**: Items available at a pub with name, price, category, and favorite status
+- **ItemCategory**: Enum for categorizing items (drink, food, service)
+- See [Pub model](mdc:lib/models/pub.dart) for implementation
+
+### Waitress Management
+- **Waitress**: Service provider with name, hourly rate, and drink price
+- **Waitress Assignment**: Many-to-many relationship between pubs and waitresses
+- See [Waitress model](mdc:lib/models/waitress.dart) for implementation
+
+### Visit Management
+- **Visit**: Customer visit to a pub with start/end times, orders, and waitress services
+- **Active Visit**: Only one visit can be active at a time
+- **Visit Duration**: Real-time tracking of visit duration
+- See [Visit model](mdc:lib/models/visit.dart) for implementation
+
+### Order Management
+- **Order**: Collection of items ordered at a specific time
+- **OrderItem**: Individual item with quantity and pricing
+- **Order Timestamp**: Each order has a specific timestamp
+- See [Order model](mdc:lib/models/order.dart) and [OrderItem model](mdc:lib/models/order_item.dart)
+
+## State Management Pattern
+
+### AppProvider Structure
+- Central state management in [AppProvider](mdc:lib/providers/app_provider.dart)
+- Manages: pubs, waitresses, visits, active visit
+- Provides CRUD operations for all entities
+- Handles business logic for visit management
+
+### Key Methods
+- `startVisit(pubId, waitressId)`: Start a new visit
+- `endVisit()`: End the active visit
+- `addOrder(items, waitressId)`: Add order to active visit
+- `addTip(amount)`: Add tip to active visit
+- `changeWaitress(waitressId)`: Change waitress during visit
+- `addPub(pub)`, `updatePub(pub)`, `deletePub(pubId)`: Pub CRUD operations
+
+## Screen Organization
+
+### Home Screen
+- [HomeScreen](mdc:lib/screens/home_screen.dart): Main screen showing list of pubs
+- "Add New Pub" button for creating new pubs
+- Pub cards with basic information and visit history
+- Navigation to pub detail screen
+
+### Pub Detail Screen
+- [PubDetailScreen](mdc:lib/screens/pub_detail_screen.dart): Detailed pub view
+- Tabbed interface: Info, Menu, History
+- "Start Visit" button for beginning a visit
+- "Edit Pub" button in app bar for modifications
+- **Reactive UI**: Automatically updates when pub data changes
+- **Real-time synchronization**: App bar title and content refresh immediately
+
+### Active Visit Screen
+- [ActiveVisitScreen](mdc:lib/screens/active_visit_screen.dart): Manages active visit
+- Real-time duration display
+- Order management with add/remove functionality
+- Waitress change and tip addition
+- Bill summary and visit ending
+
+## Widget Patterns
+
+### Dialog Widgets
+- [AddOrderDialog](mdc:lib/widgets/add_order_dialog.dart): Add new orders
+- [ChangeWaitressDialog](mdc:lib/widgets/change_waitress_dialog.dart): Change waitress
+- [AddTipDialog](mdc:lib/widgets/add_tip_dialog.dart): Add tips
+- [BillSummaryDialog](mdc:lib/widgets/bill_summary_dialog.dart): View bill details
+- [PubFormDialog](mdc:lib/widgets/pub_form_dialog.dart): Add/edit pubs with forms
+
+### Form Widgets
+- Use `flutter_form_builder` for all forms
+- Implement validation with `form_builder_validators`
+- Handle nested forms for menu items and waitress assignments
+- Provide clear error messages and user feedback
+
+## Data Persistence Pattern
+
+### DataService Responsibilities
+- [DataService](mdc:lib/services/data_service.dart) handles all local storage
+- Uses `SharedPreferences` for data persistence
+- Implements CRUD operations for all entities
+- Loads sample data on first run
+- Provides debug logging for troubleshooting
+
+### Sample Data Structure
+- 2 sample pubs: "The Red Lion", "The Blue Anchor"
+- 3 sample waitresses: "Sarah", "Emma", "Lisa"
+- Various menu items across different categories
+- Sample visit history for demonstration
+
+## Business Rules
+
+### Visit Management
+- Only one active visit allowed at a time
+- Visit must have a pub and initial waitress
+- Visit duration is tracked in real-time
+- Orders cannot be modified after visit ends
+- Bill calculation includes waitress service fees
+
+### Waitress Services
+- Waitresses can work at multiple pubs
+- Hourly rates apply based on visit duration
+- Drink prices are per-waitress
+- Waitress can be changed during visit
+- Tips are added to total bill
+
+### Menu Items
+- Items are categorized (drink, food, service)
+- Items can be marked as favorites
+- Prices are fixed per item
+- Quantities can be adjusted when ordering
+- Items are organized by category in UI
+
+## Error Handling Patterns
+
+### Data Loading
+- Show loading indicators when data is not ready
+- Handle empty lists with appropriate fallbacks
+- Use `orElse` clauses for `firstWhere()` calls
+- Provide default values for missing data
+
+### Form Validation
+- Required field validation
+- Numeric validation for prices
+- Positive number validation
+- Clear error messages for each validation failure
+
+### User Feedback
+- Use SnackBars for success/error messages
+- Provide confirmation dialogs for destructive actions
+- Show loading states during async operations
+- Clear visual feedback for user actions
+
+### Reactive Updates
+- Use `Consumer<AppProvider>` for reactive UI components
+- Force rebuilds with `setState()` after data changes
+- Ensure immediate visual feedback after form submissions
+- Implement real-time data synchronization across screens
