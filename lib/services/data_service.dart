@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 
@@ -20,11 +21,11 @@ class DataService {
   /// Load sample data if no data exists
   Future<void> _loadSampleDataIfNeeded() async {
     final pubs = getPubs();
-    print('Checking for sample data: ${pubs.length} pubs found');
+    debugPrint('Checking for sample data: ${pubs.length} pubs found');
     if (pubs.isEmpty) {
-      print('Loading sample data...');
+      debugPrint('Loading sample data...');
       await _loadSampleData();
-      print('Sample data loaded successfully');
+      debugPrint('Sample data loaded successfully');
     }
   }
 

@@ -33,7 +33,7 @@ class AppProvider extends ChangeNotifier {
     _pubs = _dataService.getPubs();
     _waitresses = _dataService.getWaitresses();
     _visits = _dataService.getVisits();
-    print(
+    debugPrint(
         'Loaded ${_pubs.length} pubs, ${_waitresses.length} waitresses, ${_visits.length} visits');
     notifyListeners();
   }

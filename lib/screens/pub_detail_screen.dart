@@ -175,7 +175,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                             'Hourly: ${Formatters.formatCurrency(waitress.hourlyRate)} • Drink: ${Formatters.formatCurrency(waitress.drinkPrice)}',
                           ),
                         );
-                      }).toList(),
+                      }),
                     ],
                   ),
                 ),

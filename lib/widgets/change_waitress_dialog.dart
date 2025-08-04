@@ -53,7 +53,7 @@ class _ChangeWaitressDialogState extends State<ChangeWaitressDialog> {
                   });
                 },
               );
-            }).toList(),
+            }),
           ],
         ),
       ),
