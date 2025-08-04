@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../utils/formatters.dart';
+import '../widgets/pub_form_dialog.dart';
 import 'pub_detail_screen.dart';
 import 'active_visit_screen.dart';
 
@@ -58,7 +59,29 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          return ListView.builder(
+          return Column(
+            children: [
+              // Add pub button
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showAddPubDialog(context, provider),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add New Pub'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              ),
+              
+              // Pubs list
+              Expanded(
+                child: ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: provider.pubs.length,
             itemBuilder: (context, index) {
@@ -193,9 +216,57 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
             },
-          );
-        },
-      ),
+          ),
+        ),
+      ],
     );
+  }
+
+  void _showAddPubDialog(BuildContext context, AppProvider provider) {
+    showDialog(
+      context: context,
+      builder: (context) => const PubFormDialog(),
+    ).then((result) {
+      if (result != null) {
+        final action = result['action'] as String;
+        final pub = result['pub'] as Pub;
+
+        switch (action) {
+          case 'add':
+            provider.addPub(pub).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${pub.name} added successfully')),
+              );
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error adding pub: $error')),
+              );
+            });
+            break;
+          case 'edit':
+            provider.updatePub(pub).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${pub.name} updated successfully')),
+              );
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error updating pub: $error')),
+              );
+            });
+            break;
+          case 'delete':
+            provider.deletePub(pub.id).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${pub.name} deleted successfully')),
+              );
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error deleting pub: $error')),
+              );
+            });
+            break;
+        }
+      }
+    });
   }
 } 

@@ -194,6 +194,30 @@ class AppProvider extends ChangeNotifier {
     return pub.menuItems.where((item) => item.category == category).toList();
   }
 
+  /// Add a new pub
+  Future<void> addPub(Pub pub) async {
+    _pubs.add(pub);
+    await _dataService.savePubs(_pubs);
+    notifyListeners();
+  }
+
+  /// Update an existing pub
+  Future<void> updatePub(Pub pub) async {
+    final index = _pubs.indexWhere((p) => p.id == pub.id);
+    if (index != -1) {
+      _pubs[index] = pub;
+      await _dataService.savePubs(_pubs);
+      notifyListeners();
+    }
+  }
+
+  /// Delete a pub
+  Future<void> deletePub(String pubId) async {
+    _pubs.removeWhere((p) => p.id == pubId);
+    await _dataService.savePubs(_pubs);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _visitTimer?.cancel();

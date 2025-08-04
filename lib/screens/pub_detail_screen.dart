@@ -4,6 +4,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/change_waitress_dialog.dart';
+import '../widgets/pub_form_dialog.dart';
 import 'active_visit_screen.dart';
 
 /// Screen for displaying pub details and managing visits
@@ -42,6 +43,13 @@ class _PubDetailScreenState extends State<PubDetailScreen>
         title: Text(widget.pub.name),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () => _showEditPubDialog(context),
+            tooltip: 'Edit Pub',
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
@@ -130,16 +138,17 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                       const SizedBox(height: 12),
                       _buildInfoRow('Name', widget.pub.name),
                       _buildInfoRow('Address', widget.pub.address),
-                      _buildInfoRow('Total Spent', Formatters.formatCurrency(totalSpent)),
+                      _buildInfoRow(
+                          'Total Spent', Formatters.formatCurrency(totalSpent)),
                       _buildInfoRow('Total Visits', visits.length.toString()),
-                      _buildInfoRow('Menu Items', widget.pub.menuItems.length.toString()),
+                      _buildInfoRow(
+                          'Menu Items', widget.pub.menuItems.length.toString()),
                       _buildInfoRow('Waitresses', waitresses.length.toString()),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -158,7 +167,8 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                         return ListTile(
                           leading: CircleAvatar(
                             backgroundColor: Colors.purple[100],
-                            child: const Icon(Icons.person, color: Colors.purple),
+                            child:
+                                const Icon(Icons.person, color: Colors.purple),
                           ),
                           title: Text(waitress.name),
                           subtitle: Text(
@@ -194,7 +204,8 @@ class _PubDetailScreenState extends State<PubDetailScreen>
               Expanded(
                 child: TabBarView(
                   children: ItemCategory.values.map((category) {
-                    final items = provider.getMenuItemsByCategory(widget.pub.id, category);
+                    final items = provider.getMenuItemsByCategory(
+                        widget.pub.id, category);
                     return ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: items.length,
@@ -228,8 +239,11 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                             ),
                             trailing: IconButton(
                               icon: Icon(
-                                item.isFavorite ? Icons.favorite : Icons.favorite_border,
-                                color: item.isFavorite ? Colors.red : Colors.grey,
+                                item.isFavorite
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color:
+                                    item.isFavorite ? Colors.red : Colors.grey,
                               ),
                               onPressed: () {
                                 provider.toggleFavorite(widget.pub.id, item.id);
@@ -253,7 +267,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     return Consumer<AppProvider>(
       builder: (context, provider, child) {
         final visits = provider.getVisitsForPub(widget.pub.id);
-        
+
         if (visits.isEmpty) {
           return const Center(
             child: Text('No visit history'),
@@ -368,4 +382,43 @@ class _PubDetailScreenState extends State<PubDetailScreen>
         return Colors.purple[100]!;
     }
   }
-} 
+
+  void _showEditPubDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => PubFormDialog(pub: widget.pub),
+    ).then((result) {
+      if (result != null) {
+        final action = result['action'] as String;
+        final pub = result['pub'] as Pub;
+        final provider = context.read<AppProvider>();
+
+        switch (action) {
+          case 'edit':
+            provider.updatePub(pub).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${pub.name} updated successfully')),
+              );
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error updating pub: $error')),
+              );
+            });
+            break;
+          case 'delete':
+            provider.deletePub(pub.id).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${pub.name} deleted successfully')),
+              );
+              Navigator.of(context).pop(); // Go back to home screen
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error deleting pub: $error')),
+              );
+            });
+            break;
+        }
+      }
+    });
+  }
+}
