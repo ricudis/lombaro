@@ -80,34 +80,43 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
                     ]),
                   ),
                   const SizedBox(height: 16),
-                  FormBuilderTextField(
-                    name: 'hourlyRate',
-                    decoration: const InputDecoration(
-                      labelText: 'Hourly Rate (\$)',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.attach_money),
+                  Card(
+                    color: Colors.blue[50],
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.info, color: Colors.blue[700]),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Pricing Information',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue[700],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'This pub uses the following rates:',
+                            style: TextStyle(color: Colors.blue),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '• Hourly Rate: \$${widget.pub.hourlyRate}',
+                            style: TextStyle(color: Colors.blue[700]),
+                          ),
+                          Text(
+                            '• Drink Price: \$${widget.pub.drinkPrice}',
+                            style: TextStyle(color: Colors.blue[700]),
+                          ),
+                        ],
+                      ),
                     ),
-                    keyboardType: TextInputType.number,
-                    validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(),
-                      FormBuilderValidators.numeric(),
-                      FormBuilderValidators.min(0),
-                    ]),
-                  ),
-                  const SizedBox(height: 16),
-                  FormBuilderTextField(
-                    name: 'drinkPrice',
-                    decoration: const InputDecoration(
-                      labelText: 'Drink Price (\$)',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.local_bar),
-                    ),
-                    keyboardType: TextInputType.number,
-                    validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(),
-                      FormBuilderValidators.numeric(),
-                      FormBuilderValidators.min(0),
-                    ]),
                   ),
                 ] else ...[
                   // Link existing waitress
@@ -138,15 +147,15 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.person),
                       ),
-                      items: availableWaitresses.map((waitress) {
-                        return DropdownMenuItem(
-                          value: waitress.id,
-                          child: Text(
-                            '${waitress.name} (\$${waitress.hourlyRate}/hr, \$${waitress.drinkPrice}/drink)',
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        );
-                      }).toList(),
+                                          items: availableWaitresses.map((waitress) {
+                      return DropdownMenuItem(
+                        value: waitress.id,
+                        child: Text(
+                          '${waitress.name}',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      );
+                    }).toList(),
                       validator: FormBuilderValidators.required(),
                       onChanged: (value) {
                         setState(() {
@@ -190,8 +199,6 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
         // Create new waitress
         final newWaitress = Waitress.create(
           name: formData['name'],
-          hourlyRate: double.parse(formData['hourlyRate']),
-          drinkPrice: double.parse(formData['drinkPrice']),
           pubIds: [widget.pub.id],
         );
 

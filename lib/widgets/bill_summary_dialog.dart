@@ -115,8 +115,6 @@ class BillSummaryDialog extends StatelessWidget {
                           (w) => w.id == order.waitressId,
                           orElse: () => Waitress.create(
                             name: 'Unknown',
-                            hourlyRate: 0,
-                            drinkPrice: 0,
                           ),
                         );
 

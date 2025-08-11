@@ -5,11 +5,13 @@ import '../models/models.dart';
 class ChangeWaitressDialog extends StatefulWidget {
   final List<Waitress> availableWaitresses;
   final String currentWaitressId;
+  final Pub pub;
 
   const ChangeWaitressDialog({
     super.key,
     required this.availableWaitresses,
     required this.currentWaitressId,
+    required this.pub,
   });
 
   @override
@@ -45,7 +47,7 @@ class _ChangeWaitressDialogState extends State<ChangeWaitressDialog> {
                 groupValue: _selectedWaitressId,
                 title: Text(waitress.name),
                 subtitle: Text(
-                  'Hourly: \$${waitress.hourlyRate.toStringAsFixed(2)} • Drink: \$${waitress.drinkPrice.toStringAsFixed(2)}',
+                  'Hourly: \$${widget.pub.hourlyRate.toStringAsFixed(2)} • Drink: \$${widget.pub.drinkPrice.toStringAsFixed(2)}',
                 ),
                 onChanged: (value) {
                   setState(() {

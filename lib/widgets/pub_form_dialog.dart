@@ -65,6 +65,8 @@ class _PubFormDialogState extends State<PubFormDialog> {
                     ? {
                         'name': widget.pub!.name,
                         'address': widget.pub!.address,
+                        'hourlyRate': widget.pub!.hourlyRate.toString(),
+                        'drinkPrice': widget.pub!.drinkPrice.toString(),
                       }
                     : {},
                 child: SingleChildScrollView(
@@ -96,6 +98,40 @@ class _PubFormDialogState extends State<PubFormDialog> {
                         validator: FormBuilderValidators.compose([
                           FormBuilderValidators.required(
                               errorText: 'Address is required'),
+                        ]),
+                      ),
+                      const SizedBox(height: 16),
+
+                      FormBuilderTextField(
+                        name: 'hourlyRate',
+                        decoration: const InputDecoration(
+                          labelText: 'Hourly Rate (\$)',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.attach_money),
+                        ),
+                        keyboardType: TextInputType.number,
+                        validator: FormBuilderValidators.compose([
+                          FormBuilderValidators.required(
+                              errorText: 'Hourly rate is required'),
+                          FormBuilderValidators.numeric(),
+                          FormBuilderValidators.min(0),
+                        ]),
+                      ),
+                      const SizedBox(height: 16),
+
+                      FormBuilderTextField(
+                        name: 'drinkPrice',
+                        decoration: const InputDecoration(
+                          labelText: 'Drink Price (\$)',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.local_bar),
+                        ),
+                        keyboardType: TextInputType.number,
+                        validator: FormBuilderValidators.compose([
+                          FormBuilderValidators.required(
+                              errorText: 'Drink price is required'),
+                          FormBuilderValidators.numeric(),
+                          FormBuilderValidators.min(0),
                         ]),
                       ),
                       const SizedBox(height: 24),
@@ -376,12 +412,16 @@ class _PubFormDialogState extends State<PubFormDialog> {
       final pub = widget.pub?.copyWith(
             name: formData['name'],
             address: formData['address'],
+            hourlyRate: double.parse(formData['hourlyRate']),
+            drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
             waitressIds: _waitressIds,
           ) ??
           Pub.create(
             name: formData['name'],
             address: formData['address'],
+            hourlyRate: double.parse(formData['hourlyRate']),
+            drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
             waitressIds: _waitressIds,
           );

@@ -5,6 +5,8 @@ class Pub {
   final String id;
   final String name;
   final String address;
+  final double hourlyRate;
+  final double drinkPrice;
   final List<String> waitressIds;
   final List<MenuItem> menuItems;
   final double totalSpent;
@@ -13,6 +15,8 @@ class Pub {
     required this.id,
     required this.name,
     required this.address,
+    required this.hourlyRate,
+    required this.drinkPrice,
     required this.waitressIds,
     required this.menuItems,
     this.totalSpent = 0.0,
@@ -22,6 +26,8 @@ class Pub {
     String? id,
     String? name,
     String? address,
+    double? hourlyRate,
+    double? drinkPrice,
     List<String>? waitressIds,
     List<MenuItem>? menuItems,
     double? totalSpent,
@@ -30,6 +36,8 @@ class Pub {
       id: id ?? this.id,
       name: name ?? this.name,
       address: address ?? this.address,
+      hourlyRate: hourlyRate ?? this.hourlyRate,
+      drinkPrice: drinkPrice ?? this.drinkPrice,
       waitressIds: waitressIds ?? this.waitressIds,
       menuItems: menuItems ?? this.menuItems,
       totalSpent: totalSpent ?? this.totalSpent,
@@ -41,6 +49,8 @@ class Pub {
       'id': id,
       'name': name,
       'address': address,
+      'hourlyRate': hourlyRate,
+      'drinkPrice': drinkPrice,
       'waitressIds': waitressIds,
       'menuItems': menuItems.map((item) => item.toJson()).toList(),
       'totalSpent': totalSpent,
@@ -52,6 +62,8 @@ class Pub {
       id: json['id'] as String,
       name: json['name'] as String,
       address: json['address'] as String,
+      hourlyRate: json['hourlyRate'] as double? ?? 15.0,
+      drinkPrice: json['drinkPrice'] as double? ?? 8.0,
       waitressIds: List<String>.from(json['waitressIds']),
       menuItems: (json['menuItems'] as List)
           .map((item) => MenuItem.fromJson(item))
@@ -63,6 +75,8 @@ class Pub {
   factory Pub.create({
     required String name,
     required String address,
+    double hourlyRate = 15.0,
+    double drinkPrice = 8.0,
     List<String> waitressIds = const [],
     List<MenuItem> menuItems = const [],
   }) {
@@ -70,9 +84,17 @@ class Pub {
       id: const Uuid().v4(),
       name: name,
       address: address,
+      hourlyRate: hourlyRate,
+      drinkPrice: drinkPrice,
       waitressIds: waitressIds,
       menuItems: menuItems,
     );
+  }
+
+  /// Calculate the total cost for waitress services at this pub
+  double calculateServiceCost(Duration duration) {
+    final hours = duration.inMinutes / 60.0;
+    return hours * hourlyRate;
   }
 }
 

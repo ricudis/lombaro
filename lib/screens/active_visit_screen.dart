@@ -63,8 +63,6 @@ class ActiveVisitScreen extends StatelessWidget {
               )
             : Waitress.create(
                 name: 'Unknown',
-                hourlyRate: 0,
-                drinkPrice: 0,
               );
 
         return Scaffold(
@@ -211,7 +209,7 @@ class ActiveVisitScreen extends StatelessWidget {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () => _showChangeWaitressDialog(
-                            context, waitresses, currentWaitress.id),
+                            context, waitresses, currentWaitress.id, pub),
                         icon: const Icon(Icons.swap_horiz),
                         label: const Text('Change Waitress'),
                         style: ElevatedButton.styleFrom(
@@ -313,12 +311,14 @@ class ActiveVisitScreen extends StatelessWidget {
     BuildContext context,
     List<Waitress> waitresses,
     String currentWaitressId,
+    Pub pub,
   ) {
     showDialog(
       context: context,
       builder: (context) => ChangeWaitressDialog(
         availableWaitresses: waitresses,
         currentWaitressId: currentWaitressId,
+        pub: pub,
       ),
     ).then((selectedWaitressId) {
       if (selectedWaitressId != null) {

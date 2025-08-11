@@ -32,26 +32,16 @@ class DataService {
   /// Load sample data for testing
   Future<void> _loadSampleData() async {
     // Create sample waitresses
-    final waitress1 = Waitress.create(
-      name: 'Sarah',
-      hourlyRate: 15.0,
-      drinkPrice: 8.0,
-    );
-    final waitress2 = Waitress.create(
-      name: 'Emma',
-      hourlyRate: 18.0,
-      drinkPrice: 10.0,
-    );
-    final waitress3 = Waitress.create(
-      name: 'Lisa',
-      hourlyRate: 16.0,
-      drinkPrice: 9.0,
-    );
+    final waitress1 = Waitress.create(name: 'Sarah');
+    final waitress2 = Waitress.create(name: 'Emma');
+    final waitress3 = Waitress.create(name: 'Lisa');
 
     // Create sample pubs
     final pub1 = Pub.create(
       name: 'The Red Lion',
       address: '123 Main Street, Downtown',
+      hourlyRate: 15.0,
+      drinkPrice: 8.0,
       waitressIds: [waitress1.id, waitress2.id],
       menuItems: [
         MenuItem.create(name: 'Beer', price: 6.0, category: ItemCategory.drink),
@@ -70,6 +60,8 @@ class DataService {
     final pub2 = Pub.create(
       name: 'The Blue Anchor',
       address: '456 Oak Avenue, Westside',
+      hourlyRate: 18.0,
+      drinkPrice: 10.0,
       waitressIds: [waitress2.id, waitress3.id],
       menuItems: [
         MenuItem.create(

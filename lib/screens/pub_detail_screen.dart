@@ -210,7 +210,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                             ),
                             title: Text(waitress.name),
                             subtitle: Text(
-                              'Hourly: ${Formatters.formatCurrency(waitress.hourlyRate)} • Drink: ${Formatters.formatCurrency(waitress.drinkPrice)}',
+                              'Hourly: ${Formatters.formatCurrency(widget.pub.hourlyRate)} • Drink: ${Formatters.formatCurrency(widget.pub.drinkPrice)}',
                             ),
                             trailing: IconButton(
                               onPressed: () =>
@@ -400,6 +400,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
       builder: (context) => ChangeWaitressDialog(
         availableWaitresses: waitresses,
         currentWaitressId: waitresses.first.id,
+        pub: widget.pub,
       ),
     ).then((selectedWaitressId) {
       if (selectedWaitressId != null) {
