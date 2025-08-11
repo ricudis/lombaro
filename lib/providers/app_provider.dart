@@ -218,6 +218,37 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Add a new waitress
+  Future<void> addWaitress(Waitress waitress) async {
+    _waitresses.add(waitress);
+    await _dataService.saveWaitresses(_waitresses);
+    notifyListeners();
+  }
+
+  /// Update an existing waitress
+  Future<void> updateWaitress(Waitress waitress) async {
+    final index = _waitresses.indexWhere((w) => w.id == waitress.id);
+    if (index != -1) {
+      _waitresses[index] = waitress;
+      await _dataService.saveWaitresses(_waitresses);
+      notifyListeners();
+    }
+  }
+
+  /// Remove a waitress from a pub
+  Future<void> removeWaitressFromPub(String waitressId, String pubId) async {
+    final waitressIndex = _waitresses.indexWhere((w) => w.id == waitressId);
+    if (waitressIndex != -1) {
+      final waitress = _waitresses[waitressIndex];
+      final updatedPubIds = waitress.pubIds.where((id) => id != pubId).toList();
+      final updatedWaitress = waitress.copyWith(pubIds: updatedPubIds);
+
+      _waitresses[waitressIndex] = updatedWaitress;
+      await _dataService.saveWaitresses(_waitresses);
+      notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     _visitTimer?.cancel();

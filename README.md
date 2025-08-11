@@ -28,6 +28,9 @@ CurFlut is a complete pub management solution that helps customers:
 - **Change waitresses** during an active visit
 - **Track waitress-specific** orders and services
 - **Assign waitresses** to pubs through forms
+- **Add new waitresses** or link existing ones to pubs
+- **Remove waitresses** from pubs with confirmation
+- **Waitress assignment panel** available after pub selection
 
 ### 📋 Visit Management
 - **Start new visits** at any pub with waitress selection
@@ -91,6 +94,7 @@ lib/
 │   ├── order_item_widget.dart
 │   ├── add_order_dialog.dart
 │   ├── change_waitress_dialog.dart
+│   ├── add_waitress_dialog.dart
 │   ├── add_tip_dialog.dart
 │   ├── bill_summary_dialog.dart
 │   └── pub_form_dialog.dart
@@ -181,9 +185,18 @@ flutter build macos
 4. Review your selection and tap "Add Order"
 
 #### Managing Waitresses
-1. Tap the **purple swap button** to change waitresses
-2. Select a new waitress from the available options
-3. The change is applied immediately to the current order
+1. **During a visit**: Tap the **purple swap button** to change waitresses
+2. **Select a new waitress** from the available options
+3. **The change is applied immediately** to the current order
+
+#### Adding Waitresses to Pubs
+1. **Navigate to pub details** and go to the Info tab
+2. **Tap the person icon** next to "Waitresses" section
+3. **Choose to create new** or link existing waitress:
+   - **New Waitress**: Enter name, hourly rate, and drink price
+   - **Link Existing**: Select from available waitresses
+4. **Tap "Add Waitress"** to complete the assignment
+5. **Remove waitresses** by tapping the red remove icon next to their name
 
 #### Adding Tips
 1. Tap the **orange tip button**
@@ -325,7 +338,7 @@ For support or questions:
 ## 🗺️ Roadmap
 
 ### Planned Features
-- [ ] **Waitress Management Forms** - Add/edit/delete waitresses
+- [x] **Waitress Management Forms** - Add/edit/delete waitresses ✅
 - [ ] **Advanced Analytics** - Spending trends and insights
 - [ ] **Export Functionality** - Export visit data to CSV/PDF
 - [ ] **Cloud Sync** - Backup data to cloud storage

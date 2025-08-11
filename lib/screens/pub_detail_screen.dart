@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/change_waitress_dialog.dart';
 import '../widgets/pub_form_dialog.dart';
+import '../widgets/add_waitress_dialog.dart';
 import 'active_visit_screen.dart';
 
 /// Screen for displaying pub details and managing visits
@@ -75,46 +76,46 @@ class _PubDetailScreenState extends State<PubDetailScreen>
               _buildHistoryTab(),
             ],
           ),
-                floatingActionButton: Consumer<AppProvider>(
+          floatingActionButton: Consumer<AppProvider>(
             builder: (context, provider, child) {
               if (provider.hasActiveVisit) {
                 if (provider.activeVisit?.pubId == currentPub.id) {
-              return FloatingActionButton.extended(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const ActiveVisitScreen(),
-                    ),
+                  return FloatingActionButton.extended(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const ActiveVisitScreen(),
+                        ),
+                      );
+                    },
+                    backgroundColor: Colors.green,
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('Continue Visit'),
                   );
-                },
-                backgroundColor: Colors.green,
-                icon: const Icon(Icons.play_arrow),
-                label: const Text('Continue Visit'),
-              );
-            } else {
-              return FloatingActionButton.extended(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please end your current visit first'),
-                    ),
+                } else {
+                  return FloatingActionButton.extended(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please end your current visit first'),
+                        ),
+                      );
+                    },
+                    backgroundColor: Colors.grey,
+                    icon: const Icon(Icons.block),
+                    label: const Text('Visit in Progress'),
                   );
-                },
-                backgroundColor: Colors.grey,
-                icon: const Icon(Icons.block),
-                label: const Text('Visit in Progress'),
-              );
-            }
-          } else {
-            return FloatingActionButton.extended(
-              onPressed: () => _showStartVisitDialog(context),
-              backgroundColor: Theme.of(context).primaryColor,
-              icon: const Icon(Icons.play_arrow),
-              label: const Text('Start Visit'),
-            );
-          }
-        },
-      ),
+                }
+              } else {
+                return FloatingActionButton.extended(
+                  onPressed: () => _showStartVisitDialog(context),
+                  backgroundColor: Theme.of(context).primaryColor,
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Start Visit'),
+                );
+              }
+            },
+          ),
         );
       },
     );
@@ -165,27 +166,62 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Waitresses',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Waitresses',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => _showAddWaitressDialog(context),
+                            icon: const Icon(Icons.person_add),
+                            tooltip: 'Add Waitress',
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.purple[100],
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
-                      ...waitresses.map((waitress) {
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: Colors.purple[100],
-                            child:
-                                const Icon(Icons.person, color: Colors.purple),
+                      if (waitresses.isEmpty) ...[
+                        const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Center(
+                            child: Text(
+                              'No waitresses assigned to this pub',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
                           ),
-                          title: Text(waitress.name),
-                          subtitle: Text(
-                            'Hourly: ${Formatters.formatCurrency(waitress.hourlyRate)} • Drink: ${Formatters.formatCurrency(waitress.drinkPrice)}',
-                          ),
-                        );
-                      }),
+                        ),
+                      ] else ...[
+                        ...waitresses.map((waitress) {
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: Colors.purple[100],
+                              child: const Icon(Icons.person,
+                                  color: Colors.purple),
+                            ),
+                            title: Text(waitress.name),
+                            subtitle: Text(
+                              'Hourly: ${Formatters.formatCurrency(waitress.hourlyRate)} • Drink: ${Formatters.formatCurrency(waitress.drinkPrice)}',
+                            ),
+                            trailing: IconButton(
+                              onPressed: () =>
+                                  _removeWaitressFromPub(waitress.id),
+                              icon: const Icon(Icons.remove_circle_outline),
+                              tooltip: 'Remove from pub',
+                              color: Colors.red[300],
+                            ),
+                          );
+                        }),
+                      ],
                     ],
                   ),
                 ),
@@ -432,5 +468,85 @@ class _PubDetailScreenState extends State<PubDetailScreen>
         }
       }
     });
+  }
+
+  void _showAddWaitressDialog(BuildContext context) {
+    final provider = context.read<AppProvider>();
+
+    showDialog(
+      context: context,
+      builder: (context) => AddWaitressDialog(
+        pub: widget.pub,
+        allWaitresses: provider.waitresses,
+      ),
+    ).then((result) {
+      if (result != null) {
+        final action = result['action'] as String;
+        final waitress = result['waitress'] as Waitress;
+
+        switch (action) {
+          case 'create':
+            provider.addWaitress(waitress).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${waitress.name} added successfully')),
+              );
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error adding waitress: $error')),
+              );
+            });
+            break;
+          case 'link':
+            provider.updateWaitress(waitress).then((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${waitress.name} linked successfully')),
+              );
+            }).catchError((error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error linking waitress: $error')),
+              );
+            });
+            break;
+        }
+      }
+    });
+  }
+
+  void _removeWaitressFromPub(String waitressId) {
+    final provider = context.read<AppProvider>();
+    final waitress = provider.waitresses.firstWhere((w) => w.id == waitressId);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove Waitress'),
+        content: Text(
+            'Are you sure you want to remove ${waitress.name} from this pub?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              provider
+                  .removeWaitressFromPub(waitressId, widget.pub.id)
+                  .then((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${waitress.name} removed from pub')),
+                );
+              }).catchError((error) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error removing waitress: $error')),
+                );
+              });
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
   }
 }
