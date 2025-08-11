@@ -77,16 +77,21 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Start a new visit at a pub
-  Future<void> startVisit(String pubId, String waitressId) async {
+  Future<void> startVisit(String pubId, List<String> waitressIds) async {
     if (_activeVisit != null && _activeVisit!.isActive) {
       throw Exception('Cannot start a new visit while one is active');
     }
 
-    final visit = Visit.create(pubId: pubId);
-    final order = Order.create(waitressId: waitressId);
-    final visitWithOrder = visit.addOrder(order);
+    if (waitressIds.isEmpty) {
+      throw Exception('At least one waitress must be selected');
+    }
 
-    _activeVisit = visitWithOrder;
+    final visit = Visit.create(
+      pubId: pubId,
+      selectedWaitressIds: waitressIds,
+    );
+
+    _activeVisit = visit;
     await _dataService.saveActiveVisit(_activeVisit);
     _startVisitTimer();
     notifyListeners();

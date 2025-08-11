@@ -5,6 +5,7 @@ import 'order.dart';
 class Visit {
   final String id;
   final String pubId;
+  final List<String> selectedWaitressIds;
   final DateTime startTime;
   final DateTime? endTime;
   final List<Order> orders;
@@ -14,6 +15,7 @@ class Visit {
   const Visit({
     required this.id,
     required this.pubId,
+    required this.selectedWaitressIds,
     required this.startTime,
     this.endTime,
     required this.orders,
@@ -24,6 +26,7 @@ class Visit {
   Visit copyWith({
     String? id,
     String? pubId,
+    List<String>? selectedWaitressIds,
     DateTime? startTime,
     DateTime? endTime,
     List<Order>? orders,
@@ -33,6 +36,7 @@ class Visit {
     return Visit(
       id: id ?? this.id,
       pubId: pubId ?? this.pubId,
+      selectedWaitressIds: selectedWaitressIds ?? this.selectedWaitressIds,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       orders: orders ?? this.orders,
@@ -45,6 +49,7 @@ class Visit {
     return {
       'id': id,
       'pubId': pubId,
+      'selectedWaitressIds': selectedWaitressIds,
       'startTime': startTime.toIso8601String(),
       'endTime': endTime?.toIso8601String(),
       'orders': orders.map((order) => order.toJson()).toList(),
@@ -57,6 +62,7 @@ class Visit {
     return Visit(
       id: json['id'] as String,
       pubId: json['pubId'] as String,
+      selectedWaitressIds: List<String>.from(json['selectedWaitressIds'] ?? []),
       startTime: DateTime.parse(json['startTime'] as String),
       endTime: json['endTime'] != null
           ? DateTime.parse(json['endTime'] as String)
@@ -71,10 +77,12 @@ class Visit {
 
   factory Visit.create({
     required String pubId,
+    List<String> selectedWaitressIds = const [],
   }) {
     return Visit(
       id: const Uuid().v4(),
       pubId: pubId,
+      selectedWaitressIds: selectedWaitressIds,
       startTime: DateTime.now(),
       orders: [],
     );
@@ -112,5 +120,13 @@ class Visit {
   /// Add a tip to the visit
   Visit addTip(double tipAmount) {
     return copyWith(tip: tip + tipAmount);
+  }
+
+  /// Get the current waitress (the one from the most recent order)
+  String? get currentWaitressId {
+    if (orders.isEmpty) {
+      return selectedWaitressIds.isNotEmpty ? selectedWaitressIds.first : null;
+    }
+    return orders.last.waitressId;
   }
 } 

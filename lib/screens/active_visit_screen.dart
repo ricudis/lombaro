@@ -54,16 +54,23 @@ class ActiveVisitScreen extends StatelessWidget {
           ),
         );
         final waitresses = provider.getWaitressesForPub(pub.id);
-        final currentWaitress = waitresses.isNotEmpty
+        // Get selected waitresses for this visit
+        final selectedWaitresses = waitresses
+            .where((w) => activeVisit.selectedWaitressIds.contains(w.id))
+            .toList();
+        
+        // Get current waitress (from most recent order or first selected)
+        final currentWaitressId = activeVisit.currentWaitressId;
+        final currentWaitress = currentWaitressId != null
             ? waitresses.firstWhere(
-                (w) =>
-                    activeVisit.orders.isNotEmpty &&
-                    w.id == activeVisit.orders.last.waitressId,
-                orElse: () => waitresses.first,
+                (w) => w.id == currentWaitressId,
+                orElse: () => selectedWaitresses.isNotEmpty 
+                    ? selectedWaitresses.first 
+                    : Waitress.create(name: 'Unknown'),
               )
-            : Waitress.create(
-                name: 'Unknown',
-              );
+            : selectedWaitresses.isNotEmpty 
+                ? selectedWaitresses.first 
+                : Waitress.create(name: 'Unknown');
 
         return Scaffold(
           appBar: AppBar(
@@ -142,24 +149,40 @@ class ActiveVisitScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Current Waitress',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  selectedWaitresses.length == 1 
+                                      ? 'Waitress' 
+                                      : 'Waitresses (${selectedWaitresses.length})',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                currentWaitress.name,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                Text(
+                                  selectedWaitresses.length == 1
+                                      ? selectedWaitresses.first.name
+                                      : selectedWaitresses.map((w) => w.name).join(', '),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                if (selectedWaitresses.length > 1) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Current: ${currentWaitress.name}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -209,7 +232,7 @@ class ActiveVisitScreen extends StatelessWidget {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () => _showChangeWaitressDialog(
-                            context, waitresses, currentWaitress.id, pub),
+                            context, waitresses, currentWaitress.id, pub, activeVisit),
                         icon: const Icon(Icons.swap_horiz),
                         label: const Text('Change Waitress'),
                         style: ElevatedButton.styleFrom(
@@ -312,11 +335,17 @@ class ActiveVisitScreen extends StatelessWidget {
     List<Waitress> waitresses,
     String currentWaitressId,
     Pub pub,
+    Visit activeVisit,
   ) {
+    // Filter to only show waitresses selected for this visit
+    final selectedWaitresses = waitresses
+        .where((w) => activeVisit.selectedWaitressIds.contains(w.id))
+        .toList();
+        
     showDialog(
       context: context,
       builder: (context) => ChangeWaitressDialog(
-        availableWaitresses: waitresses,
+        availableWaitresses: selectedWaitresses,
         currentWaitressId: currentWaitressId,
         pub: pub,
       ),

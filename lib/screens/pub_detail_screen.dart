@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
-import '../widgets/change_waitress_dialog.dart';
 import '../widgets/pub_form_dialog.dart';
 import '../widgets/add_waitress_dialog.dart';
+import '../widgets/select_waitresses_dialog.dart';
 import 'active_visit_screen.dart';
 
 /// Screen for displaying pub details and managing visits
@@ -397,14 +397,13 @@ class _PubDetailScreenState extends State<PubDetailScreen>
 
     showDialog(
       context: context,
-      builder: (context) => ChangeWaitressDialog(
+      builder: (context) => SelectWaitressesDialog(
         availableWaitresses: waitresses,
-        currentWaitressId: waitresses.first.id,
         pub: widget.pub,
       ),
-    ).then((selectedWaitressId) {
-      if (selectedWaitressId != null) {
-        provider.startVisit(widget.pub.id, selectedWaitressId).then((_) {
+    ).then((selectedWaitressIds) {
+      if (selectedWaitressIds != null) {
+        provider.startVisit(widget.pub.id, selectedWaitressIds).then((_) {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => const ActiveVisitScreen(),
