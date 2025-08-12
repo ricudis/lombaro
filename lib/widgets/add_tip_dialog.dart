@@ -19,12 +19,20 @@ class AddTipDialog extends StatefulWidget {
 
 class _AddTipDialogState extends State<AddTipDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
+  final _tipController = TextEditingController();
   double _selectedTipAmount = 0.0;
 
   @override
   void initState() {
     super.initState();
     _selectedTipAmount = widget.currentTip;
+    _tipController.text = _selectedTipAmount > 0 ? _selectedTipAmount.toString() : '';
+  }
+
+  @override
+  void dispose() {
+    _tipController.dispose();
+    super.dispose();
   }
 
   @override
@@ -122,12 +130,37 @@ class _AddTipDialogState extends State<AddTipDialog> {
               ],
 
               // Suggested tips
-              const Text(
-                'Suggested Tips',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                children: [
+                  const Text(
+                    'Suggested Tips',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (_selectedTipAmount > 0) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.green,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Text(
+                        'SELECTED',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -141,6 +174,7 @@ class _AddTipDialogState extends State<AddTipDialog> {
                     onTap: () {
                       setState(() {
                         _selectedTipAmount = tip;
+                        _tipController.text = tip.toString();
                       });
                     },
                     child: Container(
@@ -188,7 +222,7 @@ class _AddTipDialogState extends State<AddTipDialog> {
                   prefixIcon: Icon(Icons.attach_money),
                 ),
                 keyboardType: TextInputType.number,
-                initialValue: _selectedTipAmount > 0 ? _selectedTipAmount.toString() : '',
+                controller: _tipController,
                 onChanged: (value) {
                   final tip = double.tryParse(value ?? '') ?? 0.0;
                   setState(() {
@@ -259,8 +293,15 @@ class _AddTipDialogState extends State<AddTipDialog> {
   }
 
   void _addTip() {
+    // Validate the form and submit the tip amount
     if (_formKey.currentState?.saveAndValidate() ?? false) {
       Navigator.of(context).pop(_selectedTipAmount);
+    } else {
+      // If form validation fails, still allow submission with the selected amount
+      // as long as it's greater than 0
+      if (_selectedTipAmount > 0) {
+        Navigator.of(context).pop(_selectedTipAmount);
+      }
     }
   }
 } 
