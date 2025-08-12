@@ -4,19 +4,19 @@ import 'providers/app_provider.dart';
 import 'screens/home_screen.dart';
 
 void main() {
-  runApp(const CurFlutApp());
+  runApp(const LombaroApp());
 }
 
 /// Main application widget
-class CurFlutApp extends StatelessWidget {
-  const CurFlutApp({super.key});
+class LombaroApp extends StatelessWidget {
+  const LombaroApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) => AppProvider(),
       child: MaterialApp(
-        title: 'CurFlut - Pub Bill Manager',
+        title: 'Lombaro - Pub Bill Manager',
         theme: ThemeData(
           primarySwatch: Colors.indigo,
           primaryColor: Colors.indigo,

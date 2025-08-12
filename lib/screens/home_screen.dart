@@ -21,8 +21,23 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     // Initialize the provider when the screen loads
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AppProvider>().initialize();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final provider = context.read<AppProvider>();
+      await provider.initialize();
+
+      // Check if there's an active visit and navigate to it
+      if (provider.hasActiveVisit) {
+        // Use a small delay to ensure the navigation happens after the build
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (mounted) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => const ActiveVisitScreen(),
+              ),
+            );
+          }
+        });
+      }
     });
   }
 
@@ -32,38 +47,10 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, provider, child) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('CurFlut - Pub Bill Manager'),
+            title: const Text('Lombaro - Pub Bill Manager'),
             backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             actions: [
-              if (provider.hasActiveVisit)
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const ActiveVisitScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.play_arrow, size: 18),
-                    label: const Text(
-                      'Continue Visit',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
               IconButton(
                 icon: const Icon(Icons.people),
                 onPressed: () {

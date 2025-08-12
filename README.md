@@ -1,4 +1,4 @@
-# CurFlut - Pub Bill Manager
+# Lombaro - Pub Bill Manager
 
 A Flutter application for managing pub visits, orders, and bills with hostess assignment tracking.
 

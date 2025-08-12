@@ -1,7 +1,7 @@
-# CurFlut - Flutter Pub Bill Manager - Cursor Rules
+# Lombaro - Flutter Pub Bill Manager - Cursor Rules
 
 ## Project Overview
-CurFlut is a Flutter application for managing pub visits, orders, and bills with hostess assignment tracking. The app uses the Provider pattern for state management and follows a specific business model where hostesses (not waitresses) work at pubs.
+Lombaro is a Flutter application for managing pub visits, orders, and bills with hostess assignment tracking. The app uses the Provider pattern for state management and follows a specific business model where hostesses (not waitresses) work at pubs.
 
 ## Business Model Rules
 - **Hostesses** (not waitresses) work at pubs and can be assigned to visits

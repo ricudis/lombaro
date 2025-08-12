@@ -51,34 +51,6 @@ class _PubDetailScreenState extends State<PubDetailScreen>
             backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             actions: [
-              if (hasActiveVisit && isThisPubActive)
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const ActiveVisitScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.play_arrow, size: 18),
-                    label: const Text(
-                      'Continue Visit',
-                      style:
-                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
               IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: () => _showEditPubDialog(context, provider),
@@ -97,7 +69,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
           body: TabBarView(
             controller: _tabController,
             children: [
-              _buildInfoTab(context, provider),
+              _buildInfoTab(context, provider, hasActiveVisit, isThisPubActive),
               _buildMenuTab(context, provider),
               _buildHistoryTab(context, provider),
             ],
@@ -116,7 +88,8 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     );
   }
 
-  Widget _buildInfoTab(BuildContext context, AppProvider provider) {
+  Widget _buildInfoTab(BuildContext context, AppProvider provider,
+      bool hasActiveVisit, bool isThisPubActive) {
     final totalSpent = provider.getTotalSpentAtPub(widget.pub.id);
     final visits = provider.getVisitsForPub(widget.pub.id);
     final hostesses = provider.getHostessesForPub(widget.pub.id);
@@ -197,6 +170,63 @@ class _PubDetailScreenState extends State<PubDetailScreen>
             ),
           ),
           const SizedBox(height: 24),
+
+          // Active visit section
+          if (hasActiveVisit && isThisPubActive) ...[
+            Card(
+              color: Colors.orange[50],
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.play_arrow, color: Colors.orange[700]),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Active Visit',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'You have an active visit at this pub. Continue managing your visit, orders, and hostesses.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const ActiveVisitScreen(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.play_arrow),
+                        label: const Text('Continue Visit'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
 
           // Hostesses section
           Card(

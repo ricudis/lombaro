@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:curflut_app/models/models.dart';
+import 'package:lombaro/models/models.dart';
 
 void main() {
   group('Hostess Management Tests', () {
