@@ -9,7 +9,7 @@ import '../widgets/change_hostess_dialog.dart';
 import '../widgets/add_tip_dialog.dart';
 import '../widgets/bill_summary_dialog.dart';
 
-/// Screen for managing an active pub visit
+/// Screen for managing an active visit
 class ActiveVisitScreen extends StatelessWidget {
   const ActiveVisitScreen({super.key});
 
@@ -18,29 +18,9 @@ class ActiveVisitScreen extends StatelessWidget {
     return Consumer<AppProvider>(
       builder: (context, provider, child) {
         final activeVisit = provider.activeVisit;
-
-        // Show loading if data is not ready
-        if (provider.pubs.isEmpty) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('Active Visit'),
-              backgroundColor: Theme.of(context).primaryColor,
-              foregroundColor: Colors.white,
-            ),
-            body: const Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
-        }
-
         if (activeVisit == null || !activeVisit.isActive) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('Active Visit'),
-              backgroundColor: Theme.of(context).primaryColor,
-              foregroundColor: Colors.white,
-            ),
-            body: const Center(
+          return const Scaffold(
+            body: Center(
               child: Text('No active visit'),
             ),
           );
@@ -53,41 +33,36 @@ class ActiveVisitScreen extends StatelessWidget {
             address: 'Unknown Address',
           ),
         );
-        final waitresses = provider.getWaitressesForPub(pub.id);
-        // Get selected waitresses for this visit
-        final selectedWaitresses = waitresses
-            .where((w) => activeVisit.allWaitressIds.contains(w.id))
-            .toList();
+        final hostesses = provider.getHostessesForPub(pub.id);
         
-        // Get current waitress (from most recent order or first selected)
-        final currentWaitressId = activeVisit.currentWaitressId;
-        final currentWaitress = currentWaitressId != null
-            ? waitresses.firstWhere(
-                (w) => w.id == currentWaitressId,
-                orElse: () => selectedWaitresses.isNotEmpty 
-                    ? selectedWaitresses.first 
-                    : Waitress.create(name: 'Unknown'),
+        // Get selected hostesses for this visit
+        final selectedHostesses = hostesses
+            .where((h) => activeVisit.allHostessIds.contains(h.id))
+            .toList();
+
+        // Get current hostess (from most recent service order or first selected)
+        final currentHostessId = activeVisit.currentHostessId;
+        final currentHostess = currentHostessId != null
+            ? hostesses.firstWhere(
+                (h) => h.id == currentHostessId,
+                orElse: () => selectedHostesses.isNotEmpty
+                    ? selectedHostesses.first
+                    : Hostess.create(name: 'Unknown'),
               )
-            : selectedWaitresses.isNotEmpty 
-                ? selectedWaitresses.first 
-                : Waitress.create(name: 'Unknown');
+            : selectedHostesses.isNotEmpty
+                ? selectedHostesses.first
+                : Hostess.create(name: 'Unknown');
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(pub.name),
-            backgroundColor: Theme.of(context).primaryColor,
+            title: Text('Visit at ${pub.name}'),
+            backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             actions: [
               IconButton(
+                onPressed: () => _showBillSummary(context, activeVisit, hostesses),
                 icon: const Icon(Icons.receipt),
-                onPressed: () =>
-                    _showBillSummary(context, activeVisit, pub, waitresses),
-                tooltip: 'Bill Summary',
-              ),
-              IconButton(
-                icon: const Icon(Icons.stop),
-                onPressed: () => _showEndVisitDialog(context, provider),
-                tooltip: 'End Visit',
+                tooltip: 'View Bill',
               ),
             ],
           ),
@@ -103,86 +78,38 @@ class ActiveVisitScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Active Visit',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                'Started: ${Formatters.formatDateTime(activeVisit.startTime)}',
-                                style: TextStyle(
-                                  color: Colors.grey[600],
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                Formatters.formatVisitDuration(
-                                    activeVisit.duration),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green,
-                                ),
-                              ),
-                              Text(
-                                'Duration',
-                                style: TextStyle(
-                                  color: Colors.grey[600],
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  selectedWaitresses.length == 1 
-                                      ? 'Waitress' 
-                                      : 'Waitresses (${selectedWaitresses.length})',
+                                  selectedHostesses.length == 1
+                                      ? 'Hostess'
+                                      : 'Hostesses (${selectedHostesses.length})',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
                                 Text(
-                                  selectedWaitresses.length == 1
-                                      ? selectedWaitresses.first.name
-                                      : selectedWaitresses.map((w) => w.name).join(', '),
+                                  selectedHostesses.length == 1
+                                      ? selectedHostesses.first.name
+                                      : selectedHostesses.map((h) => h.name).join(', '),
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                if (selectedWaitresses.length > 1) ...[
+                                if (selectedHostesses.length > 1) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Current: ${currentWaitress.name}',
+                                    'Current: ${currentHostess.name}',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey[600],
                                     ),
                                   ),
                                 ],
-                                const SizedBox(height: 4),
-                                _buildWaitressTimingInfo(activeVisit, selectedWaitresses),
                               ],
                             ),
                           ),
@@ -190,21 +117,50 @@ class ActiveVisitScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               const Text(
-                                'Total Bill',
+                                'Duration',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                               Text(
-                                Formatters.formatCurrency(
-                                    activeVisit.totalBill),
+                                Formatters.formatDuration(activeVisit.duration),
                                 style: const TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () => _showAddOrderDialog(
+                                context, pub, hostesses, currentHostess.id),
+                              icon: const Icon(Icons.add),
+                              label: const Text('Add Order'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () => _showChangeHostessDialog(
+                                context, hostesses, currentHostess.id, pub, activeVisit),
+                              icon: const Icon(Icons.swap_horiz),
+                              label: const Text('Change Hostess'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.indigo,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -213,78 +169,33 @@ class ActiveVisitScreen extends StatelessWidget {
                 ),
               ),
 
-              // Action buttons
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => _showAddOrderDialog(context, provider,
-                            pub, waitresses, currentWaitress.id),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add Order'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => _showChangeWaitressDialog(
-                            context, waitresses, currentWaitress.id, pub, activeVisit),
-                        icon: const Icon(Icons.swap_horiz),
-                        label: const Text('Change Waitress'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigo,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => _showAddTipDialog(
-                            context, provider, activeVisit.tip),
-                        icon: const Icon(Icons.tips_and_updates),
-                        label: const Text('Add Tip'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.orange,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
               // Orders list
               Expanded(
                 child: activeVisit.orders.isEmpty
                     ? const Center(
-                        child: Text('No orders yet'),
+                        child: Text(
+                          'No orders yet',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.grey,
+                          ),
+                        ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: activeVisit.orders.length,
                         itemBuilder: (context, index) {
                           final order = activeVisit.orders[index];
-                          final orderWaitress = waitresses.firstWhere(
-                            (w) => w.id == order.waitressId,
-                            orElse: () => waitresses.first,
+                          final orderHostess = hostesses.firstWhere(
+                            (h) => h.id == order.hostessId,
+                            orElse: () => Hostess.create(name: 'Unknown'),
                           );
-
+                          
                           return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
+                            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                             child: ExpansionTile(
                               title: Text(
-                                'Order ${index + 1} - ${orderWaitress.name}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold),
+                                'Order ${index + 1} - ${orderHostess.name}',
+                                style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                               subtitle: Text(
                                 '${Formatters.formatDateTime(order.timestamp)} • ${Formatters.formatCurrency(order.totalCost)}',
@@ -297,6 +208,66 @@ class ActiveVisitScreen extends StatelessWidget {
                         },
                       ),
               ),
+
+              // Bottom action bar
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.3),
+                      spreadRadius: 1,
+                      blurRadius: 3,
+                      offset: const Offset(0, -1),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Total',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            Formatters.formatCurrency(activeVisit.totalOrderCost),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: () => _showAddTipDialog(context, activeVisit),
+                      icon: const Icon(Icons.tips_and_updates),
+                      label: const Text('Add Tip'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.orange,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton.icon(
+                      onPressed: () => _endVisit(context, provider),
+                      icon: const Icon(Icons.stop),
+                      label: const Text('End Visit'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         );
@@ -306,76 +277,72 @@ class ActiveVisitScreen extends StatelessWidget {
 
   void _showAddOrderDialog(
     BuildContext context,
-    AppProvider provider,
     Pub pub,
-    List<Waitress> waitresses,
-    String currentWaitressId,
+    List<Hostess> hostesses,
+    String currentHostessId,
   ) {
     showDialog(
       context: context,
       builder: (context) => AddOrderDialog(
         menuItems: pub.menuItems,
-        waitresses: waitresses,
-        currentWaitressId: currentWaitressId,
+        hostesses: hostesses,
+        currentHostessId: currentHostessId,
       ),
-    ).then((result) {
-      if (result != null) {
-        final items = result['items'] as List<OrderItem>;
-        final waitressId = result['waitressId'] as String;
-
-        provider.addOrder(items, waitressId).catchError((error) {
+    ).then((order) {
+      if (order != null) {
+        final provider = context.read<AppProvider>();
+        provider.addOrder(order).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error.toString())),
+            SnackBar(content: Text('Error adding order: $error')),
           );
         });
       }
     });
   }
 
-  void _showChangeWaitressDialog(
+  void _showChangeHostessDialog(
     BuildContext context,
-    List<Waitress> waitresses,
-    String currentWaitressId,
+    List<Hostess> hostesses,
+    String currentHostessId,
     Pub pub,
     Visit activeVisit,
   ) {
-    // Filter to only show waitresses selected for this visit
-    final selectedWaitresses = waitresses
-        .where((w) => activeVisit.allWaitressIds.contains(w.id))
+    // Filter to only show hostesses selected for this visit
+    final selectedHostesses = hostesses
+        .where((h) => activeVisit.allHostessIds.contains(h.id))
         .toList();
-        
+
     showDialog(
       context: context,
-      builder: (context) => ChangeWaitressDialog(
-        availableWaitresses: selectedWaitresses,
-        currentWaitressId: currentWaitressId,
+      builder: (context) => ChangeHostessDialog(
+        availableHostesses: selectedHostesses,
+        currentHostessId: currentHostessId,
         pub: pub,
       ),
-    ).then((selectedWaitressId) {
-      if (selectedWaitressId != null) {
+    ).then((selectedHostessId) {
+      if (selectedHostessId != null) {
         final provider = context.read<AppProvider>();
-        provider.changeWaitress(selectedWaitressId).catchError((error) {
+        provider.changeHostess(selectedHostessId).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error.toString())),
+            SnackBar(content: Text('Error changing hostess: $error')),
           );
         });
       }
     });
   }
 
-  void _showAddTipDialog(
-    BuildContext context,
-    AppProvider provider,
-    double currentTip,
-  ) {
+  void _showAddTipDialog(BuildContext context, Visit activeVisit) {
     showDialog(
       context: context,
-      builder: (context) => AddTipDialog(currentTip: currentTip),
+      builder: (context) => AddTipDialog(
+        currentTip: activeVisit.tip,
+      ),
     ).then((tipAmount) {
       if (tipAmount != null) {
+        final provider = context.read<AppProvider>();
         provider.addTip(tipAmount).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error.toString())),
+            SnackBar(content: Text('Error adding tip: $error')),
           );
         });
       }
@@ -384,21 +351,26 @@ class ActiveVisitScreen extends StatelessWidget {
 
   void _showBillSummary(
     BuildContext context,
-    Visit visit,
-    Pub pub,
-    List<Waitress> waitresses,
+    Visit activeVisit,
+    List<Hostess> hostesses,
   ) {
+    final provider = context.read<AppProvider>();
+    final pub = provider.pubs.firstWhere(
+      (p) => p.id == activeVisit.pubId,
+      orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),
+    );
+    
     showDialog(
       context: context,
       builder: (context) => BillSummaryDialog(
-        visit: visit,
+        visit: activeVisit,
         pub: pub,
-        waitresses: waitresses,
+        waitresses: hostesses, // TODO: Update BillSummaryDialog to use hostesses
       ),
     );
   }
 
-  void _showEndVisitDialog(BuildContext context, AppProvider provider) {
+  void _endVisit(BuildContext context, AppProvider provider) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -417,13 +389,11 @@ class ActiveVisitScreen extends StatelessWidget {
               provider.endVisit().then((_) {
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Visit ended successfully'),
-                  ),
+                  const SnackBar(content: Text('Visit ended successfully')),
                 );
               }).catchError((error) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(error.toString())),
+                  SnackBar(content: Text('Error ending visit: $error')),
                 );
               });
             },
@@ -434,37 +404,37 @@ class ActiveVisitScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildWaitressTimingInfo(Visit visit, List<Waitress> waitresses) {
-    final activeAssignments = visit.activeWaitressAssignments;
-    
-    if (activeAssignments.isEmpty) {
-      return const SizedBox.shrink();
-    }
+Widget _buildHostessTimingInfo(Visit visit, List<Hostess> hostesses) {
+  final activeAssignments = visit.activeHostessAssignments;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: activeAssignments.map((assignment) {
-        final waitress = waitresses.firstWhere(
-          (w) => w.id == assignment.waitressId,
-          orElse: () => Waitress.create(name: 'Unknown'),
-        );
-        
-        final duration = assignment.duration;
-        final hours = duration.inHours;
-        final minutes = duration.inMinutes % 60;
-        
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 2),
-          child: Text(
-            '${waitress.name}: ${hours}h ${minutes}m',
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.grey[600],
-            ),
-          ),
-        );
-      }).toList(),
-    );
+  if (activeAssignments.isEmpty) {
+    return const SizedBox.shrink();
   }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: activeAssignments.map((assignment) {
+      final hostess = hostesses.firstWhere(
+        (h) => h.id == assignment.hostessId,
+        orElse: () => Hostess.create(name: 'Unknown'),
+      );
+
+      final duration = assignment.duration;
+      final hours = duration.inHours;
+      final minutes = duration.inMinutes % 60;
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Text(
+          '${hostess.name}: ${hours}h ${minutes}m',
+          style: TextStyle(
+            fontSize: 10,
+            color: Colors.grey[600],
+          ),
+        ),
+      );
+    }).toList(),
+  );
 }
