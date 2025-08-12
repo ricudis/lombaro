@@ -232,8 +232,6 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
 
   void _submitOrder() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
-      final formData = _formKey.currentState!.value;
-      
       final order = Order.create(
         hostessId: _selectedHostessId,
         items: _selectedItems,

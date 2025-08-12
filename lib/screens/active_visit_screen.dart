@@ -216,7 +216,7 @@ class ActiveVisitScreen extends StatelessWidget {
                   color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.3),
+                      color: Colors.grey.withValues(alpha: 0.3),
                       spreadRadius: 1,
                       blurRadius: 3,
                       offset: const Offset(0, -1),
@@ -408,37 +408,4 @@ class ActiveVisitScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-Widget _buildHostessTimingInfo(Visit visit, List<Hostess> hostesses) {
-  final activeAssignments = visit.activeHostessAssignments;
-
-  if (activeAssignments.isEmpty) {
-    return const SizedBox.shrink();
-  }
-
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: activeAssignments.map((assignment) {
-      final hostess = hostesses.firstWhere(
-        (h) => h.id == assignment.hostessId,
-        orElse: () => Hostess.create(name: 'Unknown'),
-      );
-
-      final duration = assignment.duration;
-      final hours = duration.inHours;
-      final minutes = duration.inMinutes % 60;
-
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 2),
-        child: Text(
-          '${hostess.name}: ${hours}h ${minutes}m',
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey[600],
-          ),
-        ),
-      );
-    }).toList(),
-  );
 }

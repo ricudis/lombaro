@@ -1,5 +1,4 @@
 import 'package:uuid/uuid.dart';
-import 'order_item.dart';
 
 /// Represents a pub with menu items and hostess assignments
 class Pub {

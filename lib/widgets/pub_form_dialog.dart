@@ -43,8 +43,8 @@ class _PubFormDialogState extends State<PubFormDialog> {
           initialValue: {
             'name': widget.pub?.name ?? '',
             'address': widget.pub?.address ?? '',
-            'hourlyRate': widget.pub?.hourlyRate?.toString() ?? '15.0',
-            'drinkPrice': widget.pub?.drinkPrice?.toString() ?? '8.0',
+            'hourlyRate': widget.pub?.hourlyRate.toString() ?? '15.0',
+            'drinkPrice': widget.pub?.drinkPrice.toString() ?? '8.0',
           },
           child: SingleChildScrollView(
             child: Column(

@@ -1,7 +1,6 @@
 import 'package:uuid/uuid.dart';
 import 'order.dart';
 import 'hostess_assignment.dart';
-import 'order_item.dart';
 import 'pub.dart';
 
 /// Represents a customer's visit to a pub

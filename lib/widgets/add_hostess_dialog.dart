@@ -146,7 +146,7 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
                         return DropdownMenuItem(
                           value: hostess.id,
                           child: Text(
-                            '${hostess.name}',
+                            hostess.name,
                             style: const TextStyle(fontSize: 14),
                           ),
                         );
