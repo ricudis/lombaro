@@ -74,15 +74,6 @@ class _PubDetailScreenState extends State<PubDetailScreen>
               _buildHistoryTab(context, provider),
             ],
           ),
-          floatingActionButton: !hasActiveVisit
-              ? FloatingActionButton.extended(
-                  onPressed: () => _showStartVisitDialog(context, provider),
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Start Visit'),
-                )
-              : null,
         );
       },
     );
@@ -99,6 +90,26 @@ class _PubDetailScreenState extends State<PubDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Start Visit button (only show if no active visit)
+          if (!hasActiveVisit) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _showStartVisitDialog(context, provider),
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Start Visit'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  textStyle: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+
           // Pub info card
           Card(
             child: Padding(
