@@ -18,25 +18,27 @@ class CurFlutApp extends StatelessWidget {
       child: MaterialApp(
         title: 'CurFlut - Pub Bill Manager',
         theme: ThemeData(
-          primarySwatch: Colors.blue,
+          primarySwatch: Colors.indigo,
+          primaryColor: Colors.indigo,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.indigo,
+            brightness: Brightness.light,
+          ),
           useMaterial3: true,
           appBarTheme: const AppBarTheme(
-            backgroundColor: Colors.blue,
+            backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             elevation: 2,
           ),
-          cardTheme: CardThemeData(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+              backgroundColor: Colors.indigo,
+              foregroundColor: Colors.white,
             ),
+          ),
+          floatingActionButtonTheme: const FloatingActionButtonThemeData(
+            backgroundColor: Colors.indigo,
+            foregroundColor: Colors.white,
           ),
         ),
         home: const HomeScreen(),

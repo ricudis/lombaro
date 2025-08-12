@@ -41,21 +41,30 @@ class _PubDetailScreenState extends State<PubDetailScreen>
   Widget build(BuildContext context) {
     return Consumer<AppProvider>(
       builder: (context, provider, child) {
-        // Get the current pub data from the provider
-        final currentPub = provider.pubs.firstWhere(
-          (p) => p.id == widget.pub.id,
-          orElse: () => widget.pub,
-        );
+        final hasActiveVisit = provider.hasActiveVisit;
+        final isThisPubActive = provider.activeVisit?.pubId == widget.pub.id;
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(currentPub.name),
-            backgroundColor: Theme.of(context).primaryColor,
+            title: Text(widget.pub.name),
+            backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             actions: [
+              if (hasActiveVisit && isThisPubActive)
+                IconButton(
+                  icon: const Icon(Icons.play_arrow),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const ActiveVisitScreen(),
+                      ),
+                    );
+                  },
+                  tooltip: 'Continue Active Visit',
+                ),
               IconButton(
                 icon: const Icon(Icons.edit),
-                onPressed: () => _showEditPubDialog(context),
+                onPressed: () => _showEditPubDialog(context, provider),
                 tooltip: 'Edit Pub',
               ),
             ],
@@ -71,325 +80,419 @@ class _PubDetailScreenState extends State<PubDetailScreen>
           body: TabBarView(
             controller: _tabController,
             children: [
-              _buildInfoTab(),
-              _buildMenuTab(),
-              _buildHistoryTab(),
+              _buildInfoTab(context, provider),
+              _buildMenuTab(context, provider),
+              _buildHistoryTab(context, provider),
             ],
           ),
-          floatingActionButton: Consumer<AppProvider>(
-            builder: (context, provider, child) {
-              if (provider.hasActiveVisit) {
-                if (provider.activeVisit?.pubId == currentPub.id) {
-                  return FloatingActionButton.extended(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const ActiveVisitScreen(),
-                        ),
-                      );
-                    },
-                    backgroundColor: Colors.green,
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text('Continue Visit'),
-                  );
-                } else {
-                  return FloatingActionButton.extended(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please end your current visit first'),
-                        ),
-                      );
-                    },
-                    backgroundColor: Colors.grey,
-                    icon: const Icon(Icons.block),
-                    label: const Text('Visit in Progress'),
-                  );
-                }
-              } else {
-                return FloatingActionButton.extended(
-                  onPressed: () => _showStartVisitDialog(context),
-                  backgroundColor: Theme.of(context).primaryColor,
+          floatingActionButton: !hasActiveVisit
+              ? FloatingActionButton.extended(
+                  onPressed: () => _showStartVisitDialog(context, provider),
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
                   icon: const Icon(Icons.play_arrow),
                   label: const Text('Start Visit'),
-                );
-              }
-            },
-          ),
+                )
+              : null,
         );
       },
     );
   }
 
-  Widget _buildInfoTab() {
-    return Consumer<AppProvider>(
-      builder: (context, provider, child) {
-        final waitresses = provider.getWaitressesForPub(widget.pub.id);
-        final totalSpent = provider.getTotalSpentAtPub(widget.pub.id);
-        final visits = provider.getVisitsForPub(widget.pub.id);
+  Widget _buildInfoTab(BuildContext context, AppProvider provider) {
+    final totalSpent = provider.getTotalSpentAtPub(widget.pub.id);
+    final visits = provider.getVisitsForPub(widget.pub.id);
+    final hostesses = provider.getHostessesForPub(widget.pub.id);
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Pub info card
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.pub.name,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.pub.address,
+                    style: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatCard(
+                          'Total Spent',
+                          Formatters.formatCurrency(totalSpent),
+                          Icons.attach_money,
+                          Colors.green,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildStatCard(
+                          'Visits',
+                          visits.length.toString(),
+                          Icons.receipt,
+                          Colors.blue,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatCard(
+                          'Menu Items',
+                          widget.pub.menuItems.length.toString(),
+                          Icons.restaurant_menu,
+                          Colors.orange,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildStatCard(
+                          'Hostesses',
+                          hostesses.length.toString(),
+                          Icons.people,
+                          Colors.purple,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Hostesses section
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Pub Information',
+                        'Hostesses',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      _buildInfoRow('Name', widget.pub.name),
-                      _buildInfoRow('Address', widget.pub.address),
-                      _buildInfoRow(
-                          'Total Spent', Formatters.formatCurrency(totalSpent)),
-                      _buildInfoRow('Total Visits', visits.length.toString()),
-                      _buildInfoRow(
-                          'Menu Items', widget.pub.menuItems.length.toString()),
-                      _buildInfoRow('Waitresses', waitresses.length.toString()),
+                      IconButton(
+                        onPressed: () =>
+                            _showAddHostessDialog(context, provider),
+                        icon: const Icon(Icons.person_add),
+                        tooltip: 'Add Hostess',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.indigo[100],
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Waitresses',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => _showAddWaitressDialog(context),
-                            icon: const Icon(Icons.person_add),
-                            tooltip: 'Add Waitress',
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.indigo[100],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (waitresses.isEmpty) ...[
-                        const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(
-                            child: Text(
-                              'No waitresses assigned to this pub',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
+                  const SizedBox(height: 12),
+                  if (hostesses.isEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(
+                        child: Text(
+                          'No hostesses assigned to this pub',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic,
                           ),
                         ),
-                      ] else ...[
-                        ...waitresses.map((waitress) {
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.indigo[100],
-                              child: const Icon(Icons.person,
-                                  color: Colors.indigo),
-                            ),
-                            title: Text(waitress.name),
-                            subtitle: Text(
-                              'Hourly: ${Formatters.formatCurrency(widget.pub.hourlyRate)} • Drink: ${Formatters.formatCurrency(widget.pub.drinkPrice)}',
-                            ),
-                            trailing: IconButton(
-                              onPressed: () =>
-                                  _removeWaitressFromPub(waitress.id),
-                              icon: const Icon(Icons.remove_circle_outline),
-                              tooltip: 'Remove from pub',
-                              color: Colors.red[300],
-                            ),
-                          );
-                        }),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildMenuTab() {
-    return Consumer<AppProvider>(
-      builder: (context, provider, child) {
-        return DefaultTabController(
-          length: ItemCategory.values.length,
-          child: Column(
-            children: [
-              TabBar(
-                tabs: ItemCategory.values.map((category) {
-                  return Tab(
-                    text: Formatters.getCategoryName(category.name),
-                  );
-                }).toList(),
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: ItemCategory.values.map((category) {
-                    final items = provider.getMenuItemsByCategory(
-                        widget.pub.id, category);
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final item = items[index];
-                        return Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: _getCategoryColor(item.category),
-                              child: Text(
-                                Formatters.getCategoryIcon(item.category.name),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ),
-                            title: Row(
-                              children: [
-                                Expanded(child: Text(item.name)),
-                                if (item.isFavorite)
-                                  const Icon(
-                                    Icons.favorite,
-                                    color: Colors.red,
-                                    size: 16,
-                                  ),
-                              ],
-                            ),
-                            subtitle: Text(
-                              Formatters.formatCurrency(item.price),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: Icon(
-                                item.isFavorite
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color:
-                                    item.isFavorite ? Colors.red : Colors.grey,
-                              ),
-                              onPressed: () {
-                                provider.toggleFavorite(widget.pub.id, item.id);
-                              },
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildHistoryTab() {
-    return Consumer<AppProvider>(
-      builder: (context, provider, child) {
-        final visits = provider.getVisitsForPub(widget.pub.id);
-
-        if (visits.isEmpty) {
-          return const Center(
-            child: Text('No visit history'),
-          );
-        }
-
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: visits.length,
-          itemBuilder: (context, index) {
-            final visit = visits[index];
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: visit.isActive ? Colors.green : Colors.grey,
-                  child: Icon(
-                    visit.isActive ? Icons.play_arrow : Icons.check,
-                    color: Colors.white,
-                  ),
-                ),
-                title: Text(
-                  visit.isActive ? 'Active Visit' : 'Completed Visit',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${Formatters.formatDate(visit.startTime)} • ${Formatters.formatDuration(visit.duration)}',
+                      ),
                     ),
-                    Text(
-                      'Total: ${Formatters.formatCurrency(visit.totalBill)}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                  ] else ...[
+                    ...hostesses.map((hostess) {
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.indigo[100],
+                          child: const Icon(Icons.person, color: Colors.indigo),
+                        ),
+                        title: Text(hostess.name),
+                        subtitle: Text(
+                          'Hourly: ${Formatters.formatCurrency(widget.pub.hourlyRate)} • Drink: ${Formatters.formatCurrency(widget.pub.drinkPrice)}',
+                        ),
+                        trailing: IconButton(
+                          onPressed: () => _removeHostessFromPub(hostess.id),
+                          icon: const Icon(Icons.remove_circle_outline),
+                          tooltip: 'Remove from pub',
+                          color: Colors.red[300],
+                        ),
+                      );
+                    }),
                   ],
-                ),
-                trailing: Text(
-                  '${visit.orders.length} orders',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                  ),
-                ),
+                ],
               ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
-          Text(value),
         ],
       ),
     );
   }
 
-  void _showStartVisitDialog(BuildContext context) {
-    final provider = context.read<AppProvider>();
-    final waitresses = provider.getWaitressesForPub(widget.pub.id);
+  Widget _buildMenuTab(BuildContext context, AppProvider provider) {
+    final menuItems = widget.pub.menuItems;
+    final drinks =
+        provider.getMenuItemsByCategory(widget.pub.id, ItemCategory.drink);
+    final foods =
+        provider.getMenuItemsByCategory(widget.pub.id, ItemCategory.food);
+    final services =
+        provider.getMenuItemsByCategory(widget.pub.id, ItemCategory.service);
 
-    if (waitresses.isEmpty) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Menu (${menuItems.length} items)',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: () => _showAddMenuItemDialog(context, provider),
+                icon: const Icon(Icons.add),
+                label: const Text('Add Item'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          if (drinks.isNotEmpty) ...[
+            _buildCategorySection(
+                'Drinks', drinks, Icons.local_bar, Colors.blue),
+            const SizedBox(height: 16),
+          ],
+          if (foods.isNotEmpty) ...[
+            _buildCategorySection(
+                'Food', foods, Icons.restaurant, Colors.orange),
+            const SizedBox(height: 16),
+          ],
+          if (services.isNotEmpty) ...[
+            _buildCategorySection(
+                'Services', services, Icons.person, Colors.indigo),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHistoryTab(BuildContext context, AppProvider provider) {
+    final visits = provider.getVisitsForPub(widget.pub.id);
+
+    return visits.isEmpty
+        ? const Center(
+            child: Text(
+              'No visit history yet',
+              style: TextStyle(
+                fontSize: 18,
+                color: Colors.grey,
+              ),
+            ),
+          )
+        : ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: visits.length,
+            itemBuilder: (context, index) {
+              final visit = visits[index];
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor:
+                        visit.isActive ? Colors.green : Colors.grey,
+                    child: Icon(
+                      visit.isActive ? Icons.play_arrow : Icons.stop,
+                      color: Colors.white,
+                    ),
+                  ),
+                  title: Text(
+                    visit.isActive ? 'Active Visit' : 'Completed Visit',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Started: ${Formatters.formatDateTime(visit.startTime)}',
+                      ),
+                      if (visit.endTime != null)
+                        Text(
+                          'Ended: ${Formatters.formatDateTime(visit.endTime!)}',
+                        ),
+                      Text(
+                        'Duration: ${Formatters.formatDuration(visit.duration)}',
+                      ),
+                    ],
+                  ),
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        Formatters.formatCurrency(visit.totalBill),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        '${visit.orders.length} orders',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+  }
+
+  Widget _buildStatCard(
+      String title, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              color: color.withOpacity(0.7),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategorySection(
+    String title,
+    List<MenuItem> items,
+    IconData icon,
+    Color color,
+  ) {
+    final provider = context.read<AppProvider>();
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Icon(icon, color: color),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  '${items.length} items',
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...items.map((item) {
+            return ListTile(
+              title: Text(item.name),
+              subtitle: Text(item.category.name),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    Formatters.formatCurrency(item.price),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: () =>
+                        _showEditMenuItemDialog(context, item, provider),
+                    icon: const Icon(Icons.edit),
+                    iconSize: 20,
+                  ),
+                  IconButton(
+                    onPressed: () => _deleteMenuItem(item.id, provider),
+                    icon: const Icon(Icons.delete),
+                    iconSize: 20,
+                    color: Colors.red,
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  void _showStartVisitDialog(BuildContext context, AppProvider provider) {
+    final hostesses = provider.getHostessesForPub(widget.pub.id);
+
+    if (hostesses.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No waitresses available at this pub'),
+          content: Text(
+              'No hostesses available at this pub. Please add hostesses first.'),
         ),
       );
       return;
@@ -397,13 +500,13 @@ class _PubDetailScreenState extends State<PubDetailScreen>
 
     showDialog(
       context: context,
-      builder: (context) => SelectWaitressesDialog(
-        availableWaitresses: waitresses,
+      builder: (context) => SelectHostessesDialog(
+        availableHostesses: hostesses,
         pub: widget.pub,
       ),
-    ).then((selectedWaitressIds) {
-      if (selectedWaitressIds != null) {
-        provider.startVisit(widget.pub.id, selectedWaitressIds).then((_) {
+    ).then((selectedHostessIds) {
+      if (selectedHostessIds != null) {
+        provider.startVisit(widget.pub.id, selectedHostessIds).then((_) {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) => const ActiveVisitScreen(),
@@ -411,99 +514,60 @@ class _PubDetailScreenState extends State<PubDetailScreen>
           );
         }).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error.toString())),
+            SnackBar(content: Text('Error starting visit: $error')),
           );
         });
       }
     });
   }
 
-  Color _getCategoryColor(ItemCategory category) {
-    switch (category) {
-      case ItemCategory.drink:
-        return Colors.blue[100]!;
-      case ItemCategory.food:
-        return Colors.orange[100]!;
-      case ItemCategory.service:
-        return Colors.indigo[100]!;
-    }
-  }
-
-  void _showEditPubDialog(BuildContext context) {
+  void _showEditPubDialog(BuildContext context, AppProvider provider) {
     showDialog(
       context: context,
       builder: (context) => PubFormDialog(pub: widget.pub),
-    ).then((result) {
-      if (result != null) {
-        final action = result['action'] as String;
-        final pub = result['pub'] as Pub;
-        final provider = context.read<AppProvider>();
-
-        switch (action) {
-          case 'edit':
-            provider.updatePub(pub).then((_) {
-              // Force the screen to rebuild with updated data
-              setState(() {});
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${pub.name} updated successfully')),
-              );
-            }).catchError((error) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error updating pub: $error')),
-              );
-            });
-            break;
-          case 'delete':
-            provider.deletePub(pub.id).then((_) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${pub.name} deleted successfully')),
-              );
-              Navigator.of(context).pop(); // Go back to home screen
-            }).catchError((error) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error deleting pub: $error')),
-              );
-            });
-            break;
-        }
+    ).then((pub) {
+      if (pub != null) {
+        provider.updatePub(pub).catchError((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error updating pub: $error')),
+          );
+        });
       }
     });
   }
 
-  void _showAddWaitressDialog(BuildContext context) {
-    final provider = context.read<AppProvider>();
-
+  void _showAddHostessDialog(BuildContext context, AppProvider provider) {
     showDialog(
       context: context,
-      builder: (context) => AddWaitressDialog(
+      builder: (context) => AddHostessDialog(
         pub: widget.pub,
-        allWaitresses: provider.waitresses,
+        allHostesses: provider.hostesses,
       ),
     ).then((result) {
       if (result != null) {
         final action = result['action'] as String;
-        final waitress = result['waitress'] as Waitress;
+        final hostess = result['hostess'] as Hostess;
 
         switch (action) {
           case 'create':
-            provider.addWaitress(waitress).then((_) {
+            provider.addHostess(hostess).then((_) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${waitress.name} added successfully')),
+                SnackBar(content: Text('${hostess.name} added successfully')),
               );
             }).catchError((error) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error adding waitress: $error')),
+                SnackBar(content: Text('Error adding hostess: $error')),
               );
             });
             break;
           case 'link':
-            provider.updateWaitress(waitress).then((_) {
+            provider.updateHostess(hostess).then((_) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${waitress.name} linked successfully')),
+                SnackBar(content: Text('${hostess.name} linked successfully')),
               );
             }).catchError((error) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error linking waitress: $error')),
+                SnackBar(content: Text('Error linking hostess: $error')),
               );
             });
             break;
@@ -512,16 +576,16 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     });
   }
 
-  void _removeWaitressFromPub(String waitressId) {
+  void _removeHostessFromPub(String hostessId) {
     final provider = context.read<AppProvider>();
-    final waitress = provider.waitresses.firstWhere((w) => w.id == waitressId);
+    final hostess = provider.hostesses.firstWhere((h) => h.id == hostessId);
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Waitress'),
+        title: const Text('Remove Hostess'),
         content: Text(
-            'Are you sure you want to remove ${waitress.name} from this pub?'),
+            'Are you sure you want to remove ${hostess.name} from this pub?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -530,15 +594,13 @@ class _PubDetailScreenState extends State<PubDetailScreen>
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              provider
-                  .removeWaitressFromPub(waitressId, widget.pub.id)
-                  .then((_) {
+              provider.removeHostessFromPub(hostessId, widget.pub.id).then((_) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${waitress.name} removed from pub')),
+                  SnackBar(content: Text('${hostess.name} removed from pub')),
                 );
               }).catchError((error) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error removing waitress: $error')),
+                  SnackBar(content: Text('Error removing hostess: $error')),
                 );
               });
             },
@@ -548,5 +610,30 @@ class _PubDetailScreenState extends State<PubDetailScreen>
         ],
       ),
     );
+  }
+
+  void _showAddMenuItemDialog(BuildContext context, AppProvider provider) {
+    // This would typically show a dialog to add menu items
+    // For now, we'll just show a placeholder
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Add menu item functionality coming soon')),
+    );
+  }
+
+  void _showEditMenuItemDialog(
+      BuildContext context, MenuItem item, AppProvider provider) {
+    // This would typically show a dialog to edit menu items
+    // For now, we'll just show a placeholder
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Edit menu item functionality coming soon')),
+    );
+  }
+
+  void _deleteMenuItem(String itemId, AppProvider provider) {
+    provider.deleteMenuItem(widget.pub.id, itemId).catchError((error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error deleting menu item: $error')),
+      );
+    });
   }
 }

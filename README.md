@@ -1,361 +1,181 @@
 # CurFlut - Pub Bill Manager
 
-A comprehensive Flutter application for managing pub bills as a customer. This app allows customers to track their visits to different pubs, manage orders, handle waitress services, calculate bills with tips, and manage pub information through intuitive forms.
+A Flutter application for managing pub visits, orders, and bills with hostess assignment tracking.
 
-## 🍺 Overview
+## Features
 
-CurFlut is a complete pub management solution that helps customers:
-- **Track visits** to multiple pubs with real-time duration
-- **Manage orders** with detailed item tracking and pricing
-- **Handle waitress services** with hourly rates and drink pricing
-- **Calculate bills** automatically including tips and service charges
-- **Manage pub information** through comprehensive forms
-- **Organize favorites** for quick access to preferred items
+### Core Functionality
+- **Pub Management**: Create and manage multiple pubs with custom pricing
+- **Hostess Management**: Add hostesses to pubs and track their assignments
+- **Visit Tracking**: Start and manage active visits with multiple hostesses
+- **Order Management**: Add food, drink, and service orders to visits
+- **Bill Calculation**: Automatic calculation of totals including tips
+- **Visit History**: Complete history of all visits with detailed breakdowns
 
-## ✨ Key Features
+### Hostess Assignment System
+- **Multiple Hostesses**: Assign multiple hostesses to a single visit
+- **Assignment Timing**: Track when each hostess was assigned and unassigned
+- **Service Orders**: Only service orders are assigned to specific hostesses
+- **Pub Pricing**: Hourly rates and drink prices are set at the pub level
+- **Active/Inactive Tracking**: Monitor which hostesses are currently active
 
-### 🏪 Pub Management
-- **View and manage** a list of available pubs
-- **Add new pubs** with comprehensive form validation
-- **Edit existing pubs** with full CRUD operations
-- **Delete pubs** with confirmation dialogs
-- **Track spending** and visit history per pub
-- **Manage menu items** within each pub
+### Order Categories
+- **Drinks**: Beverages ordered from the pub
+- **Food**: Meals and snacks ordered from the pub  
+- **Services**: Hostess services (assigned to specific hostesses)
 
-### 👥 Waitress Management
-- **Multiple waitresses** can work at different pubs
-- **Hourly rates** and drink prices for each waitress
-- **Change waitresses** during an active visit
-- **Track waitress-specific** orders and services
-- **Assign waitresses** to pubs through forms
-- **Add new waitresses** or link existing ones to pubs
-- **Remove waitresses** from pubs with confirmation
-- **Waitress assignment panel** available after pub selection
+### UI Features
+- **Modern Design**: Clean, intuitive interface with indigo color scheme
+- **Responsive Layout**: Works well on different screen sizes
+- **Real-time Updates**: Live updates of visit duration and costs
+- **Detailed Summaries**: Comprehensive bill summaries with hostess assignments
 
-### 📋 Visit Management
-- **Start new visits** at any pub with waitress selection
-- **Only one active visit** allowed at a time
-- **Real-time duration tracking** with live updates
-- **End visits** with complete bill calculation
-- **Visit history** with detailed breakdowns
+## Technical Architecture
 
-### 🍺 Order Management
-- **Add orders** with multiple items and quantities
-- **Categorize items** (drinks, food, services)
-- **Track order timestamps** and pricing
-- **View order history** during active visits
-- **Manage favorites** for quick reordering
+### Models
+- `Pub`: Represents a pub with pricing, menu items, and hostess assignments
+- `Hostess`: Represents a hostess who can work at multiple pubs
+- `HostessAssignment`: Tracks individual hostess assignments to visits with timing
+- `Visit`: Represents a customer visit with orders and hostess assignments
+- `Order`: Contains order items with category and hostess assignment
+- `OrderItem`: Individual items within an order
+- `MenuItem`: Menu items available at pubs
 
-### 💰 Bill Calculation
-- **Real-time bill calculation** with automatic updates
-- **Waitress service pricing** based on duration
-- **Add tips** with quick amounts or custom values
-- **Detailed bill summary** with itemized breakdown
-- **No modifications** after visit ends for accuracy
+### Providers
+- `AppProvider`: Main state management for the entire application
 
-### ⭐ Favorites & Shortcuts
-- **Mark favorite items** for quick access
-- **Easy reordering** of common items
-- **Category-based filtering** for better organization
-- **Visual indicators** for favorite items
+### Services
+- `DataService`: Handles data persistence using SharedPreferences
 
-### 📝 Form Management
-- **Flutter Form Builder** integration for robust forms
-- **Comprehensive validation** with error messages
-- **Dynamic form fields** for menu items and waitresses
-- **User-friendly interfaces** with intuitive design
-- **Real-time updates** with immediate visual feedback
+### Screens
+- `HomeScreen`: Main screen showing pubs and active visit status
+- `PubDetailScreen`: Detailed pub information with hostess management
+- `ActiveVisitScreen`: Active visit management with order and tip functionality
 
-### 🔄 Reactive UI Updates
-- **Live data synchronization** across all screens
-- **Immediate visual feedback** after data changes
-- **Automatic screen refresh** when pub details are updated
-- **Seamless editing experience** with no manual refresh needed
+### Widgets
+- `AddHostessDialog`: Dialog for adding new hostesses or linking existing ones
+- `SelectHostessesDialog`: Dialog for selecting multiple hostesses for a visit
+- `ChangeHostessDialog`: Dialog for changing the current hostess during a visit
+- `AddOrderDialog`: Dialog for adding orders to the current visit
+- `AddTipDialog`: Dialog for adding tips to the current visit
+- `BillSummaryDialog`: Comprehensive bill summary with hostess assignments
+- `PubFormDialog`: Dialog for creating and editing pubs
 
-## 🏗️ Technical Architecture
-
-### App Structure
-```
-lib/
-├── models/           # Data models
-│   ├── pub.dart      # Pub and MenuItem models
-│   ├── waitress.dart # Waitress model
-│   ├── visit.dart    # Visit model
-│   ├── order.dart    # Order model
-│   ├── order_item.dart # OrderItem model
-│   └── models.dart   # Barrel export file
-├── providers/        # State management
-│   └── app_provider.dart
-├── screens/          # UI screens
-│   ├── home_screen.dart
-│   ├── pub_detail_screen.dart
-│   └── active_visit_screen.dart
-├── widgets/          # Reusable widgets
-│   ├── order_item_widget.dart
-│   ├── add_order_dialog.dart
-│   ├── change_waitress_dialog.dart
-│   ├── add_waitress_dialog.dart
-│   ├── add_tip_dialog.dart
-│   ├── bill_summary_dialog.dart
-│   └── pub_form_dialog.dart
-├── services/         # Data services
-│   └── data_service.dart
-├── utils/           # Utility functions
-│   └── formatters.dart
-└── main.dart        # App entry point
-```
-
-### State Management
-- **Provider Pattern** for reactive state management
-- **Centralized business logic** in AppProvider
-- **Real-time updates** with automatic UI refresh
-- **Persistent data storage** using SharedPreferences
-
-### Data Models
-- **Immutable models** with proper serialization
-- **Null safety** throughout the application
-- **Type-safe operations** with comprehensive validation
-- **JSON serialization** for data persistence
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
-- Flutter SDK (3.24.4 or higher)
-- Dart SDK (3.5.4 or higher)
-- macOS (for desktop development)
+- Flutter SDK (latest stable version)
+- Dart SDK
+- Android Studio / VS Code with Flutter extensions
 
 ### Installation
+1. Clone the repository
+2. Navigate to the project directory
+3. Run `flutter pub get` to install dependencies
+4. Run `flutter run` to start the application
 
-1. **Clone the repository:**
-```bash
-git clone <repository-url>
-cd curflut_app
+### Dependencies
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.0.5
+  shared_preferences: ^2.2.0
+  uuid: ^3.0.7
+  flutter_form_builder: ^9.1.1
+  form_builder_validators: ^9.1.0
 ```
 
-2. **Install dependencies:**
-```bash
-flutter pub get
-```
-
-3. **Run the app:**
-```bash
-flutter run
-```
-
-4. **Build for macOS:**
-```bash
-flutter build macos
-```
-
-## 📱 Usage Guide
+## Usage
 
 ### Managing Pubs
+1. Tap the "+" button on the home screen to add a new pub
+2. Enter pub details including hourly rate and drink price
+3. Add menu items and hostesses as needed
+4. Use the edit button on pub detail screen to modify existing pubs
 
-#### Adding a New Pub
-1. Open the app and tap the **green "Add New Pub" button**
-2. Fill in the pub name and address
-3. Add menu items with categories and pricing
-4. Assign waitresses to the pub
-5. Tap "Add Pub" to save
+### Managing Hostesses
+1. Navigate to a pub's detail screen
+2. Tap the "+" button in the hostesses section
+3. Choose to create a new hostess or link an existing one
+4. Hostesses can work at multiple pubs simultaneously
 
-#### Editing a Pub
-1. Navigate to the pub detail screen
-2. Tap the **edit icon** in the app bar
-3. Modify pub information, menu items, or waitress assignments
-4. Tap "Save Changes" to update
+### Starting a Visit
+1. Select a pub from the home screen
+2. Tap "Start Visit" to begin a new visit
+3. Select one or more hostesses for the visit
+4. The visit will start with all selected hostesses assigned
 
-#### Deleting a Pub
-1. Open the edit pub form
-2. Tap the **red "Delete Pub" button**
-3. Confirm the deletion in the dialog
-4. The pub will be removed from the list
+### Managing Orders
+1. During an active visit, tap "Add Order"
+2. Select items from the pub's menu
+3. For service orders, they will be assigned to the current hostess
+4. Food and drink orders go directly to the pub
 
-### Managing Visits
+### Adding Tips
+1. During an active visit, tap "Add Tip"
+2. Choose from suggested tip amounts or enter a custom amount
+3. Tips are added to the total bill
 
-#### Starting a Visit
-1. Browse available pubs on the home screen
-2. Tap on a pub to view details
-3. Tap **"Start Visit"** and select a waitress
-4. The visit begins with real-time duration tracking
+### Ending a Visit
+1. Tap "End Visit" to complete the current visit
+2. All active hostess assignments will be marked as completed
+3. View the complete bill summary with all details
 
-#### Adding Orders
-1. During an active visit, tap the **green "+" button**
-2. Select items from the menu by category
-3. Adjust quantities using the +/- buttons
-4. Review your selection and tap "Add Order"
+## Business Logic
 
-#### Managing Waitresses
-1. **During a visit**: Tap the **purple swap button** to change waitresses
-2. **Select a new waitress** from the available options
-3. **The change is applied immediately** to the current order
+### Hostess Assignment Rules
+- A visit can have multiple hostesses assigned simultaneously
+- Only service orders are assigned to specific hostesses
+- Food and drink orders go directly to the pub
+- The "current hostess" is determined by the most recent service order
+- If no service orders exist, the first active hostess is considered current
 
-#### Adding Waitresses to Pubs
-1. **Navigate to pub details** and go to the Info tab
-2. **Tap the person icon** next to "Waitresses" section
-3. **Choose to create new** or link existing waitress:
-   - **New Waitress**: Enter name, hourly rate, and drink price
-   - **Link Existing**: Select from available waitresses
-4. **Tap "Add Waitress"** to complete the assignment
-5. **Remove waitresses** by tapping the red remove icon next to their name
+### Pricing Structure
+- Hourly rates and drink prices are set at the pub level
+- All hostesses at a pub use the same pricing
+- Service costs are calculated based on assignment duration
+- Tips are added to the total bill
 
-#### Adding Tips
-1. Tap the **orange tip button**
-2. Choose from quick amounts or enter a custom amount
-3. Tap "Add Tip" to apply to the bill
+### Visit Lifecycle
+- Visits start with selected hostesses assigned
+- New hostesses can be added during active visits
+- Hostesses can be unassigned during active visits
+- When a visit ends, all active assignments are marked as completed
+- Closed visits cannot be modified
 
-#### Viewing Bill Summary
-1. Tap the **receipt icon** in the app bar
-2. View detailed breakdown of all orders
-3. See total amounts, visit duration, and waitress services
+## Development Status
 
-#### Ending a Visit
-1. Tap the **stop icon** in the app bar
-2. Confirm that you want to end the visit
-3. The visit is saved and you return to the home screen
+### Completed Features
+- ✅ Pub Management
+- ✅ Hostess Management
+- ✅ Visit Tracking
+- ✅ Order Management
+- ✅ Bill Calculation
+- ✅ Hostess Assignment System
+- ✅ Multiple Hostess Support
+- ✅ Assignment Timing
+- ✅ Service Order Assignment
+- ✅ Pub-level Pricing
+- ✅ Modern UI with Indigo Theme
+- ✅ Comprehensive Bill Summaries
 
-### Managing Menu Items
+### Roadmap
+- [ ] Menu Item Management (Add/Edit/Delete)
+- [ ] Advanced Analytics and Reporting
+- [ ] Export Functionality
+- [ ] Offline Support
+- [ ] Multi-language Support
+- [ ] Cloud Synchronization
 
-#### Adding Menu Items
-1. Open the pub edit form
-2. Tap **"Add Item"** in the Menu Items section
-3. Enter item name, price, and select category
-4. Optionally mark as favorite
-5. Tap "Save" to add the item
+## Contributing
 
-#### Editing Menu Items
-1. In the pub edit form, tap the **edit icon** next to any menu item
-2. Modify the item details
-3. Tap "Save" to update the item
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Submit a pull request
 
-#### Managing Favorites
-1. Tap the **heart icon** next to menu items to toggle favorites
-2. Favorite items are marked with a red heart
-3. Use favorites for quick reordering
+## License
 
-## 💾 Data Storage
-
-The app uses **local storage (SharedPreferences)** to persist:
-- Pub information and menu items
-- Waitress details and assignments
-- Visit history and active visit state
-- User preferences and favorites
-
-**Sample data** is automatically loaded on first run, including:
-- 2 sample pubs (The Red Lion, The Blue Anchor)
-- 3 sample waitresses (Sarah, Emma, Lisa)
-- Various menu items across different categories
-
-## 📦 Dependencies
-
-### Core Dependencies
-- **flutter**: Flutter SDK
-- **provider**: ^6.1.1 - State management
-- **shared_preferences**: ^2.2.2 - Local data storage
-- **intl**: ^0.20.2 - Date and currency formatting
-- **uuid**: ^4.3.3 - Unique ID generation
-
-### Form Management
-- **flutter_form_builder**: ^10.1.0 - Form building and validation
-- **form_builder_validators**: ^11.2.0 - Form validation rules
-
-### Development Dependencies
-- **flutter_test**: Flutter testing framework
-- **flutter_lints**: ^6.0.0 - Code linting and style enforcement
-
-## 🔧 Development
-
-### Code Style
-- Follows **Dart coding standards** with 2-space indentation
-- Uses **null safety** throughout the codebase
-- Implements **proper error handling** with user feedback
-- Follows **Flutter widget composition** patterns
-
-### Platform Support
-- **Primary**: macOS desktop application
-- **Compatible**: Android, iOS, Web, Windows
-- **Optimized**: Material Design components for consistency
-
-### Testing
-```bash
-# Run tests
-flutter test
-
-# Run with coverage
-flutter test --coverage
-```
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-#### "Bad state: No element" Error
-- This occurs when trying to access empty lists
-- The app includes proper error handling for this scenario
-- Ensure data is properly loaded before accessing lists
-
-#### Form Validation Errors
-- All required fields must be filled
-- Price fields must contain positive numbers
-- Check error messages for specific validation issues
-
-#### Data Persistence Issues
-- The app automatically saves data to local storage
-- Sample data is loaded on first run
-- Check device storage permissions if issues persist
-
-#### UI Update Issues
-- Pub details now update immediately after editing
-- App bar titles refresh automatically
-- All screens are reactive to data changes
-- No manual refresh required after edits
-
-## 🤝 Contributing
-
-1. **Fork the repository**
-2. **Create a feature branch**
-3. **Make your changes** following the coding standards
-4. **Add tests** for new functionality
-5. **Submit a pull request**
-
-### Development Guidelines
-- Follow the established directory structure
-- Use Provider pattern for state management
-- Implement proper error handling
-- Add comprehensive documentation
-- Test on multiple platforms
-
-## 📄 License
-
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-For support or questions:
-- **Open an issue** in the repository
-- **Check the documentation** for common solutions
-- **Review the code examples** in the repository
-
-## 🗺️ Roadmap
-
-### Planned Features
-- [x] **Waitress Management Forms** - Add/edit/delete waitresses ✅
-- [ ] **Advanced Analytics** - Spending trends and insights
-- [ ] **Export Functionality** - Export visit data to CSV/PDF
-- [ ] **Cloud Sync** - Backup data to cloud storage
-- [ ] **Multi-language Support** - Internationalization
-- [ ] **Dark Mode** - Theme customization
-- [ ] **Offline Mode** - Enhanced offline capabilities
-
-### Technical Improvements
-- [x] **Reactive UI Updates** - Real-time data synchronization ✅
-- [x] **Linter Issues Resolution** - Clean code with proper logging ✅
-- [x] **Error Handling** - Comprehensive error prevention ✅
-- [ ] **Unit Tests** - Comprehensive test coverage
-- [ ] **Integration Tests** - End-to-end testing
-- [ ] **Performance Optimization** - Enhanced app performance
-- [ ] **Accessibility** - Screen reader support
-- [ ] **Security** - Enhanced data protection
-
----
-
-**CurFlut** - Making pub bill management simple and efficient! 🍺✨
+This project is licensed under the MIT License - see the LICENSE file for details.

@@ -6,13 +6,13 @@ import '../utils/formatters.dart';
 class BillSummaryDialog extends StatelessWidget {
   final Visit visit;
   final Pub pub;
-  final List<Waitress> waitresses;
+  final List<Hostess> hostesses;
 
   const BillSummaryDialog({
     super.key,
     required this.visit,
     required this.pub,
-    required this.waitresses,
+    required this.hostesses,
   });
 
   @override
@@ -101,51 +101,57 @@ class BillSummaryDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-
             Expanded(
               child: visit.orders.isEmpty
                   ? const Center(
-                      child: Text('No orders'),
+                      child: Text(
+                        'No orders',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     )
                   : ListView.builder(
                       itemCount: visit.orders.length,
                       itemBuilder: (context, index) {
                         final order = visit.orders[index];
-                        final waitress = waitresses.firstWhere(
-                          (w) => w.id == order.waitressId,
-                          orElse: () => Waitress.create(
-                            name: 'Unknown',
-                          ),
+                        final hostess = hostesses.firstWhere(
+                          (h) => h.id == order.hostessId,
+                          orElse: () => Hostess.create(name: 'Unknown'),
                         );
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ExpansionTile(
                             title: Text(
-                              'Order ${index + 1} - ${waitress.name}',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              'Order ${index + 1} - ${hostess.name}',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
                             ),
                             subtitle: Text(
                               '${Formatters.formatDateTime(order.timestamp)} • ${Formatters.formatCurrency(order.totalCost)}',
                             ),
                             children: order.items.map((item) {
                               return ListTile(
-                                dense: true,
                                 leading: CircleAvatar(
-                                  radius: 12,
-                                  backgroundColor: _getCategoryColor(item.category),
-                                  child: Text(
-                                    Formatters.getCategoryIcon(item.category.name),
-                                    style: const TextStyle(fontSize: 12),
+                                  backgroundColor:
+                                      _getCategoryColor(item.category),
+                                  child: Icon(
+                                    _getCategoryIcon(item.category),
+                                    color: Colors.white,
+                                    size: 16,
                                   ),
                                 ),
                                 title: Text(item.name),
                                 subtitle: Text(
-                                  '${Formatters.formatTime(item.timestamp)} • ${item.quantity}x @ ${Formatters.formatCurrency(item.price)}',
+                                  '${item.quantity}x @ ${Formatters.formatCurrency(item.price)}',
                                 ),
                                 trailing: Text(
                                   Formatters.formatCurrency(item.totalCost),
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               );
                             }).toList(),
@@ -157,8 +163,8 @@ class BillSummaryDialog extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // Waitress assignments summary
-            if (visit.waitressAssignments.isNotEmpty) ...[
+            // Hostess assignments summary
+            if (visit.hostessAssignments.isNotEmpty) ...[
               Card(
                 color: Colors.blue[50],
                 child: Padding(
@@ -167,24 +173,25 @@ class BillSummaryDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Waitress Assignments',
+                        'Hostess Assignments',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      ...visit.waitressAssignments.map((assignment) {
-                        final waitress = waitresses.firstWhere(
-                          (w) => w.id == assignment.waitressId,
-                          orElse: () => Waitress.create(name: 'Unknown'),
+                      ...visit.hostessAssignments.map((assignment) {
+                        final hostess = hostesses.firstWhere(
+                          (h) => h.id == assignment.hostessId,
+                          orElse: () => Hostess.create(name: 'Unknown'),
                         );
-                        
+
                         final duration = assignment.duration;
                         final hours = duration.inHours;
                         final minutes = duration.inMinutes % 60;
-                        final status = assignment.isActive ? 'Active' : 'Completed';
-                        
+                        final status =
+                            assignment.isActive ? 'Active' : 'Completed';
+
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Row(
@@ -192,8 +199,9 @@ class BillSummaryDialog extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  '${waitress.name} ($status)',
-                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                  '${hostess.name} ($status)',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w500),
                                 ),
                               ),
                               Text(
@@ -216,21 +224,45 @@ class BillSummaryDialog extends StatelessWidget {
 
             // Totals
             Card(
-              color: Colors.grey[100],
+              color: Colors.green[50],
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _buildTotalRow('Subtotal', visit.totalOrderCost),
-                    if (visit.tip > 0) ...[
-                      const SizedBox(height: 8),
-                      _buildTotalRow('Tip', visit.tip),
-                    ],
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Orders Total:'),
+                        Text(Formatters.formatCurrency(visit.totalOrderCost)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Tip:'),
+                        Text(Formatters.formatCurrency(visit.tip)),
+                      ],
+                    ),
                     const Divider(),
-                    _buildTotalRow(
-                      'Total',
-                      visit.totalBill,
-                      isTotal: true,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Total Bill:',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          Formatters.formatCurrency(visit.totalBill),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -239,28 +271,6 @@ class BillSummaryDialog extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildTotalRow(String label, double amount, {bool isTotal = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: isTotal ? 18 : 16,
-            fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-        Text(
-          Formatters.formatCurrency(amount),
-          style: TextStyle(
-            fontSize: isTotal ? 18 : 16,
-            fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ],
     );
   }
 
@@ -274,4 +284,15 @@ class BillSummaryDialog extends StatelessWidget {
         return Colors.indigo[100]!;
     }
   }
-} 
+
+  IconData _getCategoryIcon(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.drink:
+        return Icons.local_bar;
+      case ItemCategory.food:
+        return Icons.restaurant;
+      case ItemCategory.service:
+        return Icons.person;
+    }
+  }
+}

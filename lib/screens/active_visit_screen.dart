@@ -336,6 +336,7 @@ class ActiveVisitScreen extends StatelessWidget {
       context: context,
       builder: (context) => AddTipDialog(
         currentTip: activeVisit.tip,
+        totalOrderCost: activeVisit.totalOrderCost,
       ),
     ).then((tipAmount) {
       if (tipAmount != null) {
@@ -365,7 +366,7 @@ class ActiveVisitScreen extends StatelessWidget {
       builder: (context) => BillSummaryDialog(
         visit: activeVisit,
         pub: pub,
-        waitresses: hostesses, // TODO: Update BillSummaryDialog to use hostesses
+        hostesses: hostesses,
       ),
     );
   }

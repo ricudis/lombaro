@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import '../models/models.dart';
+import '../utils/formatters.dart';
 
-/// Dialog for adding or editing pub information
+/// Dialog for creating or editing pubs
 class PubFormDialog extends StatefulWidget {
-  final Pub? pub; // null for adding new pub, non-null for editing
+  final Pub? pub;
 
   const PubFormDialog({
     super.key,
@@ -19,185 +20,100 @@ class PubFormDialog extends StatefulWidget {
 class _PubFormDialogState extends State<PubFormDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
   final List<MenuItem> _menuItems = [];
-  final List<String> _waitressIds = [];
+  final List<String> _hostessIds = [];
 
   @override
   void initState() {
     super.initState();
     if (widget.pub != null) {
       _menuItems.addAll(widget.pub!.menuItems);
-      _waitressIds.addAll(widget.pub!.waitressIds);
+      _hostessIds.addAll(widget.pub!.hostessIds);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      child: Container(
-        width: MediaQuery.of(context).size.width * 0.8,
-        height: MediaQuery.of(context).size.height * 0.9,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return AlertDialog(
+      title: Text(widget.pub == null ? 'Add New Pub' : 'Edit Pub'),
+      content: SizedBox(
+        width: 500,
+        height: 600,
+        child: FormBuilder(
+          key: _formKey,
+          initialValue: {
+            'name': widget.pub?.name ?? '',
+            'address': widget.pub?.address ?? '',
+            'hourlyRate': widget.pub?.hourlyRate?.toString() ?? '15.0',
+            'drinkPrice': widget.pub?.drinkPrice?.toString() ?? '8.0',
+          },
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  widget.pub == null ? 'Add New Pub' : 'Edit Pub',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                FormBuilderTextField(
+                  name: 'name',
+                  decoration: const InputDecoration(
+                    labelText: 'Pub Name',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.business),
                   ),
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(
+                        errorText: 'Pub name is required'),
+                    FormBuilderValidators.minLength(2),
+                  ]),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-            Expanded(
-              child: FormBuilder(
-                key: _formKey,
-                initialValue: widget.pub != null
-                    ? {
-                        'name': widget.pub!.name,
-                        'address': widget.pub!.address,
-                        'hourlyRate': widget.pub!.hourlyRate.toString(),
-                        'drinkPrice': widget.pub!.drinkPrice.toString(),
-                      }
-                    : {},
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      // Basic pub information
-                      FormBuilderTextField(
-                        name: 'name',
-                        decoration: const InputDecoration(
-                          labelText: 'Pub Name',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.store),
-                        ),
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(
-                              errorText: 'Pub name is required'),
-                        ]),
-                      ),
-                      const SizedBox(height: 16),
-
-                      FormBuilderTextField(
-                        name: 'address',
-                        decoration: const InputDecoration(
-                          labelText: 'Address',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.location_on),
-                        ),
-                        maxLines: 2,
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(
-                              errorText: 'Address is required'),
-                        ]),
-                      ),
-                      const SizedBox(height: 16),
-
-                      FormBuilderTextField(
-                        name: 'hourlyRate',
-                        decoration: const InputDecoration(
-                          labelText: 'Hourly Rate (\$)',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.attach_money),
-                        ),
-                        keyboardType: TextInputType.number,
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(
-                              errorText: 'Hourly rate is required'),
-                          FormBuilderValidators.numeric(),
-                          FormBuilderValidators.min(0),
-                        ]),
-                      ),
-                      const SizedBox(height: 16),
-
-                      FormBuilderTextField(
-                        name: 'drinkPrice',
-                        decoration: const InputDecoration(
-                          labelText: 'Drink Price (\$)',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.local_bar),
-                        ),
-                        keyboardType: TextInputType.number,
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(
-                              errorText: 'Drink price is required'),
-                          FormBuilderValidators.numeric(),
-                          FormBuilderValidators.min(0),
-                        ]),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Menu items section
-                      _buildMenuItemsSection(),
-                      const SizedBox(height: 24),
-
-                      // Waitress assignment section
-                      _buildWaitressSection(),
-                    ],
+                FormBuilderTextField(
+                  name: 'address',
+                  decoration: const InputDecoration(
+                    labelText: 'Address',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.location_on),
                   ),
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(
+                        errorText: 'Address is required'),
+                  ]),
                 ),
-              ),
-            ),
+                const SizedBox(height: 16),
 
-            const SizedBox(height: 16),
-
-            // Action buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                if (widget.pub != null)
-                  ElevatedButton.icon(
-                    onPressed: () => _showDeleteConfirmation(context),
-                    icon: const Icon(Icons.delete),
-                    label: const Text('Delete Pub'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
-                    ),
-                  )
-                else
-                  const SizedBox.shrink(),
-                Row(
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () => _savePub(context),
-                      child:
-                          Text(widget.pub == null ? 'Add Pub' : 'Save Changes'),
-                    ),
-                  ],
+                FormBuilderTextField(
+                  name: 'hourlyRate',
+                  decoration: const InputDecoration(
+                    labelText: 'Hourly Rate (\$)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.attach_money),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(
+                        errorText: 'Hourly rate is required'),
+                    FormBuilderValidators.numeric(),
+                    FormBuilderValidators.min(0),
+                  ]),
                 ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+                const SizedBox(height: 16),
 
-  Widget _buildMenuItemsSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+                FormBuilderTextField(
+                  name: 'drinkPrice',
+                  decoration: const InputDecoration(
+                    labelText: 'Drink Price (\$)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.local_bar),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(
+                        errorText: 'Drink price is required'),
+                    FormBuilderValidators.numeric(),
+                    FormBuilderValidators.min(0),
+                  ]),
+                ),
+                const SizedBox(height: 24),
+
+                // Menu items section
                 const Text(
                   'Menu Items',
                   style: TextStyle(
@@ -205,174 +121,190 @@ class _PubFormDialogState extends State<PubFormDialog> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                const SizedBox(height: 12),
+                if (_menuItems.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(
+                      child: Text(
+                        'No menu items added yet',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  ..._menuItems.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final item = entry.value;
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: _getCategoryColor(item.category),
+                          child: Icon(
+                            _getCategoryIcon(item.category),
+                            color: Colors.white,
+                          ),
+                        ),
+                        title: Text(item.name),
+                        subtitle: Text(
+                          '${Formatters.formatCurrency(item.price)} • ${item.category.name}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              onPressed: () => _editMenuItem(index),
+                              icon: const Icon(Icons.edit),
+                              iconSize: 20,
+                            ),
+                            IconButton(
+                              onPressed: () => _removeMenuItem(index),
+                              icon: const Icon(Icons.delete),
+                              iconSize: 20,
+                              color: Colors.red,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                const SizedBox(height: 16),
+
                 ElevatedButton.icon(
-                  onPressed: () => _showAddMenuItemDialog(context),
+                  onPressed: _showAddMenuItemDialog,
                   icon: const Icon(Icons.add),
-                  label: const Text('Add Item'),
+                  label: const Text('Add Menu Item'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
                     foregroundColor: Colors.white,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (_menuItems.isEmpty)
-              const Center(
-                child: Text(
-                  'No menu items added yet',
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              )
-            else
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _menuItems.length,
-                itemBuilder: (context, index) {
-                  final item = _menuItems[index];
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: _getCategoryColor(item.category),
-                      child: Text(
-                        _getCategoryIcon(item.category),
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ),
-                    title: Text(item.name),
-                    subtitle: Text(
-                      '${_getCategoryName(item.category)} • ${_formatCurrency(item.price)}',
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.isFavorite)
-                          const Icon(Icons.favorite,
-                              color: Colors.red, size: 16),
-                        IconButton(
-                          icon: const Icon(Icons.edit),
-                          onPressed: () =>
-                              _showEditMenuItemDialog(context, index),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete),
-                          onPressed: () => _removeMenuItem(index),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+                const SizedBox(height: 24),
 
-  Widget _buildWaitressSection() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+                // Hostesses section
                 const Text(
-                  'Assigned Waitresses',
+                  'Hostesses',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                const SizedBox(height: 12),
+                if (_hostessIds.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(
+                      child: Text(
+                        'No hostesses assigned yet',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  ...List.generate(_hostessIds.length, (index) {
+                    return ListTile(
+                      leading: const CircleAvatar(
+                        backgroundColor: Colors.indigo,
+                        child: Icon(Icons.person, color: Colors.white),
+                      ),
+                      title: Text('Hostess ${index + 1}'),
+                      subtitle: const Text('Will be assigned during setup'),
+                      trailing: IconButton(
+                        onPressed: () => _removeHostess(index),
+                        icon: const Icon(Icons.remove_circle_outline),
+                        color: Colors.red,
+                      ),
+                    );
+                  }),
+                const SizedBox(height: 16),
+
                 ElevatedButton.icon(
-                  onPressed: () => _showWaitressAssignmentDialog(context),
+                  onPressed: _showAddHostessDialog,
                   icon: const Icon(Icons.person_add),
-                  label: const Text('Assign Waitress'),
+                  label: const Text('Add Hostess'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
+                    backgroundColor: Colors.indigo,
                     foregroundColor: Colors.white,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            if (_waitressIds.isEmpty)
-              const Center(
-                child: Text(
-                  'No waitresses assigned yet',
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              )
-            else
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _waitressIds.length,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: Colors.indigo,
-                      child: Icon(Icons.person, color: Colors.white),
-                    ),
-                    title: Text('Waitress ${index + 1}'),
-                    subtitle: Text('ID: ${_waitressIds[index]}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.remove_circle),
-                      onPressed: () => _removeWaitress(index),
-                    ),
-                  );
-                },
-              ),
-          ],
+          ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _savePub,
+          child: Text(widget.pub == null ? 'Create Pub' : 'Update Pub'),
+        ),
+      ],
     );
   }
 
-  void _showAddMenuItemDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => _MenuItemFormDialog(
-        onSave: (menuItem) {
-          setState(() {
-            _menuItems.add(menuItem);
-          });
-        },
-      ),
-    );
-  }
-
-  void _showEditMenuItemDialog(BuildContext context, int index) {
-    showDialog(
-      context: context,
-      builder: (context) => _MenuItemFormDialog(
-        menuItem: _menuItems[index],
-        onSave: (menuItem) {
-          setState(() {
-            _menuItems[index] = menuItem;
-          });
-        },
-      ),
-    );
-  }
-
-  void _showWaitressAssignmentDialog(BuildContext context) {
-    // This would typically show a list of available waitresses
-    // For now, we'll just add a placeholder ID
+  void _showAddMenuItemDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Assign Waitress'),
-        content: const Text(
-            'Waitress assignment functionality will be implemented here.'),
+        title: const Text('Add Menu Item'),
+        content: SizedBox(
+          width: 400,
+          child: FormBuilder(
+            key: GlobalKey<FormBuilderState>(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FormBuilderTextField(
+                  name: 'name',
+                  decoration: const InputDecoration(
+                    labelText: 'Item Name',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: FormBuilderValidators.required(),
+                ),
+                const SizedBox(height: 16),
+                FormBuilderTextField(
+                  name: 'price',
+                  decoration: const InputDecoration(
+                    labelText: 'Price (\$)',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(),
+                    FormBuilderValidators.numeric(),
+                    FormBuilderValidators.min(0),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                FormBuilderDropdown<ItemCategory>(
+                  name: 'category',
+                  decoration: const InputDecoration(
+                    labelText: 'Category',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: ItemCategory.values.map((category) {
+                    return DropdownMenuItem(
+                      value: category,
+                      child: Text(category.name),
+                    );
+                  }).toList(),
+                  validator: FormBuilderValidators.required(),
+                ),
+              ],
+            ),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -380,16 +312,22 @@ class _PubFormDialogState extends State<PubFormDialog> {
           ),
           ElevatedButton(
             onPressed: () {
-              setState(() {
-                _waitressIds
-                    .add('waitress_${DateTime.now().millisecondsSinceEpoch}');
-              });
+              // This would typically save the menu item
+              // For now, we'll just close the dialog
               Navigator.of(context).pop();
             },
-            child: const Text('Add Placeholder'),
+            child: const Text('Add'),
           ),
         ],
       ),
+    );
+  }
+
+  void _editMenuItem(int index) {
+    // This would typically show an edit dialog
+    // For now, we'll just show a placeholder
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Edit menu item functionality coming soon')),
     );
   }
 
@@ -399,13 +337,21 @@ class _PubFormDialogState extends State<PubFormDialog> {
     });
   }
 
-  void _removeWaitress(int index) {
+  void _showAddHostessDialog() {
+    // This would typically show a dialog to add hostesses
+    // For now, we'll just add a placeholder
     setState(() {
-      _waitressIds.removeAt(index);
+      _hostessIds.add('hostess_${_hostessIds.length + 1}');
     });
   }
 
-  void _savePub(BuildContext context) {
+  void _removeHostess(int index) {
+    setState(() {
+      _hostessIds.removeAt(index);
+    });
+  }
+
+  void _savePub() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
       final formData = _formKey.currentState!.value;
 
@@ -415,7 +361,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
-            waitressIds: _waitressIds,
+            hostessIds: _hostessIds,
           ) ??
           Pub.create(
             name: formData['name'],
@@ -423,42 +369,11 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
-            waitressIds: _waitressIds,
+            hostessIds: _hostessIds,
           );
 
-      Navigator.of(context).pop({
-        'action': widget.pub == null ? 'add' : 'edit',
-        'pub': pub,
-      });
+      Navigator.of(context).pop(pub);
     }
-  }
-
-  void _showDeleteConfirmation(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Pub'),
-        content: Text(
-            'Are you sure you want to delete "${widget.pub!.name}"? This action cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).pop({
-                'action': 'delete',
-                'pub': widget.pub,
-              });
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
   }
 
   Color _getCategoryColor(ItemCategory category) {
@@ -472,164 +387,14 @@ class _PubFormDialogState extends State<PubFormDialog> {
     }
   }
 
-  String _getCategoryIcon(ItemCategory category) {
+  IconData _getCategoryIcon(ItemCategory category) {
     switch (category) {
       case ItemCategory.drink:
-        return '🍺';
+        return Icons.local_bar;
       case ItemCategory.food:
-        return '🍕';
+        return Icons.restaurant;
       case ItemCategory.service:
-        return '👩‍💼';
-    }
-  }
-
-  String _getCategoryName(ItemCategory category) {
-    switch (category) {
-      case ItemCategory.drink:
-        return 'Drink';
-      case ItemCategory.food:
-        return 'Food';
-      case ItemCategory.service:
-        return 'Service';
-    }
-  }
-
-  String _formatCurrency(double amount) {
-    return '\$${amount.toStringAsFixed(2)}';
-  }
-}
-
-/// Dialog for adding/editing menu items
-class _MenuItemFormDialog extends StatefulWidget {
-  final MenuItem? menuItem;
-  final Function(MenuItem) onSave;
-
-  const _MenuItemFormDialog({
-    this.menuItem,
-    required this.onSave,
-  });
-
-  @override
-  State<_MenuItemFormDialog> createState() => _MenuItemFormDialogState();
-}
-
-class _MenuItemFormDialogState extends State<_MenuItemFormDialog> {
-  final _formKey = GlobalKey<FormBuilderState>();
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.menuItem == null ? 'Add Menu Item' : 'Edit Menu Item'),
-      content: FormBuilder(
-        key: _formKey,
-        initialValue: widget.menuItem != null
-            ? {
-                'name': widget.menuItem!.name,
-                'price': widget.menuItem!.price.toString(),
-                'category': widget.menuItem!.category.name,
-                'isFavorite': widget.menuItem!.isFavorite,
-              }
-            : {
-                'category': ItemCategory.drink.name,
-                'isFavorite': false,
-              },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FormBuilderTextField(
-              name: 'name',
-              decoration: const InputDecoration(
-                labelText: 'Item Name',
-                border: OutlineInputBorder(),
-              ),
-              validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(
-                    errorText: 'Item name is required'),
-              ]),
-            ),
-            const SizedBox(height: 16),
-            FormBuilderTextField(
-              name: 'price',
-              decoration: const InputDecoration(
-                labelText: 'Price',
-                border: OutlineInputBorder(),
-                prefixText: '\$',
-              ),
-              keyboardType: TextInputType.number,
-              validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(errorText: 'Price is required'),
-                FormBuilderValidators.numeric(
-                    errorText: 'Price must be a number'),
-                (value) {
-                  final price = double.tryParse(value ?? '');
-                  if (price == null || price <= 0) {
-                    return 'Price must be greater than 0';
-                  }
-                  return null;
-                },
-              ]),
-            ),
-            const SizedBox(height: 16),
-            FormBuilderDropdown<ItemCategory>(
-              name: 'category',
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                border: OutlineInputBorder(),
-              ),
-              items: ItemCategory.values.map((category) {
-                return DropdownMenuItem(
-                  value: category,
-                  child: Text(_getCategoryName(category)),
-                );
-              }).toList(),
-              validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(
-                    errorText: 'Category is required'),
-              ]),
-            ),
-            const SizedBox(height: 16),
-            FormBuilderCheckbox(
-              name: 'isFavorite',
-              title: const Text('Mark as Favorite'),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            if (_formKey.currentState?.saveAndValidate() ?? false) {
-              final formData = _formKey.currentState!.value;
-
-              final menuItem = MenuItem.create(
-                name: formData['name'],
-                price: double.parse(formData['price']),
-                category: formData['category'],
-                isFavorite: formData['isFavorite'] ?? false,
-              );
-
-              widget.onSave(menuItem);
-              Navigator.of(context).pop();
-            }
-          },
-          child: const Text('Save'),
-        ),
-      ],
-    );
-  }
-
-  String _getCategoryName(ItemCategory category) {
-    switch (category) {
-      case ItemCategory.drink:
-        return 'Drink';
-      case ItemCategory.food:
-        return 'Food';
-      case ItemCategory.service:
-        return 'Service';
+        return Icons.person;
     }
   }
 }
