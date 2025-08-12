@@ -4,7 +4,6 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
-import '../widgets/select_hostesses_dialog.dart';
 import 'pub_detail_screen.dart';
 import 'active_visit_screen.dart';
 
@@ -163,38 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: provider.hasActiveVisit
-                          ? null
-                          : () => _showStartVisitDialog(context, pub, provider),
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text('Start Visit'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => PubDetailScreen(pub: pub),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.info),
-                      label: const Text('Details'),
-                    ),
-                  ),
-                ],
-              ),
+
             ],
           ),
         ),
@@ -234,45 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _showStartVisitDialog(
-    BuildContext context,
-    Pub pub,
-    AppProvider provider,
-  ) {
-    final hostesses = provider.getHostessesForPub(pub.id);
 
-    if (hostesses.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'No hostesses available at this pub. Please add hostesses first.'),
-        ),
-      );
-      return;
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => SelectHostessesDialog(
-        availableHostesses: hostesses,
-        pub: pub,
-      ),
-    ).then((selectedHostessIds) {
-      if (selectedHostessIds != null) {
-        provider.startVisit(pub.id, selectedHostessIds).then((_) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const ActiveVisitScreen(),
-            ),
-          );
-        }).catchError((error) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error starting visit: $error')),
-          );
-        });
-      }
-    });
-  }
 
   void _resetToDefaultData(BuildContext context, AppProvider provider) {
     showDialog(

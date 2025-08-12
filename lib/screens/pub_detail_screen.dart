@@ -85,15 +85,29 @@ class _PubDetailScreenState extends State<PubDetailScreen>
               _buildHistoryTab(context, provider),
             ],
           ),
-          floatingActionButton: !hasActiveVisit
+          floatingActionButton: hasActiveVisit && isThisPubActive
               ? FloatingActionButton.extended(
-                  onPressed: () => _showStartVisitDialog(context, provider),
-                  backgroundColor: Colors.green,
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const ActiveVisitScreen(),
+                      ),
+                    );
+                  },
+                  backgroundColor: Colors.orange,
                   foregroundColor: Colors.white,
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Start Visit'),
+                  label: const Text('Continue Visit'),
                 )
-              : null,
+              : !hasActiveVisit
+                  ? FloatingActionButton.extended(
+                      onPressed: () => _showStartVisitDialog(context, provider),
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Start Visit'),
+                    )
+                  : null,
         );
       },
     );
