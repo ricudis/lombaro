@@ -1,0 +1,238 @@
+# CurFlut - Flutter Pub Bill Manager - Cursor Rules
+
+## Project Overview
+CurFlut is a Flutter application for managing pub visits, orders, and bills with hostess assignment tracking. The app uses the Provider pattern for state management and follows a specific business model where hostesses (not waitresses) work at pubs.
+
+## Business Model Rules
+- **Hostesses** (not waitresses) work at pubs and can be assigned to visits
+- **Multiple hostesses** can be assigned to a single visit simultaneously
+- **Service orders** are assigned to specific hostesses
+- **Food and drink orders** go directly to the pub (not assigned to hostesses)
+- **Pricing** (hourly rates and drink prices) belongs to the pub, not individual hostesses
+- **Visit lifecycle**: Active visits can be modified, closed visits cannot be changed
+
+## Code Style & Architecture
+
+### Naming Conventions
+- Use **hostess** terminology throughout (not waitress)
+- Use **camelCase** for variables and methods
+- Use **PascalCase** for classes and widgets
+- Use **snake_case** for file names
+- Use **UPPER_CASE** for constants
+
+### State Management
+- Use **Provider pattern** with `AppProvider` as the main state manager
+- Keep business logic in providers, not in widgets
+- Use `Consumer<AppProvider>` for reactive UI updates
+- Use `context.read<AppProvider>()` for one-time provider access
+
+### Widget Structure
+- Prefer **StatelessWidget** over StatefulWidget when possible
+- Use **const constructors** for widgets that don't change
+- Extract reusable widgets into separate files
+- Use proper widget composition and avoid deep nesting
+
+### Error Handling
+- Always provide user feedback for errors using `ScaffoldMessenger`
+- Use try-catch blocks for async operations
+- Validate form inputs with proper error messages
+- Handle edge cases gracefully (empty lists, null values)
+
+## File Organization
+
+### Models (`lib/models/`)
+- Keep models immutable with `copyWith` methods
+- Use proper JSON serialization/deserialization
+- Include factory constructors for easy creation
+- Add proper documentation comments
+
+### Providers (`lib/providers/`)
+- Centralize business logic in `AppProvider`
+- Use proper error handling and user feedback
+- Keep methods focused and single-purpose
+- Use async/await for data operations
+
+### Screens (`lib/screens/`)
+- Keep screens focused on UI layout
+- Delegate business logic to providers
+- Use proper navigation patterns
+- Handle loading and error states
+
+### Widgets (`lib/widgets/`)
+- Create reusable, focused widgets
+- Accept required parameters through constructors
+- Use proper callback patterns for user interactions
+- Keep widgets stateless when possible
+
+### Services (`lib/services/`)
+- Handle data persistence and external operations
+- Use proper error handling
+- Implement caching strategies
+- Keep services focused and testable
+
+## UI/UX Guidelines
+
+### Color Scheme
+- Use **indigo** as the primary color (not purple)
+- Use semantic colors for different states
+- Maintain good contrast ratios for accessibility
+- Use consistent color patterns throughout
+
+### Layout
+- Use **Material Design 3** components
+- Implement responsive layouts
+- Use proper spacing and padding
+- Follow Flutter's layout guidelines
+
+### Forms
+- Use **flutter_form_builder** for form management
+- Implement proper validation with user feedback
+- Use consistent form styling
+- Provide clear error messages
+
+### Dialogs
+- Use **AlertDialog** for simple confirmations
+- Use **Dialog** for complex forms
+- Provide proper cancel/confirm actions
+- Handle dialog results appropriately
+
+## Data Models
+
+### Hostess Model
+```dart
+class Hostess {
+  final String id;
+  final String name;
+  final List<String> pubIds; // Pubs where this hostess works
+}
+```
+
+### HostessAssignment Model
+```dart
+class HostessAssignment {
+  final String id;
+  final String hostessId;
+  final String visitId;
+  final DateTime assignedAt;
+  final DateTime? unassignedAt;
+  final bool isActive;
+  final Duration duration;
+}
+```
+
+### Visit Model
+```dart
+class Visit {
+  final String id;
+  final String pubId;
+  final List<HostessAssignment> hostessAssignments;
+  final DateTime startTime;
+  final DateTime? endTime;
+  final List<Order> orders;
+  final double tip;
+  final bool isActive;
+}
+```
+
+### Order Model
+```dart
+class Order {
+  final String id;
+  final String hostessId; // Only for service orders
+  final List<OrderItem> items;
+  final DateTime timestamp;
+}
+```
+
+## Common Patterns
+
+### Provider Usage
+```dart
+// For reactive updates
+Consumer<AppProvider>(
+  builder: (context, provider, child) {
+    return YourWidget();
+  },
+)
+
+// For one-time access
+final provider = context.read<AppProvider>();
+```
+
+### Error Handling
+```dart
+try {
+  await provider.someOperation();
+} catch (error) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Error: $error')),
+  );
+}
+```
+
+### Form Validation
+```dart
+FormBuilderTextField(
+  name: 'fieldName',
+  validator: FormBuilderValidators.compose([
+    FormBuilderValidators.required(errorText: 'This field is required'),
+    FormBuilderValidators.numeric(),
+    FormBuilderValidators.min(0),
+  ]),
+)
+```
+
+## Testing Guidelines
+- Write unit tests for business logic
+- Test model serialization/deserialization
+- Test provider methods
+- Use proper test naming conventions
+- Mock dependencies appropriately
+
+## Performance Considerations
+- Use `const` constructors where possible
+- Avoid unnecessary rebuilds
+- Use proper list builders for large lists
+- Implement proper caching strategies
+- Monitor memory usage
+
+## Security & Data
+- Validate all user inputs
+- Sanitize data before storage
+- Use proper data types
+- Handle sensitive data appropriately
+- Implement proper error boundaries
+
+## Documentation
+- Add documentation comments for public APIs
+- Keep README.md updated
+- Document business rules and assumptions
+- Provide usage examples
+- Maintain changelog for significant changes
+
+## Git Workflow
+- Use descriptive commit messages
+- Follow conventional commit format
+- Keep commits focused and atomic
+- Write meaningful pull request descriptions
+- Update documentation with code changes
+
+## Common Pitfalls to Avoid
+- Don't use waitress terminology (use hostess)
+- Don't put business logic in widgets
+- Don't forget error handling
+- Don't use purple colors (use indigo)
+- Don't create deep widget trees
+- Don't forget to validate user inputs
+- Don't ignore loading states
+- Don't hardcode values that should be configurable
+
+## When Making Changes
+1. Understand the business model first
+2. Follow the established patterns
+3. Update tests if needed
+4. Check for proper error handling
+5. Ensure UI consistency
+6. Update documentation if necessary
+7. Run tests before committing
+8. Consider performance implications
