@@ -56,7 +56,7 @@ class ActiveVisitScreen extends StatelessWidget {
         final waitresses = provider.getWaitressesForPub(pub.id);
         // Get selected waitresses for this visit
         final selectedWaitresses = waitresses
-            .where((w) => activeVisit.selectedWaitressIds.contains(w.id))
+            .where((w) => activeVisit.allWaitressIds.contains(w.id))
             .toList();
         
         // Get current waitress (from most recent order or first selected)
@@ -181,6 +181,8 @@ class ActiveVisitScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ],
+                                const SizedBox(height: 4),
+                                _buildWaitressTimingInfo(activeVisit, selectedWaitresses),
                               ],
                             ),
                           ),
@@ -339,7 +341,7 @@ class ActiveVisitScreen extends StatelessWidget {
   ) {
     // Filter to only show waitresses selected for this visit
     final selectedWaitresses = waitresses
-        .where((w) => activeVisit.selectedWaitressIds.contains(w.id))
+        .where((w) => activeVisit.allWaitressIds.contains(w.id))
         .toList();
         
     showDialog(
@@ -430,6 +432,39 @@ class ActiveVisitScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildWaitressTimingInfo(Visit visit, List<Waitress> waitresses) {
+    final activeAssignments = visit.activeWaitressAssignments;
+    
+    if (activeAssignments.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: activeAssignments.map((assignment) {
+        final waitress = waitresses.firstWhere(
+          (w) => w.id == assignment.waitressId,
+          orElse: () => Waitress.create(name: 'Unknown'),
+        );
+        
+        final duration = assignment.duration;
+        final hours = duration.inHours;
+        final minutes = duration.inMinutes % 60;
+        
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Text(
+            '${waitress.name}: ${hours}h ${minutes}m',
+            style: TextStyle(
+              fontSize: 10,
+              color: Colors.grey[600],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

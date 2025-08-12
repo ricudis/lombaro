@@ -157,6 +157,63 @@ class BillSummaryDialog extends StatelessWidget {
 
             const SizedBox(height: 16),
 
+            // Waitress assignments summary
+            if (visit.waitressAssignments.isNotEmpty) ...[
+              Card(
+                color: Colors.blue[50],
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Waitress Assignments',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...visit.waitressAssignments.map((assignment) {
+                        final waitress = waitresses.firstWhere(
+                          (w) => w.id == assignment.waitressId,
+                          orElse: () => Waitress.create(name: 'Unknown'),
+                        );
+                        
+                        final duration = assignment.duration;
+                        final hours = duration.inHours;
+                        final minutes = duration.inMinutes % 60;
+                        final status = assignment.isActive ? 'Active' : 'Completed';
+                        
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${waitress.name} ($status)',
+                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                              Text(
+                                '${hours}h ${minutes}m',
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+
             // Totals
             Card(
               color: Colors.grey[100],

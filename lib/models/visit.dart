@@ -1,11 +1,12 @@
 import 'package:uuid/uuid.dart';
 import 'order.dart';
+import 'waitress_assignment.dart';
 
 /// Represents a customer's visit to a pub
 class Visit {
   final String id;
   final String pubId;
-  final List<String> selectedWaitressIds;
+  final List<WaitressAssignment> waitressAssignments;
   final DateTime startTime;
   final DateTime? endTime;
   final List<Order> orders;
@@ -15,7 +16,7 @@ class Visit {
   const Visit({
     required this.id,
     required this.pubId,
-    required this.selectedWaitressIds,
+    required this.waitressAssignments,
     required this.startTime,
     this.endTime,
     required this.orders,
@@ -26,7 +27,7 @@ class Visit {
   Visit copyWith({
     String? id,
     String? pubId,
-    List<String>? selectedWaitressIds,
+    List<WaitressAssignment>? waitressAssignments,
     DateTime? startTime,
     DateTime? endTime,
     List<Order>? orders,
@@ -36,7 +37,7 @@ class Visit {
     return Visit(
       id: id ?? this.id,
       pubId: pubId ?? this.pubId,
-      selectedWaitressIds: selectedWaitressIds ?? this.selectedWaitressIds,
+      waitressAssignments: waitressAssignments ?? this.waitressAssignments,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       orders: orders ?? this.orders,
@@ -49,7 +50,7 @@ class Visit {
     return {
       'id': id,
       'pubId': pubId,
-      'selectedWaitressIds': selectedWaitressIds,
+      'waitressAssignments': waitressAssignments.map((wa) => wa.toJson()).toList(),
       'startTime': startTime.toIso8601String(),
       'endTime': endTime?.toIso8601String(),
       'orders': orders.map((order) => order.toJson()).toList(),
@@ -62,7 +63,9 @@ class Visit {
     return Visit(
       id: json['id'] as String,
       pubId: json['pubId'] as String,
-      selectedWaitressIds: List<String>.from(json['selectedWaitressIds'] ?? []),
+      waitressAssignments: (json['waitressAssignments'] as List?)
+          ?.map((wa) => WaitressAssignment.fromJson(wa))
+          .toList() ?? [],
       startTime: DateTime.parse(json['startTime'] as String),
       endTime: json['endTime'] != null
           ? DateTime.parse(json['endTime'] as String)
@@ -79,10 +82,18 @@ class Visit {
     required String pubId,
     List<String> selectedWaitressIds = const [],
   }) {
+    final visitId = const Uuid().v4();
+    final assignments = selectedWaitressIds.map((waitressId) => 
+      WaitressAssignment.create(
+        waitressId: waitressId,
+        visitId: visitId,
+      )
+    ).toList();
+
     return Visit(
-      id: const Uuid().v4(),
+      id: visitId,
       pubId: pubId,
-      selectedWaitressIds: selectedWaitressIds,
+      waitressAssignments: assignments,
       startTime: DateTime.now(),
       orders: [],
     );
@@ -111,9 +122,18 @@ class Visit {
 
   /// End the visit
   Visit end() {
+    // Mark all active waitress assignments as unassigned
+    final updatedAssignments = waitressAssignments.map((assignment) {
+      if (assignment.isActive) {
+        return assignment.unassign();
+      }
+      return assignment;
+    }).toList();
+
     return copyWith(
       endTime: DateTime.now(),
       isActive: false,
+      waitressAssignments: updatedAssignments,
     );
   }
 
@@ -125,8 +145,56 @@ class Visit {
   /// Get the current waitress (the one from the most recent order)
   String? get currentWaitressId {
     if (orders.isEmpty) {
-      return selectedWaitressIds.isNotEmpty ? selectedWaitressIds.first : null;
+      final activeAssignments = waitressAssignments.where((wa) => wa.isActive).toList();
+      return activeAssignments.isNotEmpty ? activeAssignments.first.waitressId : null;
     }
     return orders.last.waitressId;
+  }
+
+  /// Get all selected waitress IDs (for backward compatibility)
+  List<String> get selectedWaitressIds {
+    return waitressAssignments.map((wa) => wa.waitressId).toList();
+  }
+
+  /// Get active waitress assignments
+  List<WaitressAssignment> get activeWaitressAssignments {
+    return waitressAssignments.where((wa) => wa.isActive).toList();
+  }
+
+  /// Get all waitress IDs (including unassigned ones)
+  List<String> get allWaitressIds {
+    return waitressAssignments.map((wa) => wa.waitressId).toList();
+  }
+
+  /// Add a new waitress assignment
+  Visit addWaitressAssignment(String waitressId) {
+    if (!isActive) {
+      throw Exception('Cannot modify waitress assignments for a closed visit');
+    }
+    
+    final newAssignment = WaitressAssignment.create(
+      waitressId: waitressId,
+      visitId: id,
+    );
+    
+    return copyWith(
+      waitressAssignments: [...waitressAssignments, newAssignment],
+    );
+  }
+
+  /// Remove a waitress assignment (mark as unassigned)
+  Visit removeWaitressAssignment(String waitressId) {
+    if (!isActive) {
+      throw Exception('Cannot modify waitress assignments for a closed visit');
+    }
+    
+    final updatedAssignments = waitressAssignments.map((assignment) {
+      if (assignment.waitressId == waitressId && assignment.isActive) {
+        return assignment.unassign();
+      }
+      return assignment;
+    }).toList();
+    
+    return copyWith(waitressAssignments: updatedAssignments);
   }
 } 
