@@ -1,28 +1,28 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 
-/// Dialog for selecting multiple waitresses for a visit
-class SelectWaitressesDialog extends StatefulWidget {
-  final List<Waitress> availableWaitresses;
+/// Dialog for selecting multiple hostesses for a visit
+class SelectHostessesDialog extends StatefulWidget {
+  final List<Hostess> availableHostesses;
   final Pub pub;
 
-  const SelectWaitressesDialog({
+  const SelectHostessesDialog({
     super.key,
-    required this.availableWaitresses,
+    required this.availableHostesses,
     required this.pub,
   });
 
   @override
-  State<SelectWaitressesDialog> createState() => _SelectWaitressesDialogState();
+  State<SelectHostessesDialog> createState() => _SelectHostessesDialogState();
 }
 
-class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
-  final Set<String> _selectedWaitressIds = {};
+class _SelectHostessesDialogState extends State<SelectHostessesDialog> {
+  final Set<String> _selectedHostessIds = {};
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Select Waitresses for Visit'),
+      title: const Text('Select Hostesses for Visit'),
       content: SizedBox(
         width: 400,
         height: 400,
@@ -30,7 +30,7 @@ class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Choose which waitresses will serve you during this visit:',
+              'Choose which hostesses will serve you during this visit:',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey[700],
@@ -62,12 +62,12 @@ class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
             ),
             const SizedBox(height: 16),
             
-            // Waitress selection
+            // Hostess selection
             Expanded(
-              child: widget.availableWaitresses.isEmpty
+              child: widget.availableHostesses.isEmpty
                   ? const Center(
                       child: Text(
-                        'No waitresses available at this pub',
+                        'No hostesses available at this pub',
                         style: TextStyle(
                           color: Colors.grey,
                           fontStyle: FontStyle.italic,
@@ -75,22 +75,22 @@ class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
                       ),
                     )
                   : ListView.builder(
-                      itemCount: widget.availableWaitresses.length,
+                      itemCount: widget.availableHostesses.length,
                       itemBuilder: (context, index) {
-                        final waitress = widget.availableWaitresses[index];
+                        final hostess = widget.availableHostesses[index];
                         return CheckboxListTile(
-                          value: _selectedWaitressIds.contains(waitress.id),
+                          value: _selectedHostessIds.contains(hostess.id),
                           onChanged: (bool? value) {
                             setState(() {
                               if (value == true) {
-                                _selectedWaitressIds.add(waitress.id);
+                                _selectedHostessIds.add(hostess.id);
                               } else {
-                                _selectedWaitressIds.remove(waitress.id);
+                                _selectedHostessIds.remove(hostess.id);
                               }
                             });
                           },
                           title: Text(
-                            waitress.name,
+                            hostess.name,
                             style: const TextStyle(fontWeight: FontWeight.w500),
                           ),
                           subtitle: Text(
@@ -100,22 +100,22 @@ class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
                               fontSize: 12,
                             ),
                           ),
-                                                     secondary: CircleAvatar(
-                             backgroundColor: Colors.indigo[100],
-                             child: const Icon(
-                               Icons.person,
-                               color: Colors.indigo,
-                             ),
-                           ),
+                          secondary: CircleAvatar(
+                            backgroundColor: Colors.indigo[100],
+                            child: const Icon(
+                              Icons.person,
+                              color: Colors.indigo,
+                            ),
+                          ),
                         );
                       },
                     ),
             ),
             
-            if (widget.availableWaitresses.isNotEmpty) ...[
+            if (widget.availableHostesses.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(
-                'Selected: ${_selectedWaitressIds.length} waitress${_selectedWaitressIds.length == 1 ? '' : 'es'}',
+                'Selected: ${_selectedHostessIds.length} hostess${_selectedHostessIds.length == 1 ? '' : 'es'}',
                 style: TextStyle(
                   color: Colors.grey[600],
                   fontSize: 14,
@@ -131,8 +131,8 @@ class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: _selectedWaitressIds.isNotEmpty
-              ? () => Navigator.of(context).pop(_selectedWaitressIds.toList())
+          onPressed: _selectedHostessIds.isNotEmpty
+              ? () => Navigator.of(context).pop(_selectedHostessIds.toList())
               : null,
           child: const Text('Start Visit'),
         ),

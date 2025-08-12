@@ -1,31 +1,31 @@
 import 'package:uuid/uuid.dart';
 
-/// Represents a waitress assignment to a visit with timing information
-class WaitressAssignment {
+/// Represents a hostess assignment to a visit with timing information
+class HostessAssignment {
   final String id;
-  final String waitressId;
+  final String hostessId;
   final String visitId;
   final DateTime assignedAt;
   final DateTime? unassignedAt;
 
-  const WaitressAssignment({
+  const HostessAssignment({
     required this.id,
-    required this.waitressId,
+    required this.hostessId,
     required this.visitId,
     required this.assignedAt,
     this.unassignedAt,
   });
 
-  WaitressAssignment copyWith({
+  HostessAssignment copyWith({
     String? id,
-    String? waitressId,
+    String? hostessId,
     String? visitId,
     DateTime? assignedAt,
     DateTime? unassignedAt,
   }) {
-    return WaitressAssignment(
+    return HostessAssignment(
       id: id ?? this.id,
-      waitressId: waitressId ?? this.waitressId,
+      hostessId: hostessId ?? this.hostessId,
       visitId: visitId ?? this.visitId,
       assignedAt: assignedAt ?? this.assignedAt,
       unassignedAt: unassignedAt ?? this.unassignedAt,
@@ -35,17 +35,17 @@ class WaitressAssignment {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'waitressId': waitressId,
+      'hostessId': hostessId,
       'visitId': visitId,
       'assignedAt': assignedAt.toIso8601String(),
       'unassignedAt': unassignedAt?.toIso8601String(),
     };
   }
 
-  factory WaitressAssignment.fromJson(Map<String, dynamic> json) {
-    return WaitressAssignment(
+  factory HostessAssignment.fromJson(Map<String, dynamic> json) {
+    return HostessAssignment(
       id: json['id'] as String,
-      waitressId: json['waitressId'] as String,
+      hostessId: json['hostessId'] as String,
       visitId: json['visitId'] as String,
       assignedAt: DateTime.parse(json['assignedAt'] as String),
       unassignedAt: json['unassignedAt'] != null
@@ -54,14 +54,14 @@ class WaitressAssignment {
     );
   }
 
-  factory WaitressAssignment.create({
-    required String waitressId,
+  factory HostessAssignment.create({
+    required String hostessId,
     required String visitId,
     DateTime? assignedAt,
   }) {
-    return WaitressAssignment(
+    return HostessAssignment(
       id: const Uuid().v4(),
-      waitressId: waitressId,
+      hostessId: hostessId,
       visitId: visitId,
       assignedAt: assignedAt ?? DateTime.now(),
     );
@@ -77,7 +77,7 @@ class WaitressAssignment {
   }
 
   /// Mark this assignment as unassigned
-  WaitressAssignment unassign([DateTime? unassignedAt]) {
+  HostessAssignment unassign([DateTime? unassignedAt]) {
     return copyWith(unassignedAt: unassignedAt ?? DateTime.now());
   }
 }

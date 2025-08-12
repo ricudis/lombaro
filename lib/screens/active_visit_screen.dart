@@ -5,7 +5,7 @@ import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/order_item_widget.dart';
 import '../widgets/add_order_dialog.dart';
-import '../widgets/change_waitress_dialog.dart';
+import '../widgets/change_hostess_dialog.dart';
 import '../widgets/add_tip_dialog.dart';
 import '../widgets/bill_summary_dialog.dart';
 

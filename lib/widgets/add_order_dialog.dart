@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 
-/// Dialog for adding new orders to the active visit
+/// Dialog for adding orders to a visit
 class AddOrderDialog extends StatefulWidget {
   final List<MenuItem> menuItems;
-  final List<Waitress> waitresses;
-  final String currentWaitressId;
+  final List<Hostess> hostesses;
+  final String currentHostessId;
 
   const AddOrderDialog({
     super.key,
     required this.menuItems,
-    required this.waitresses,
-    required this.currentWaitressId,
+    required this.hostesses,
+    required this.currentHostessId,
   });
 
   @override
@@ -20,241 +22,225 @@ class AddOrderDialog extends StatefulWidget {
 }
 
 class _AddOrderDialogState extends State<AddOrderDialog> {
-  final Map<String, int> _selectedItems = {};
-  String _selectedWaitressId = '';
-  ItemCategory _selectedCategory = ItemCategory.drink;
+  final _formKey = GlobalKey<FormBuilderState>();
+  String _selectedHostessId = '';
+  final List<OrderItem> _selectedItems = [];
 
   @override
   void initState() {
     super.initState();
-    _selectedWaitressId = widget.currentWaitressId;
+    _selectedHostessId = widget.currentHostessId;
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredItems = widget.menuItems
-        .where((item) => item.category == _selectedCategory)
-        .toList();
-
-    return Dialog(
-      child: Container(
-        width: MediaQuery.of(context).size.width * 0.9,
-        height: MediaQuery.of(context).size.height * 0.8,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Add Order',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+    return AlertDialog(
+      title: const Text('Add Order'),
+      content: SizedBox(
+        width: 500,
+        height: 600,
+        child: FormBuilder(
+          key: _formKey,
+          child: Column(
+            children: [
+              // Hostess selection
+              FormBuilderDropdown<String>(
+                name: 'hostessId',
+                decoration: const InputDecoration(
+                  labelText: 'Hostess',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            
-            // Waitress selection
-            DropdownButtonFormField<String>(
-              value: _selectedWaitressId,
-              decoration: const InputDecoration(
-                labelText: 'Waitress',
-                border: OutlineInputBorder(),
+                initialValue: _selectedHostessId,
+                items: widget.hostesses.map((hostess) {
+                  return DropdownMenuItem(
+                    value: hostess.id,
+                    child: Text(hostess.name),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _selectedHostessId = value!;
+                  });
+                },
+                validator: FormBuilderValidators.required(),
               ),
-              items: widget.waitresses.map((waitress) {
-                return DropdownMenuItem(
-                  value: waitress.id,
-                  child: Text(waitress.name),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedWaitressId = value!;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Category tabs
-            Row(
-              children: ItemCategory.values.map((category) {
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedCategory = category;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: _selectedCategory == category
-                            ? Theme.of(context).primaryColor
-                            : Colors.grey[200],
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        Formatters.getCategoryName(category.name),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _selectedCategory == category
-                              ? Colors.white
-                              : Colors.black,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 16),
-
-            // Menu items
-            Expanded(
-              child: filteredItems.isEmpty
-                  ? const Center(
-                      child: Text('No items in this category'),
-                    )
-                  : ListView.builder(
-                      itemCount: filteredItems.length,
-                      itemBuilder: (context, index) {
-                        final item = filteredItems[index];
-                        final quantity = _selectedItems[item.id] ?? 0;
-
-                        return Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: _getCategoryColor(item.category),
-                              child: Text(
-                                Formatters.getCategoryIcon(item.category.name),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ),
-                            title: Row(
-                              children: [
-                                Expanded(child: Text(item.name)),
-                                if (item.isFavorite)
-                                  const Icon(
-                                    Icons.favorite,
-                                    color: Colors.red,
-                                    size: 16,
-                                  ),
-                              ],
-                            ),
-                            subtitle: Text(
-                              Formatters.formatCurrency(item.price),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove),
-                                  onPressed: quantity > 0
-                                      ? () {
-                                          setState(() {
-                                            if (quantity == 1) {
-                                              _selectedItems.remove(item.id);
-                                            } else {
-                                              _selectedItems[item.id] = quantity - 1;
-                                            }
-                                          });
-                                        }
-                                      : null,
-                                ),
-                                Text(
-                                  quantity.toString(),
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.add),
-                                  onPressed: () {
-                                    setState(() {
-                                      _selectedItems[item.id] = quantity + 1;
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            const SizedBox(height: 16),
-
-            // Total and buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Total: ${Formatters.formatCurrency(_calculateTotal())}',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Row(
+              // Menu items selection
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                    const Text(
+                      'Select Items:',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: _selectedItems.isNotEmpty
-                          ? () => _addOrder(context)
-                          : null,
-                      child: const Text('Add Order'),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: widget.menuItems.length,
+                        itemBuilder: (context, index) {
+                          final item = widget.menuItems[index];
+                          return Card(
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: _getCategoryColor(item.category),
+                                child: Icon(
+                                  _getCategoryIcon(item.category),
+                                  color: Colors.white,
+                                ),
+                              ),
+                              title: Text(item.name),
+                              subtitle: Text(
+                                '${Formatters.formatCurrency(item.price)} • ${item.category.name}',
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    onPressed: () => _decreaseQuantity(item),
+                                    icon: const Icon(Icons.remove),
+                                  ),
+                                  Text(
+                                    '${_getItemQuantity(item.id)}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => _increaseQuantity(item),
+                                    icon: const Icon(Icons.add),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
+              ),
+
+              // Selected items summary
+              if (_selectedItems.isNotEmpty) ...[
+                const Divider(),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Selected Items:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      ..._selectedItems.map((item) {
+                        return Text(
+                          '${item.name} x${item.quantity} - ${Formatters.formatCurrency(item.totalCost)}',
+                        );
+                      }),
+                      const Divider(),
+                      Text(
+                        'Total: ${Formatters.formatCurrency(_getTotalCost())}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _selectedItems.isNotEmpty
+              ? () => _submitOrder()
+              : null,
+          child: const Text('Add Order'),
+        ),
+      ],
     );
   }
 
-  double _calculateTotal() {
-    double total = 0;
-    for (final entry in _selectedItems.entries) {
-      final item = widget.menuItems.firstWhere((item) => item.id == entry.key);
-      total += item.price * entry.value;
-    }
-    return total;
+  void _increaseQuantity(MenuItem item) {
+    setState(() {
+      final existingIndex = _selectedItems.indexWhere((i) => i.menuItemId == item.id);
+      if (existingIndex != -1) {
+        final existingItem = _selectedItems[existingIndex];
+        _selectedItems[existingIndex] = existingItem.copyWith(
+          quantity: existingItem.quantity + 1,
+        );
+      } else {
+        _selectedItems.add(OrderItem.create(
+          menuItem: item,
+          quantity: 1,
+        ));
+      }
+    });
   }
 
-  void _addOrder(BuildContext context) {
-    final orderItems = <OrderItem>[];
-    
-    for (final entry in _selectedItems.entries) {
-      final item = widget.menuItems.firstWhere((item) => item.id == entry.key);
-      orderItems.add(OrderItem.create(
-        menuItem: item,
-        quantity: entry.value,
-      ));
-    }
-
-    Navigator.of(context).pop({
-      'items': orderItems,
-      'waitressId': _selectedWaitressId,
+  void _decreaseQuantity(MenuItem item) {
+    setState(() {
+      final existingIndex = _selectedItems.indexWhere((i) => i.menuItemId == item.id);
+      if (existingIndex != -1) {
+        final existingItem = _selectedItems[existingIndex];
+        if (existingItem.quantity > 1) {
+          _selectedItems[existingIndex] = existingItem.copyWith(
+            quantity: existingItem.quantity - 1,
+          );
+        } else {
+          _selectedItems.removeAt(existingIndex);
+        }
+      }
     });
+  }
+
+  int _getItemQuantity(String itemId) {
+    final item = _selectedItems.firstWhere(
+      (i) => i.menuItemId == itemId,
+      orElse: () => OrderItem.create(
+        menuItem: MenuItem.create(name: '', price: 0, category: ItemCategory.drink),
+        quantity: 0,
+      ),
+    );
+    return item.quantity;
+  }
+
+  double _getTotalCost() {
+    return _selectedItems.fold(0.0, (sum, item) => sum + item.totalCost);
+  }
+
+  void _submitOrder() {
+    if (_formKey.currentState?.saveAndValidate() ?? false) {
+      final formData = _formKey.currentState!.value;
+      
+      final order = Order.create(
+        hostessId: _selectedHostessId,
+        items: _selectedItems,
+      );
+      
+      Navigator.of(context).pop(order);
+    }
   }
 
   Color _getCategoryColor(ItemCategory category) {
@@ -265,6 +251,17 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
         return Colors.orange[100]!;
       case ItemCategory.service:
         return Colors.indigo[100]!;
+    }
+  }
+
+  IconData _getCategoryIcon(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.drink:
+        return Icons.local_bar;
+      case ItemCategory.food:
+        return Icons.restaurant;
+      case ItemCategory.service:
+        return Icons.person;
     }
   }
 } 

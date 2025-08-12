@@ -1,12 +1,14 @@
 import 'package:uuid/uuid.dart';
 import 'order.dart';
-import 'waitress_assignment.dart';
+import 'hostess_assignment.dart';
+import 'order_item.dart';
+import 'pub.dart';
 
 /// Represents a customer's visit to a pub
 class Visit {
   final String id;
   final String pubId;
-  final List<WaitressAssignment> waitressAssignments;
+  final List<HostessAssignment> hostessAssignments;
   final DateTime startTime;
   final DateTime? endTime;
   final List<Order> orders;
@@ -16,7 +18,7 @@ class Visit {
   const Visit({
     required this.id,
     required this.pubId,
-    required this.waitressAssignments,
+    required this.hostessAssignments,
     required this.startTime,
     this.endTime,
     required this.orders,
@@ -27,7 +29,7 @@ class Visit {
   Visit copyWith({
     String? id,
     String? pubId,
-    List<WaitressAssignment>? waitressAssignments,
+    List<HostessAssignment>? hostessAssignments,
     DateTime? startTime,
     DateTime? endTime,
     List<Order>? orders,
@@ -37,7 +39,7 @@ class Visit {
     return Visit(
       id: id ?? this.id,
       pubId: pubId ?? this.pubId,
-      waitressAssignments: waitressAssignments ?? this.waitressAssignments,
+      hostessAssignments: hostessAssignments ?? this.hostessAssignments,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       orders: orders ?? this.orders,
@@ -50,7 +52,7 @@ class Visit {
     return {
       'id': id,
       'pubId': pubId,
-      'waitressAssignments': waitressAssignments.map((wa) => wa.toJson()).toList(),
+      'hostessAssignments': hostessAssignments.map((ha) => ha.toJson()).toList(),
       'startTime': startTime.toIso8601String(),
       'endTime': endTime?.toIso8601String(),
       'orders': orders.map((order) => order.toJson()).toList(),
@@ -63,8 +65,8 @@ class Visit {
     return Visit(
       id: json['id'] as String,
       pubId: json['pubId'] as String,
-      waitressAssignments: (json['waitressAssignments'] as List?)
-          ?.map((wa) => WaitressAssignment.fromJson(wa))
+      hostessAssignments: (json['hostessAssignments'] as List?)
+          ?.map((ha) => HostessAssignment.fromJson(ha))
           .toList() ?? [],
       startTime: DateTime.parse(json['startTime'] as String),
       endTime: json['endTime'] != null
@@ -80,12 +82,12 @@ class Visit {
 
   factory Visit.create({
     required String pubId,
-    List<String> selectedWaitressIds = const [],
+    List<String> selectedHostessIds = const [], // For initial selection
   }) {
     final visitId = const Uuid().v4();
-    final assignments = selectedWaitressIds.map((waitressId) => 
-      WaitressAssignment.create(
-        waitressId: waitressId,
+    final assignments = selectedHostessIds.map((hostessId) =>
+      HostessAssignment.create(
+        hostessId: hostessId,
         visitId: visitId,
       )
     ).toList();
@@ -93,7 +95,7 @@ class Visit {
     return Visit(
       id: visitId,
       pubId: pubId,
-      waitressAssignments: assignments,
+      hostessAssignments: assignments,
       startTime: DateTime.now(),
       orders: [],
     );
@@ -122,8 +124,8 @@ class Visit {
 
   /// End the visit
   Visit end() {
-    // Mark all active waitress assignments as unassigned
-    final updatedAssignments = waitressAssignments.map((assignment) {
+    // Mark all active hostess assignments as unassigned
+    final updatedAssignments = hostessAssignments.map((assignment) {
       if (assignment.isActive) {
         return assignment.unassign();
       }
@@ -133,7 +135,7 @@ class Visit {
     return copyWith(
       endTime: DateTime.now(),
       isActive: false,
-      waitressAssignments: updatedAssignments,
+      hostessAssignments: updatedAssignments,
     );
   }
 
@@ -142,59 +144,66 @@ class Visit {
     return copyWith(tip: tip + tipAmount);
   }
 
-  /// Get the current waitress (the one from the most recent order)
-  String? get currentWaitressId {
-    if (orders.isEmpty) {
-      final activeAssignments = waitressAssignments.where((wa) => wa.isActive).toList();
-      return activeAssignments.isNotEmpty ? activeAssignments.first.waitressId : null;
-    }
-    return orders.last.waitressId;
-  }
-
-  /// Get all selected waitress IDs (for backward compatibility)
-  List<String> get selectedWaitressIds {
-    return waitressAssignments.map((wa) => wa.waitressId).toList();
-  }
-
-  /// Get active waitress assignments
-  List<WaitressAssignment> get activeWaitressAssignments {
-    return waitressAssignments.where((wa) => wa.isActive).toList();
-  }
-
-  /// Get all waitress IDs (including unassigned ones)
-  List<String> get allWaitressIds {
-    return waitressAssignments.map((wa) => wa.waitressId).toList();
-  }
-
-  /// Add a new waitress assignment
-  Visit addWaitressAssignment(String waitressId) {
-    if (!isActive) {
-      throw Exception('Cannot modify waitress assignments for a closed visit');
+  /// Get the current hostess (the one from the most recent service order)
+  String? get currentHostessId {
+    // Find the most recent service order
+    final serviceOrders = orders.where((order) => 
+      order.items.any((item) => item.category == ItemCategory.service)
+    ).toList();
+    
+    if (serviceOrders.isNotEmpty) {
+      return serviceOrders.last.hostessId;
     }
     
-    final newAssignment = WaitressAssignment.create(
-      waitressId: waitressId,
+    // If no service orders, return the first active hostess
+    final activeAssignments = hostessAssignments.where((ha) => ha.isActive).toList();
+    return activeAssignments.isNotEmpty ? activeAssignments.first.hostessId : null;
+  }
+
+  /// Get all selected hostess IDs (for backward compatibility)
+  List<String> get selectedHostessIds {
+    return hostessAssignments.map((ha) => ha.hostessId).toList();
+  }
+
+  /// Get active hostess assignments
+  List<HostessAssignment> get activeHostessAssignments {
+    return hostessAssignments.where((ha) => ha.isActive).toList();
+  }
+
+  /// Get all hostess IDs (including unassigned ones)
+  List<String> get allHostessIds {
+    return hostessAssignments.map((ha) => ha.hostessId).toList();
+  }
+
+  /// Add a new hostess assignment
+  Visit addHostessAssignment(String hostessId) {
+    if (!isActive) {
+      throw Exception('Cannot modify hostess assignments for a closed visit');
+    }
+
+    final newAssignment = HostessAssignment.create(
+      hostessId: hostessId,
       visitId: id,
     );
-    
+
     return copyWith(
-      waitressAssignments: [...waitressAssignments, newAssignment],
+      hostessAssignments: [...hostessAssignments, newAssignment],
     );
   }
 
-  /// Remove a waitress assignment (mark as unassigned)
-  Visit removeWaitressAssignment(String waitressId) {
+  /// Remove a hostess assignment (mark as unassigned)
+  Visit removeHostessAssignment(String hostessId) {
     if (!isActive) {
-      throw Exception('Cannot modify waitress assignments for a closed visit');
+      throw Exception('Cannot modify hostess assignments for a closed visit');
     }
-    
-    final updatedAssignments = waitressAssignments.map((assignment) {
-      if (assignment.waitressId == waitressId && assignment.isActive) {
+
+    final updatedAssignments = hostessAssignments.map((assignment) {
+      if (assignment.hostessId == hostessId && assignment.isActive) {
         return assignment.unassign();
       }
       return assignment;
     }).toList();
-    
-    return copyWith(waitressAssignments: updatedAssignments);
+
+    return copyWith(hostessAssignments: updatedAssignments);
   }
 } 

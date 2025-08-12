@@ -4,26 +4,26 @@ import 'order_item.dart';
 /// Represents a customer order containing multiple items
 class Order {
   final String id;
-  final String waitressId;
+  final String hostessId;
   final List<OrderItem> items;
   final DateTime timestamp;
 
   const Order({
     required this.id,
-    required this.waitressId,
+    required this.hostessId,
     required this.items,
     required this.timestamp,
   });
 
   Order copyWith({
     String? id,
-    String? waitressId,
+    String? hostessId,
     List<OrderItem>? items,
     DateTime? timestamp,
   }) {
     return Order(
       id: id ?? this.id,
-      waitressId: waitressId ?? this.waitressId,
+      hostessId: hostessId ?? this.hostessId,
       items: items ?? this.items,
       timestamp: timestamp ?? this.timestamp,
     );
@@ -32,7 +32,7 @@ class Order {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'waitressId': waitressId,
+      'hostessId': hostessId,
       'items': items.map((item) => item.toJson()).toList(),
       'timestamp': timestamp.toIso8601String(),
     };
@@ -41,7 +41,7 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'] as String,
-      waitressId: json['waitressId'] as String,
+      hostessId: json['hostessId'] as String? ?? json['waitressId'] as String,
       items: (json['items'] as List)
           .map((item) => OrderItem.fromJson(item))
           .toList(),
@@ -50,12 +50,12 @@ class Order {
   }
 
   factory Order.create({
-    required String waitressId,
+    required String hostessId,
     List<OrderItem> items = const [],
   }) {
     return Order(
       id: const Uuid().v4(),
-      waitressId: waitressId,
+      hostessId: hostessId,
       items: items,
       timestamp: DateTime.now(),
     );

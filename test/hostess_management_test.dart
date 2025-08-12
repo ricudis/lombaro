@@ -2,44 +2,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:curflut_app/models/models.dart';
 
 void main() {
-  group('Waitress Management Tests', () {
-    test('should create a new waitress with correct properties', () {
-      final waitress = Waitress.create(
-        name: 'Test Waitress',
+  group('Hostess Management Tests', () {
+    test('should create a new hostess with correct properties', () {
+      final hostess = Hostess.create(
+        name: 'Test Hostess',
         pubIds: ['pub1'],
       );
 
-      expect(waitress.name, equals('Test Waitress'));
-      expect(waitress.pubIds, contains('pub1'));
-      expect(waitress.id, isNotEmpty);
+      expect(hostess.name, equals('Test Hostess'));
+      expect(hostess.pubIds, contains('pub1'));
+      expect(hostess.id, isNotEmpty);
     });
 
-    test('should copy waitress with updated pubIds', () {
-      final originalWaitress = Waitress.create(
-        name: 'Original Waitress',
+    test('should copy hostess with updated pubIds', () {
+      final originalHostess = Hostess.create(
+        name: 'Original Hostess',
         pubIds: ['pub1'],
       );
 
-      final updatedWaitress = originalWaitress.copyWith(
+      final updatedHostess = originalHostess.copyWith(
         pubIds: ['pub1', 'pub2'],
       );
 
-      expect(updatedWaitress.pubIds, containsAll(['pub1', 'pub2']));
-      expect(updatedWaitress.name, equals(originalWaitress.name));
+      expect(updatedHostess.pubIds, containsAll(['pub1', 'pub2']));
+      expect(updatedHostess.name, equals(originalHostess.name));
     });
 
-    test('should serialize and deserialize waitress correctly', () {
-      final originalWaitress = Waitress.create(
-        name: 'Test Waitress',
+    test('should serialize and deserialize hostess correctly', () {
+      final originalHostess = Hostess.create(
+        name: 'Test Hostess',
         pubIds: ['pub1', 'pub2'],
       );
 
-      final json = originalWaitress.toJson();
-      final deserializedWaitress = Waitress.fromJson(json);
+      final json = originalHostess.toJson();
+      final deserializedHostess = Hostess.fromJson(json);
 
-      expect(deserializedWaitress.name, equals(originalWaitress.name));
-      expect(deserializedWaitress.pubIds, equals(originalWaitress.pubIds));
-      expect(deserializedWaitress.id, equals(originalWaitress.id));
+      expect(deserializedHostess.name, equals(originalHostess.name));
+      expect(deserializedHostess.pubIds, equals(originalHostess.pubIds));
+      expect(deserializedHostess.id, equals(originalHostess.id));
     });
   });
 

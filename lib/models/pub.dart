@@ -1,13 +1,14 @@
 import 'package:uuid/uuid.dart';
+import 'order_item.dart';
 
-/// Represents a pub/bar establishment
+/// Represents a pub with menu items and hostess assignments
 class Pub {
   final String id;
   final String name;
   final String address;
   final double hourlyRate;
   final double drinkPrice;
-  final List<String> waitressIds;
+  final List<String> hostessIds;
   final List<MenuItem> menuItems;
   final double totalSpent;
 
@@ -17,7 +18,7 @@ class Pub {
     required this.address,
     required this.hourlyRate,
     required this.drinkPrice,
-    required this.waitressIds,
+    required this.hostessIds,
     required this.menuItems,
     this.totalSpent = 0.0,
   });
@@ -28,7 +29,7 @@ class Pub {
     String? address,
     double? hourlyRate,
     double? drinkPrice,
-    List<String>? waitressIds,
+    List<String>? hostessIds,
     List<MenuItem>? menuItems,
     double? totalSpent,
   }) {
@@ -38,7 +39,7 @@ class Pub {
       address: address ?? this.address,
       hourlyRate: hourlyRate ?? this.hourlyRate,
       drinkPrice: drinkPrice ?? this.drinkPrice,
-      waitressIds: waitressIds ?? this.waitressIds,
+      hostessIds: hostessIds ?? this.hostessIds,
       menuItems: menuItems ?? this.menuItems,
       totalSpent: totalSpent ?? this.totalSpent,
     );
@@ -51,7 +52,7 @@ class Pub {
       'address': address,
       'hourlyRate': hourlyRate,
       'drinkPrice': drinkPrice,
-      'waitressIds': waitressIds,
+      'hostessIds': hostessIds,
       'menuItems': menuItems.map((item) => item.toJson()).toList(),
       'totalSpent': totalSpent,
     };
@@ -64,7 +65,7 @@ class Pub {
       address: json['address'] as String,
       hourlyRate: json['hourlyRate'] as double? ?? 15.0,
       drinkPrice: json['drinkPrice'] as double? ?? 8.0,
-      waitressIds: List<String>.from(json['waitressIds']),
+      hostessIds: List<String>.from(json['hostessIds'] ?? json['waitressIds'] ?? []),
       menuItems: (json['menuItems'] as List)
           .map((item) => MenuItem.fromJson(item))
           .toList(),
@@ -77,7 +78,7 @@ class Pub {
     required String address,
     double hourlyRate = 15.0,
     double drinkPrice = 8.0,
-    List<String> waitressIds = const [],
+    List<String> hostessIds = const [],
     List<MenuItem> menuItems = const [],
   }) {
     return Pub(
@@ -86,12 +87,12 @@ class Pub {
       address: address,
       hourlyRate: hourlyRate,
       drinkPrice: drinkPrice,
-      waitressIds: waitressIds,
+      hostessIds: hostessIds,
       menuItems: menuItems,
     );
   }
 
-  /// Calculate the total cost for waitress services at this pub
+  /// Calculate the total cost for hostess services at this pub
   double calculateServiceCost(Duration duration) {
     final hours = duration.inMinutes / 60.0;
     return hours * hourlyRate;
@@ -104,14 +105,12 @@ class MenuItem {
   final String name;
   final double price;
   final ItemCategory category;
-  final bool isFavorite;
 
   const MenuItem({
     required this.id,
     required this.name,
     required this.price,
     required this.category,
-    this.isFavorite = false,
   });
 
   MenuItem copyWith({
@@ -119,14 +118,12 @@ class MenuItem {
     String? name,
     double? price,
     ItemCategory? category,
-    bool? isFavorite,
   }) {
     return MenuItem(
       id: id ?? this.id,
       name: name ?? this.name,
       price: price ?? this.price,
       category: category ?? this.category,
-      isFavorite: isFavorite ?? this.isFavorite,
     );
   }
 
@@ -136,7 +133,6 @@ class MenuItem {
       'name': name,
       'price': price,
       'category': category.name,
-      'isFavorite': isFavorite,
     };
   }
 
@@ -149,7 +145,6 @@ class MenuItem {
         (e) => e.name == json['category'],
         orElse: () => ItemCategory.drink,
       ),
-      isFavorite: json['isFavorite'] as bool? ?? false,
     );
   }
 
@@ -157,14 +152,12 @@ class MenuItem {
     required String name,
     required double price,
     required ItemCategory category,
-    bool isFavorite = false,
   }) {
     return MenuItem(
       id: const Uuid().v4(),
       name: name,
       price: price,
       category: category,
-      isFavorite: isFavorite,
     );
   }
 }

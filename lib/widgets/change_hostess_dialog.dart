@@ -1,57 +1,57 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 
-/// Dialog for changing waitress during an active visit
-class ChangeWaitressDialog extends StatefulWidget {
-  final List<Waitress> availableWaitresses;
-  final String currentWaitressId;
+/// Dialog for changing the current hostess during a visit
+class ChangeHostessDialog extends StatefulWidget {
+  final List<Hostess> availableHostesses;
+  final String currentHostessId;
   final Pub pub;
 
-  const ChangeWaitressDialog({
+  const ChangeHostessDialog({
     super.key,
-    required this.availableWaitresses,
-    required this.currentWaitressId,
+    required this.availableHostesses,
+    required this.currentHostessId,
     required this.pub,
   });
 
   @override
-  State<ChangeWaitressDialog> createState() => _ChangeWaitressDialogState();
+  State<ChangeHostessDialog> createState() => _ChangeHostessDialogState();
 }
 
-class _ChangeWaitressDialogState extends State<ChangeWaitressDialog> {
-  String _selectedWaitressId = '';
+class _ChangeHostessDialogState extends State<ChangeHostessDialog> {
+  String _selectedHostessId = '';
 
   @override
   void initState() {
     super.initState();
-    _selectedWaitressId = widget.currentWaitressId;
+    _selectedHostessId = widget.currentHostessId;
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Change Waitress'),
+      title: const Text('Change Hostess'),
       content: SizedBox(
-        width: double.maxFinite,
+        width: 300,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'Select a new waitress for your visit:',
+              'Select a new hostess for this visit:',
               style: TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 16),
-            ...widget.availableWaitresses.map((waitress) {
+            ...widget.availableHostesses.map((hostess) {
               return RadioListTile<String>(
-                value: waitress.id,
-                groupValue: _selectedWaitressId,
-                title: Text(waitress.name),
+                value: hostess.id,
+                groupValue: _selectedHostessId,
+                title: Text(hostess.name),
                 subtitle: Text(
                   'Hourly: \$${widget.pub.hourlyRate.toStringAsFixed(2)} • Drink: \$${widget.pub.drinkPrice.toStringAsFixed(2)}',
                 ),
                 onChanged: (value) {
                   setState(() {
-                    _selectedWaitressId = value!;
+                    _selectedHostessId = value!;
                   });
                 },
               );
@@ -65,9 +65,7 @@ class _ChangeWaitressDialogState extends State<ChangeWaitressDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: _selectedWaitressId != widget.currentWaitressId
-              ? () => Navigator.of(context).pop(_selectedWaitressId)
-              : null,
+          onPressed: () => Navigator.of(context).pop(_selectedHostessId),
           child: const Text('Change'),
         ),
       ],

@@ -4,8 +4,8 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
-import '../widgets/add_waitress_dialog.dart';
-import '../widgets/select_waitresses_dialog.dart';
+import '../widgets/add_hostess_dialog.dart';
+import '../widgets/select_hostesses_dialog.dart';
 import 'active_visit_screen.dart';
 
 /// Screen for displaying pub details and managing visits

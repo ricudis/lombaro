@@ -3,50 +3,49 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import '../models/models.dart';
 
-/// Dialog for adding waitresses to a pub
-class AddWaitressDialog extends StatefulWidget {
+/// Dialog for adding hostesses to a pub
+class AddHostessDialog extends StatefulWidget {
   final Pub pub;
-  final List<Waitress> allWaitresses;
+  final List<Hostess> allHostesses;
 
-  const AddWaitressDialog({
+  const AddHostessDialog({
     super.key,
     required this.pub,
-    required this.allWaitresses,
+    required this.allHostesses,
   });
 
   @override
-  State<AddWaitressDialog> createState() => _AddWaitressDialogState();
+  State<AddHostessDialog> createState() => _AddHostessDialogState();
 }
 
-class _AddWaitressDialogState extends State<AddWaitressDialog> {
+class _AddHostessDialogState extends State<AddHostessDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
   bool _isCreatingNew = true;
-  String? _selectedWaitressId;
 
   @override
   Widget build(BuildContext context) {
-    // Get waitresses not already assigned to this pub
-    final availableWaitresses = widget.allWaitresses
-        .where((w) => !w.pubIds.contains(widget.pub.id))
+    // Get hostesses not already assigned to this pub
+    final availableHostesses = widget.allHostesses
+        .where((hostess) => !hostess.pubIds.contains(widget.pub.id))
         .toList();
 
     return AlertDialog(
-      title: const Text('Add Waitress to Pub'),
+      title: const Text('Add Hostess to Pub'),
       content: SizedBox(
         width: 400,
-        height: 500, // Fixed height to prevent overflow
+        height: 500,
         child: FormBuilder(
           key: _formKey,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Toggle between creating new or linking existing
+                // Toggle between create new and link existing
                 SegmentedButton<bool>(
                   segments: const [
                     ButtonSegment<bool>(
                       value: true,
-                      label: Text('New Waitress'),
+                      label: Text('Create New'),
                       icon: Icon(Icons.person_add),
                     ),
                     ButtonSegment<bool>(
@@ -59,18 +58,17 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
                   onSelectionChanged: (Set<bool> newSelection) {
                     setState(() {
                       _isCreatingNew = newSelection.first;
-                      _selectedWaitressId = null;
                     });
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 if (_isCreatingNew) ...[
-                  // New waitress form
+                  // Create new hostess
                   FormBuilderTextField(
                     name: 'name',
                     decoration: const InputDecoration(
-                      labelText: 'Waitress Name',
+                      labelText: 'Hostess Name',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.person),
                     ),
@@ -80,6 +78,7 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
                     ]),
                   ),
                   const SizedBox(height: 16),
+
                   Card(
                     color: Colors.blue[50],
                     child: Padding(
@@ -118,50 +117,41 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+
                 ] else ...[
-                  // Link existing waitress
-                  if (availableWaitresses.isEmpty) ...[
-                    const Card(
-                      color: Colors.orange,
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Icon(Icons.info, color: Colors.white),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'All waitresses are already assigned to this pub',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ),
-                          ],
+                  // Link existing hostess
+                  if (availableHostesses.isEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(
+                        child: Text(
+                          'No available hostesses to link',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ),
                   ] else ...[
                     FormBuilderDropdown<String>(
-                      name: 'waitressId',
+                      name: 'hostessId',
                       decoration: const InputDecoration(
-                        labelText: 'Select Waitress',
+                        labelText: 'Select Hostess',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.person),
                       ),
-                                          items: availableWaitresses.map((waitress) {
-                      return DropdownMenuItem(
-                        value: waitress.id,
-                        child: Text(
-                          '${waitress.name}',
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                      );
-                    }).toList(),
+                      items: availableHostesses.map((hostess) {
+                        return DropdownMenuItem(
+                          value: hostess.id,
+                          child: Text(
+                            '${hostess.name}',
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        );
+                      }).toList(),
                       validator: FormBuilderValidators.required(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedWaitressId = value;
-                        });
-                      },
                     ),
                   ],
                 ],
@@ -176,48 +166,42 @@ class _AddWaitressDialogState extends State<AddWaitressDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: _canSubmit(availableWaitresses) ? _submitForm : null,
-          child: const Text('Add Waitress'),
+          onPressed: _saveHostess,
+          child: const Text('Add Hostess'),
         ),
       ],
     );
   }
 
-  bool _canSubmit(List<Waitress> availableWaitresses) {
-    if (_isCreatingNew) {
-      return true; // Form validation will handle required fields
-    } else {
-      return availableWaitresses.isNotEmpty && _selectedWaitressId != null;
-    }
-  }
-
-  void _submitForm() {
+  void _saveHostess() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
       final formData = _formKey.currentState!.value;
 
       if (_isCreatingNew) {
-        // Create new waitress
-        final newWaitress = Waitress.create(
+        // Create new hostess
+        final newHostess = Hostess.create(
           name: formData['name'],
           pubIds: [widget.pub.id],
         );
-
+        
         Navigator.of(context).pop({
           'action': 'create',
-          'waitress': newWaitress,
+          'hostess': newHostess,
         });
       } else {
-        // Link existing waitress
-        final selectedWaitress =
-            widget.allWaitresses.firstWhere((w) => w.id == _selectedWaitressId);
-
-        final updatedWaitress = selectedWaitress.copyWith(
-          pubIds: [...selectedWaitress.pubIds, widget.pub.id],
+        // Link existing hostess
+        final hostessId = formData['hostessId'] as String;
+        final existingHostess = widget.allHostesses.firstWhere(
+          (h) => h.id == hostessId,
         );
-
+        
+        final updatedHostess = existingHostess.copyWith(
+          pubIds: [...existingHostess.pubIds, widget.pub.id],
+        );
+        
         Navigator.of(context).pop({
           'action': 'link',
-          'waitress': updatedWaitress,
+          'hostess': updatedHostess,
         });
       }
     }

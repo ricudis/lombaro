@@ -1,23 +1,23 @@
 import 'package:uuid/uuid.dart';
 
-/// Represents a waitress who can work at multiple pubs
-class Waitress {
+/// Represents a hostess who can work at multiple pubs
+class Hostess {
   final String id;
   final String name;
   final List<String> pubIds;
 
-  const Waitress({
+  const Hostess({
     required this.id,
     required this.name,
     required this.pubIds,
   });
 
-  Waitress copyWith({
+  Hostess copyWith({
     String? id,
     String? name,
     List<String>? pubIds,
   }) {
-    return Waitress(
+    return Hostess(
       id: id ?? this.id,
       name: name ?? this.name,
       pubIds: pubIds ?? this.pubIds,
@@ -32,19 +32,19 @@ class Waitress {
     };
   }
 
-  factory Waitress.fromJson(Map<String, dynamic> json) {
-    return Waitress(
+  factory Hostess.fromJson(Map<String, dynamic> json) {
+    return Hostess(
       id: json['id'] as String,
       name: json['name'] as String,
       pubIds: List<String>.from(json['pubIds']),
     );
   }
 
-  factory Waitress.create({
+  factory Hostess.create({
     required String name,
     List<String> pubIds = const [],
   }) {
-    return Waitress(
+    return Hostess(
       id: const Uuid().v4(),
       name: name,
       pubIds: pubIds,

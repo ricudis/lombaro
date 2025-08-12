@@ -3,200 +3,40 @@ import 'package:flutter/foundation.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
 
-/// Main app provider for state management
+/// Main app state provider using ChangeNotifier
 class AppProvider extends ChangeNotifier {
   final DataService _dataService = DataService();
-
+  
   List<Pub> _pubs = [];
-  List<Waitress> _waitresses = [];
+  List<Hostess> _hostesses = [];
   List<Visit> _visits = [];
   Visit? _activeVisit;
   Timer? _visitTimer;
 
   // Getters
   List<Pub> get pubs => _pubs;
-  List<Waitress> get waitresses => _waitresses;
+  List<Hostess> get hostesses => _hostesses;
   List<Visit> get visits => _visits;
   Visit? get activeVisit => _activeVisit;
-  bool get hasActiveVisit => _activeVisit != null;
 
-  /// Initialize the app provider
+  /// Initialize the app by loading data
   Future<void> initialize() async {
-    await _dataService.initialize();
-    _loadData();
-    _loadActiveVisit();
-    _startVisitTimer();
-  }
-
-  /// Load all data from storage
-  void _loadData() {
-    _pubs = _dataService.getPubs();
-    _waitresses = _dataService.getWaitresses();
-    _visits = _dataService.getVisits();
-    debugPrint(
-        'Loaded ${_pubs.length} pubs, ${_waitresses.length} waitresses, ${_visits.length} visits');
-    notifyListeners();
-  }
-
-  /// Load active visit from storage
-  void _loadActiveVisit() {
-    _activeVisit = _dataService.getActiveVisit();
+    await _dataService.loadData();
+    _pubs = _dataService.pubs;
+    _hostesses = _dataService.hostesses;
+    _visits = _dataService.visits;
+    _activeVisit = _dataService.activeVisit;
+    
     if (_activeVisit != null && _activeVisit!.isActive) {
       _startVisitTimer();
     }
+    
     notifyListeners();
   }
 
-  /// Start timer for active visit updates
-  void _startVisitTimer() {
-    _visitTimer?.cancel();
-    if (_activeVisit != null && _activeVisit!.isActive) {
-      _visitTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (_activeVisit != null && _activeVisit!.isActive) {
-          notifyListeners();
-        } else {
-          timer.cancel();
-        }
-      });
-    }
-  }
-
-  /// Get waitresses for a specific pub
-  List<Waitress> getWaitressesForPub(String pubId) {
-    return _waitresses.where((w) => w.pubIds.contains(pubId)).toList();
-  }
-
-  /// Get visits for a specific pub
-  List<Visit> getVisitsForPub(String pubId) {
-    return _visits.where((v) => v.pubId == pubId).toList();
-  }
-
-  /// Get total spent at a pub
-  double getTotalSpentAtPub(String pubId) {
-    return _dataService.getTotalSpentAtPub(pubId);
-  }
-
-  /// Start a new visit at a pub
-  Future<void> startVisit(String pubId, List<String> waitressIds) async {
-    if (_activeVisit != null && _activeVisit!.isActive) {
-      throw Exception('Cannot start a new visit while one is active');
-    }
-
-    if (waitressIds.isEmpty) {
-      throw Exception('At least one waitress must be selected');
-    }
-
-    final visit = Visit.create(
-      pubId: pubId,
-      selectedWaitressIds: waitressIds,
-    );
-
-    _activeVisit = visit;
-    await _dataService.saveActiveVisit(_activeVisit);
-    _startVisitTimer();
-    notifyListeners();
-  }
-
-  /// Add an order to the active visit
-  Future<void> addOrder(List<OrderItem> items, String waitressId) async {
-    if (_activeVisit == null || !_activeVisit!.isActive) {
-      throw Exception('No active visit');
-    }
-
-    final order = Order.create(waitressId: waitressId);
-    final orderWithItems =
-        items.fold(order, (order, item) => order.addItem(item));
-
-    _activeVisit = _activeVisit!.addOrder(orderWithItems);
-    await _dataService.saveActiveVisit(_activeVisit);
-    notifyListeners();
-  }
-
-  /// Change waitress during active visit
-  Future<void> changeWaitress(String waitressId) async {
-    if (_activeVisit == null || !_activeVisit!.isActive) {
-      throw Exception('No active visit');
-    }
-
-    final order = Order.create(waitressId: waitressId);
-    _activeVisit = _activeVisit!.addOrder(order);
-    await _dataService.saveActiveVisit(_activeVisit);
-    notifyListeners();
-  }
-
-  /// Add tip to active visit
-  Future<void> addTip(double tipAmount) async {
-    if (_activeVisit == null || !_activeVisit!.isActive) {
-      throw Exception('No active visit');
-    }
-
-    _activeVisit = _activeVisit!.addTip(tipAmount);
-    await _dataService.saveActiveVisit(_activeVisit);
-    notifyListeners();
-  }
-
-  /// End the active visit
-  Future<void> endVisit() async {
-    if (_activeVisit == null || !_activeVisit!.isActive) {
-      throw Exception('No active visit');
-    }
-
-    final endedVisit = _activeVisit!.end();
-
-    // Add to visits list
-    _visits.add(endedVisit);
-    await _dataService.addVisit(endedVisit);
-
-    // Update pub total spent
-    final pub = _pubs.firstWhere((p) => p.id == endedVisit.pubId);
-    final updatedPub = pub.copyWith(
-      totalSpent: pub.totalSpent + endedVisit.totalBill,
-    );
-    await _dataService.updatePub(updatedPub);
-
-    // Clear active visit
-    _activeVisit = null;
-    await _dataService.saveActiveVisit(null);
-    _visitTimer?.cancel();
-
-    // Reload data to reflect changes
-    _loadData();
-    notifyListeners();
-  }
-
-  /// Toggle favorite status of a menu item
-  Future<void> toggleFavorite(String pubId, String menuItemId) async {
-    final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
-    if (pubIndex == -1) return;
-
-    final pub = _pubs[pubIndex];
-    final menuItemIndex =
-        pub.menuItems.indexWhere((item) => item.id == menuItemId);
-    if (menuItemIndex == -1) return;
-
-    final menuItem = pub.menuItems[menuItemIndex];
-    final updatedMenuItem = menuItem.copyWith(isFavorite: !menuItem.isFavorite);
-
-    final updatedMenuItems = List<MenuItem>.from(pub.menuItems);
-    updatedMenuItems[menuItemIndex] = updatedMenuItem;
-
-    final updatedPub = pub.copyWith(menuItems: updatedMenuItems);
-    _pubs[pubIndex] = updatedPub;
-
-    await _dataService.updatePub(updatedPub);
-    notifyListeners();
-  }
-
-  /// Get favorite items for a pub
-  List<MenuItem> getFavoriteItems(String pubId) {
-    final pub = _pubs.firstWhere((p) => p.id == pubId);
-    return pub.menuItems.where((item) => item.isFavorite).toList();
-  }
-
-  /// Get menu items by category for a pub
-  List<MenuItem> getMenuItemsByCategory(String pubId, ItemCategory category) {
-    final pub = _pubs.firstWhere((p) => p.id == pubId);
-    return pub.menuItems.where((item) => item.category == category).toList();
+  /// Get hostesses assigned to a specific pub
+  List<Hostess> getHostessesForPub(String pubId) {
+    return _hostesses.where((hostess) => hostess.pubIds.contains(pubId)).toList();
   }
 
   /// Add a new pub
@@ -218,40 +58,194 @@ class AppProvider extends ChangeNotifier {
 
   /// Delete a pub
   Future<void> deletePub(String pubId) async {
-    _pubs.removeWhere((p) => p.id == pubId);
+    _pubs.removeWhere((pub) => pub.id == pubId);
     await _dataService.savePubs(_pubs);
     notifyListeners();
   }
 
-  /// Add a new waitress
-  Future<void> addWaitress(Waitress waitress) async {
-    _waitresses.add(waitress);
-    await _dataService.saveWaitresses(_waitresses);
+  /// Start a new visit at a pub
+  Future<void> startVisit(String pubId, List<String> hostessIds) async {
+    if (_activeVisit != null && _activeVisit!.isActive) {
+      throw Exception('Cannot start a new visit while one is active');
+    }
+
+    if (hostessIds.isEmpty) {
+      throw Exception('At least one hostess must be selected');
+    }
+
+    final visit = Visit.create(
+      pubId: pubId,
+      selectedHostessIds: hostessIds,
+    );
+
+    _activeVisit = visit;
+    await _dataService.saveActiveVisit(_activeVisit);
+    _startVisitTimer();
     notifyListeners();
   }
 
-  /// Update an existing waitress
-  Future<void> updateWaitress(Waitress waitress) async {
-    final index = _waitresses.indexWhere((w) => w.id == waitress.id);
-    if (index != -1) {
-      _waitresses[index] = waitress;
-      await _dataService.saveWaitresses(_waitresses);
+  /// Add an order to the active visit
+  Future<void> addOrder(Order order) async {
+    if (_activeVisit == null || !_activeVisit!.isActive) {
+      throw Exception('No active visit to add order to');
+    }
+
+    _activeVisit = _activeVisit!.addOrder(order);
+    await _dataService.saveActiveVisit(_activeVisit);
+    notifyListeners();
+  }
+
+  /// End the active visit
+  Future<void> endVisit() async {
+    if (_activeVisit == null || !_activeVisit!.isActive) {
+      throw Exception('No active visit to end');
+    }
+
+    final endedVisit = _activeVisit!.end();
+    _visits.add(endedVisit);
+    _activeVisit = null;
+    _visitTimer?.cancel();
+
+    await _dataService.saveVisits(_visits);
+    await _dataService.saveActiveVisit(null);
+    notifyListeners();
+  }
+
+  /// Add a tip to the active visit
+  Future<void> addTip(double tipAmount) async {
+    if (_activeVisit == null || !_activeVisit!.isActive) {
+      throw Exception('No active visit to add tip to');
+    }
+
+    _activeVisit = _activeVisit!.addTip(tipAmount);
+    await _dataService.saveActiveVisit(_activeVisit);
+    notifyListeners();
+  }
+
+  /// Remove a hostess from a pub
+  Future<void> removeHostessFromPub(String hostessId, String pubId) async {
+    final hostessIndex = _hostesses.indexWhere((h) => h.id == hostessId);
+    if (hostessIndex != -1) {
+      final hostess = _hostesses[hostessIndex];
+      final updatedPubIds = hostess.pubIds.where((id) => id != pubId).toList();
+      final updatedHostess = hostess.copyWith(pubIds: updatedPubIds);
+
+      _hostesses[hostessIndex] = updatedHostess;
+      await _dataService.saveHostesses(_hostesses);
       notifyListeners();
     }
   }
 
-  /// Remove a waitress from a pub
-  Future<void> removeWaitressFromPub(String waitressId, String pubId) async {
-    final waitressIndex = _waitresses.indexWhere((w) => w.id == waitressId);
-    if (waitressIndex != -1) {
-      final waitress = _waitresses[waitressIndex];
-      final updatedPubIds = waitress.pubIds.where((id) => id != pubId).toList();
-      final updatedWaitress = waitress.copyWith(pubIds: updatedPubIds);
+  /// Get visits for a specific pub
+  List<Visit> getVisitsForPub(String pubId) {
+    return _visits.where((v) => v.pubId == pubId).toList();
+  }
 
-      _waitresses[waitressIndex] = updatedWaitress;
-      await _dataService.saveWaitresses(_waitresses);
+  /// Get total spent at a pub
+  double getTotalSpentAtPub(String pubId) {
+    final visits = getVisitsForPub(pubId);
+    return visits.fold(0.0, (sum, visit) => sum + visit.totalBill);
+  }
+
+  /// Get menu items by category for a pub
+  List<MenuItem> getMenuItemsByCategory(String pubId, ItemCategory category) {
+    final pub = _pubs.firstWhere((p) => p.id == pubId);
+    return pub.menuItems.where((item) => item.category == category).toList();
+  }
+
+  /// Check if there's an active visit
+  bool get hasActiveVisit => _activeVisit != null && _activeVisit!.isActive;
+
+  /// Change hostess during active visit
+  Future<void> changeHostess(String hostessId) async {
+    if (_activeVisit == null || !_activeVisit!.isActive) {
+      throw Exception('No active visit to change hostess for');
+    }
+
+    // Create a new order with the new hostess (for service items)
+    final order = Order.create(hostessId: hostessId);
+    _activeVisit = _activeVisit!.addOrder(order);
+    await _dataService.saveActiveVisit(_activeVisit);
+    notifyListeners();
+  }
+
+  /// Get menu items for a pub
+  List<MenuItem> getMenuItemsForPub(String pubId) {
+    final pub = _pubs.firstWhere((p) => p.id == pubId);
+    return pub.menuItems;
+  }
+
+  /// Add a menu item to a pub
+  Future<void> addMenuItem(String pubId, MenuItem menuItem) async {
+    final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
+    if (pubIndex != -1) {
+      final pub = _pubs[pubIndex];
+      final updatedPub = pub.copyWith(
+        menuItems: [...pub.menuItems, menuItem],
+      );
+      _pubs[pubIndex] = updatedPub;
+      await _dataService.savePubs(_pubs);
       notifyListeners();
     }
+  }
+
+  /// Update a menu item in a pub
+  Future<void> updateMenuItem(String pubId, MenuItem menuItem) async {
+    final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
+    if (pubIndex != -1) {
+      final pub = _pubs[pubIndex];
+      final menuItemIndex = pub.menuItems.indexWhere((item) => item.id == menuItem.id);
+      if (menuItemIndex != -1) {
+        final updatedMenuItems = List<MenuItem>.from(pub.menuItems);
+        updatedMenuItems[menuItemIndex] = menuItem;
+        final updatedPub = pub.copyWith(menuItems: updatedMenuItems);
+        _pubs[pubIndex] = updatedPub;
+        await _dataService.savePubs(_pubs);
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Delete a menu item from a pub
+  Future<void> deleteMenuItem(String pubId, String menuItemId) async {
+    final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
+    if (pubIndex != -1) {
+      final pub = _pubs[pubIndex];
+      final updatedMenuItems = pub.menuItems.where((item) => item.id != menuItemId).toList();
+      final updatedPub = pub.copyWith(menuItems: updatedMenuItems);
+      _pubs[pubIndex] = updatedPub;
+      await _dataService.savePubs(_pubs);
+      notifyListeners();
+    }
+  }
+
+  /// Add a new hostess
+  Future<void> addHostess(Hostess hostess) async {
+    _hostesses.add(hostess);
+    await _dataService.saveHostesses(_hostesses);
+    notifyListeners();
+  }
+
+  /// Update an existing hostess
+  Future<void> updateHostess(Hostess hostess) async {
+    final index = _hostesses.indexWhere((h) => h.id == hostess.id);
+    if (index != -1) {
+      _hostesses[index] = hostess;
+      await _dataService.saveHostesses(_hostesses);
+      notifyListeners();
+    }
+  }
+
+  /// Start the visit timer to update duration
+  void _startVisitTimer() {
+    _visitTimer?.cancel();
+    _visitTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_activeVisit != null && _activeVisit!.isActive) {
+        notifyListeners();
+      } else {
+        timer.cancel();
+      }
+    });
   }
 
   @override

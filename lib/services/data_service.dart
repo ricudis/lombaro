@@ -6,16 +6,37 @@ import '../models/models.dart';
 /// Service for handling data persistence using SharedPreferences
 class DataService {
   static const String _pubsKey = 'pubs';
-  static const String _waitressesKey = 'waitresses';
+  static const String _hostessesKey = 'hostesses';
   static const String _visitsKey = 'visits';
   static const String _activeVisitKey = 'active_visit';
 
   late SharedPreferences _prefs;
+  
+  // Cached data
+  List<Pub> _pubs = [];
+  List<Hostess> _hostesses = [];
+  List<Visit> _visits = [];
+  Visit? _activeVisit;
+
+  // Getters for cached data
+  List<Pub> get pubs => _pubs;
+  List<Hostess> get hostesses => _hostesses;
+  List<Visit> get visits => _visits;
+  Visit? get activeVisit => _activeVisit;
 
   /// Initialize the data service
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
     await _loadSampleDataIfNeeded();
+  }
+
+  /// Load all data from storage
+  Future<void> loadData() async {
+    _pubs = getPubs();
+    _hostesses = getHostesses();
+    _visits = getVisits();
+    _activeVisit = getActiveVisit();
+    debugPrint('Loaded ${_pubs.length} pubs, ${_hostesses.length} hostesses, ${_visits.length} visits');
   }
 
   /// Load sample data if no data exists
@@ -31,10 +52,10 @@ class DataService {
 
   /// Load sample data for testing
   Future<void> _loadSampleData() async {
-    // Create sample waitresses
-    final waitress1 = Waitress.create(name: 'Sarah');
-    final waitress2 = Waitress.create(name: 'Emma');
-    final waitress3 = Waitress.create(name: 'Lisa');
+    // Create sample hostesses
+    final hostess1 = Hostess.create(name: 'Sarah');
+    final hostess2 = Hostess.create(name: 'Emma');
+    final hostess3 = Hostess.create(name: 'Lisa');
 
     // Create sample pubs
     final pub1 = Pub.create(
@@ -42,18 +63,13 @@ class DataService {
       address: '123 Main Street, Downtown',
       hourlyRate: 15.0,
       drinkPrice: 8.0,
-      waitressIds: [waitress1.id, waitress2.id],
+      hostessIds: [hostess1.id, hostess2.id],
       menuItems: [
         MenuItem.create(name: 'Beer', price: 6.0, category: ItemCategory.drink),
         MenuItem.create(name: 'Wine', price: 8.0, category: ItemCategory.drink),
-        MenuItem.create(
-            name: 'Burger', price: 12.0, category: ItemCategory.food),
+        MenuItem.create(name: 'Burger', price: 12.0, category: ItemCategory.food),
         MenuItem.create(name: 'Fries', price: 4.0, category: ItemCategory.food),
-        MenuItem.create(
-            name: 'Cocktail',
-            price: 10.0,
-            category: ItemCategory.drink,
-            isFavorite: true),
+        MenuItem.create(name: 'Cocktail', price: 10.0, category: ItemCategory.drink),
       ],
     );
 
@@ -62,29 +78,22 @@ class DataService {
       address: '456 Oak Avenue, Westside',
       hourlyRate: 18.0,
       drinkPrice: 10.0,
-      waitressIds: [waitress2.id, waitress3.id],
+      hostessIds: [hostess2.id, hostess3.id],
       menuItems: [
-        MenuItem.create(
-            name: 'Craft Beer', price: 7.0, category: ItemCategory.drink),
-        MenuItem.create(
-            name: 'Pizza', price: 14.0, category: ItemCategory.food),
+        MenuItem.create(name: 'Craft Beer', price: 7.0, category: ItemCategory.drink),
+        MenuItem.create(name: 'Pizza', price: 14.0, category: ItemCategory.food),
         MenuItem.create(name: 'Salad', price: 9.0, category: ItemCategory.food),
-        MenuItem.create(
-            name: 'Whiskey',
-            price: 12.0,
-            category: ItemCategory.drink,
-            isFavorite: true),
+        MenuItem.create(name: 'Whiskey', price: 12.0, category: ItemCategory.drink),
       ],
     );
 
-    // Update waitress pub assignments
-    final updatedWaitress1 = waitress1.copyWith(pubIds: [pub1.id]);
-    final updatedWaitress2 = waitress2.copyWith(pubIds: [pub1.id, pub2.id]);
-    final updatedWaitress3 = waitress3.copyWith(pubIds: [pub2.id]);
+    // Update hostess pub assignments
+    final updatedHostess1 = hostess1.copyWith(pubIds: [pub1.id]);
+    final updatedHostess2 = hostess2.copyWith(pubIds: [pub1.id, pub2.id]);
+    final updatedHostess3 = hostess3.copyWith(pubIds: [pub2.id]);
 
     // Save all data
-    await saveWaitresses(
-        [updatedWaitress1, updatedWaitress2, updatedWaitress3]);
+    await saveHostesses([updatedHostess1, updatedHostess2, updatedHostess3]);
     await savePubs([pub1, pub2]);
   }
 
@@ -95,6 +104,7 @@ class DataService {
   }
 
   Future<void> savePubs(List<Pub> pubs) async {
+    _pubs = pubs;
     final pubsJson = pubs.map((pub) => jsonEncode(pub.toJson())).toList();
     await _prefs.setStringList(_pubsKey, pubsJson);
   }
@@ -108,18 +118,19 @@ class DataService {
     }
   }
 
-  // Waitress operations
-  List<Waitress> getWaitresses() {
-    final waitressesJson = _prefs.getStringList(_waitressesKey) ?? [];
-    return waitressesJson
-        .map((json) => Waitress.fromJson(jsonDecode(json)))
+  // Hostess operations
+  List<Hostess> getHostesses() {
+    final hostessesJson = _prefs.getStringList(_hostessesKey) ?? [];
+    return hostessesJson
+        .map((json) => Hostess.fromJson(jsonDecode(json)))
         .toList();
   }
 
-  Future<void> saveWaitresses(List<Waitress> waitresses) async {
-    final waitressesJson =
-        waitresses.map((waitress) => jsonEncode(waitress.toJson())).toList();
-    await _prefs.setStringList(_waitressesKey, waitressesJson);
+  Future<void> saveHostesses(List<Hostess> hostesses) async {
+    _hostesses = hostesses;
+    final hostessesJson =
+        hostesses.map((hostess) => jsonEncode(hostess.toJson())).toList();
+    await _prefs.setStringList(_hostessesKey, hostessesJson);
   }
 
   // Visit operations
@@ -129,6 +140,7 @@ class DataService {
   }
 
   Future<void> saveVisits(List<Visit> visits) async {
+    _visits = visits;
     final visitsJson =
         visits.map((visit) => jsonEncode(visit.toJson())).toList();
     await _prefs.setStringList(_visitsKey, visitsJson);
@@ -159,6 +171,7 @@ class DataService {
   }
 
   Future<void> saveActiveVisit(Visit? visit) async {
+    _activeVisit = visit;
     if (visit != null) {
       await _prefs.setString(_activeVisitKey, jsonEncode(visit.toJson()));
     } else {
@@ -167,9 +180,9 @@ class DataService {
   }
 
   // Helper methods
-  List<Waitress> getWaitressesForPub(String pubId) {
-    final waitresses = getWaitresses();
-    return waitresses.where((w) => w.pubIds.contains(pubId)).toList();
+  List<Hostess> getHostessesForPub(String pubId) {
+    final hostesses = getHostesses();
+    return hostesses.where((h) => h.pubIds.contains(pubId)).toList();
   }
 
   List<Visit> getVisitsForPub(String pubId) {
