@@ -100,13 +100,13 @@ class _SelectWaitressesDialogState extends State<SelectWaitressesDialog> {
                               fontSize: 12,
                             ),
                           ),
-                          secondary: CircleAvatar(
-                            backgroundColor: Colors.purple[100],
-                            child: const Icon(
-                              Icons.person,
-                              color: Colors.purple,
-                            ),
-                          ),
+                                                     secondary: CircleAvatar(
+                             backgroundColor: Colors.indigo[100],
+                             child: const Icon(
+                               Icons.person,
+                               color: Colors.indigo,
+                             ),
+                           ),
                         );
                       },
                     ),

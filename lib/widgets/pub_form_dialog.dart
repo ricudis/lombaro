@@ -319,7 +319,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
                 itemBuilder: (context, index) {
                   return ListTile(
                     leading: const CircleAvatar(
-                      backgroundColor: Colors.purple,
+                      backgroundColor: Colors.indigo,
                       child: Icon(Icons.person, color: Colors.white),
                     ),
                     title: Text('Waitress ${index + 1}'),
@@ -468,7 +468,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
       case ItemCategory.food:
         return Colors.orange[100]!;
       case ItemCategory.service:
-        return Colors.purple[100]!;
+        return Colors.indigo[100]!;
     }
   }
 

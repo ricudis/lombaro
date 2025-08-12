@@ -67,7 +67,7 @@ class OrderItemWidget extends StatelessWidget {
       case ItemCategory.food:
         return Colors.orange[100]!;
       case ItemCategory.service:
-        return Colors.purple[100]!;
+        return Colors.indigo[100]!;
     }
   }
 } 

@@ -181,7 +181,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                             icon: const Icon(Icons.person_add),
                             tooltip: 'Add Waitress',
                             style: IconButton.styleFrom(
-                              backgroundColor: Colors.purple[100],
+                              backgroundColor: Colors.indigo[100],
                             ),
                           ),
                         ],
@@ -204,9 +204,9 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                         ...waitresses.map((waitress) {
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: Colors.purple[100],
+                              backgroundColor: Colors.indigo[100],
                               child: const Icon(Icons.person,
-                                  color: Colors.purple),
+                                  color: Colors.indigo),
                             ),
                             title: Text(waitress.name),
                             subtitle: Text(
@@ -425,7 +425,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
       case ItemCategory.food:
         return Colors.orange[100]!;
       case ItemCategory.service:
-        return Colors.purple[100]!;
+        return Colors.indigo[100]!;
     }
   }
 

@@ -238,7 +238,7 @@ class ActiveVisitScreen extends StatelessWidget {
                         icon: const Icon(Icons.swap_horiz),
                         label: const Text('Change Waitress'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purple,
+                          backgroundColor: Colors.indigo,
                           foregroundColor: Colors.white,
                         ),
                       ),
