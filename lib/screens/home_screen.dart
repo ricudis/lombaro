@@ -36,16 +36,32 @@ class _HomeScreenState extends State<HomeScreen> {
             foregroundColor: Colors.white,
             actions: [
               if (provider.hasActiveVisit)
-                IconButton(
-                  icon: const Icon(Icons.play_arrow),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ActiveVisitScreen(),
+                Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const ActiveVisitScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.play_arrow, size: 18),
+                    label: const Text(
+                      'Continue Visit',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    );
-                  },
-                  tooltip: 'Continue Active Visit',
+                    ),
+                  ),
                 ),
               IconButton(
                 icon: const Icon(Icons.refresh),
@@ -162,7 +178,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-
             ],
           ),
         ),
@@ -201,8 +216,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
   }
-
-
 
   void _resetToDefaultData(BuildContext context, AppProvider provider) {
     showDialog(
