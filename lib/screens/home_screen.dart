@@ -9,8 +9,22 @@ import 'pub_detail_screen.dart';
 import 'active_visit_screen.dart';
 
 /// Main home screen showing pubs and active visit status
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Initialize the provider when the screen loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AppProvider>().initialize();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

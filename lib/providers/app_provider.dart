@@ -21,6 +21,7 @@ class AppProvider extends ChangeNotifier {
 
   /// Initialize the app by loading data
   Future<void> initialize() async {
+    await _dataService.initialize();
     await _dataService.loadData();
     _pubs = _dataService.pubs;
     _hostesses = _dataService.hostesses;
