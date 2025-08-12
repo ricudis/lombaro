@@ -51,16 +51,30 @@ class _PubDetailScreenState extends State<PubDetailScreen>
             foregroundColor: Colors.white,
             actions: [
               if (hasActiveVisit && isThisPubActive)
-                IconButton(
-                  icon: const Icon(Icons.play_arrow),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ActiveVisitScreen(),
+                Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const ActiveVisitScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.play_arrow, size: 18),
+                    label: const Text(
+                      'Continue Visit',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    );
-                  },
-                  tooltip: 'Continue Active Visit',
+                    ),
+                  ),
                 ),
               IconButton(
                 icon: const Icon(Icons.edit),
@@ -85,29 +99,15 @@ class _PubDetailScreenState extends State<PubDetailScreen>
               _buildHistoryTab(context, provider),
             ],
           ),
-          floatingActionButton: hasActiveVisit && isThisPubActive
+          floatingActionButton: !hasActiveVisit
               ? FloatingActionButton.extended(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ActiveVisitScreen(),
-                      ),
-                    );
-                  },
-                  backgroundColor: Colors.orange,
+                  onPressed: () => _showStartVisitDialog(context, provider),
+                  backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Continue Visit'),
+                  label: const Text('Start Visit'),
                 )
-              : !hasActiveVisit
-                  ? FloatingActionButton.extended(
-                      onPressed: () => _showStartVisitDialog(context, provider),
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text('Start Visit'),
-                    )
-                  : null,
+              : null,
         );
       },
     );
