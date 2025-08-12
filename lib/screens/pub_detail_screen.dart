@@ -325,20 +325,57 @@ class _PubDetailScreenState extends State<PubDetailScreen>
             itemCount: visits.length,
             itemBuilder: (context, index) {
               final visit = visits[index];
+              final isRecentlyEnded = visit.endTime != null && 
+                  DateTime.now().difference(visit.endTime!).inMinutes < 5;
+              
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),
+                elevation: isRecentlyEnded ? 4 : 1,
+                color: isRecentlyEnded ? Colors.green[50] : null,
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor:
-                        visit.isActive ? Colors.green : Colors.grey,
+                    backgroundColor: visit.isActive 
+                        ? Colors.green 
+                        : isRecentlyEnded 
+                            ? Colors.orange 
+                            : Colors.grey,
                     child: Icon(
-                      visit.isActive ? Icons.play_arrow : Icons.stop,
+                      visit.isActive 
+                          ? Icons.play_arrow 
+                          : isRecentlyEnded 
+                              ? Icons.check_circle 
+                              : Icons.stop,
                       color: Colors.white,
                     ),
                   ),
-                  title: Text(
-                    visit.isActive ? 'Active Visit' : 'Completed Visit',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  title: Row(
+                    children: [
+                      Text(
+                        visit.isActive ? 'Active Visit' : 'Completed Visit',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      if (isRecentlyEnded) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6, 
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.orange,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'NEW',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -390,7 +390,10 @@ class ActiveVisitScreen extends StatelessWidget {
               provider.endVisit().then((_) {
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Visit ended successfully')),
+                  const SnackBar(
+                    content: Text('Visit ended successfully! Check the History tab to view details.'),
+                    duration: Duration(seconds: 3),
+                  ),
                 );
               }).catchError((error) {
                 ScaffoldMessenger.of(context).showSnackBar(

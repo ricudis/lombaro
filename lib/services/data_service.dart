@@ -11,7 +11,7 @@ class DataService {
   static const String _activeVisitKey = 'active_visit';
 
   late SharedPreferences _prefs;
-  
+
   // Cached data
   List<Pub> _pubs = [];
   List<Hostess> _hostesses = [];
@@ -36,7 +36,8 @@ class DataService {
     _hostesses = getHostesses();
     _visits = getVisits();
     _activeVisit = getActiveVisit();
-    debugPrint('Loaded ${_pubs.length} pubs, ${_hostesses.length} hostesses, ${_visits.length} visits');
+    debugPrint(
+        'Loaded ${_pubs.length} pubs, ${_hostesses.length} hostesses, ${_visits.length} visits');
   }
 
   /// Load sample data if no data exists
@@ -67,9 +68,11 @@ class DataService {
       menuItems: [
         MenuItem.create(name: 'Beer', price: 6.0, category: ItemCategory.drink),
         MenuItem.create(name: 'Wine', price: 8.0, category: ItemCategory.drink),
-        MenuItem.create(name: 'Burger', price: 12.0, category: ItemCategory.food),
+        MenuItem.create(
+            name: 'Burger', price: 12.0, category: ItemCategory.food),
         MenuItem.create(name: 'Fries', price: 4.0, category: ItemCategory.food),
-        MenuItem.create(name: 'Cocktail', price: 10.0, category: ItemCategory.drink),
+        MenuItem.create(
+            name: 'Cocktail', price: 10.0, category: ItemCategory.drink),
       ],
     );
 
@@ -80,10 +83,13 @@ class DataService {
       drinkPrice: 10.0,
       hostessIds: [hostess2.id, hostess3.id],
       menuItems: [
-        MenuItem.create(name: 'Craft Beer', price: 7.0, category: ItemCategory.drink),
-        MenuItem.create(name: 'Pizza', price: 14.0, category: ItemCategory.food),
+        MenuItem.create(
+            name: 'Craft Beer', price: 7.0, category: ItemCategory.drink),
+        MenuItem.create(
+            name: 'Pizza', price: 14.0, category: ItemCategory.food),
         MenuItem.create(name: 'Salad', price: 9.0, category: ItemCategory.food),
-        MenuItem.create(name: 'Whiskey', price: 12.0, category: ItemCategory.drink),
+        MenuItem.create(
+            name: 'Whiskey', price: 12.0, category: ItemCategory.drink),
       ],
     );
 
@@ -193,5 +199,21 @@ class DataService {
   double getTotalSpentAtPub(String pubId) {
     final visits = getVisitsForPub(pubId);
     return visits.fold(0.0, (sum, visit) => sum + visit.totalBill);
+  }
+
+  /// Clear all stored data and reset to initial state
+  Future<void> clearAllData() async {
+    await _prefs.remove(_pubsKey);
+    await _prefs.remove(_hostessesKey);
+    await _prefs.remove(_visitsKey);
+    await _prefs.remove(_activeVisitKey);
+
+    // Clear cached data
+    _pubs = [];
+    _hostesses = [];
+    _visits = [];
+    _activeVisit = null;
+
+    debugPrint('All data cleared successfully');
   }
 }

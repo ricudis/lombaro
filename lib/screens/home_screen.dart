@@ -48,6 +48,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   tooltip: 'Continue Active Visit',
                 ),
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: () => _resetToDefaultData(context, provider),
+                tooltip: 'Reset to Default Data',
+              ),
             ],
           ),
           body: provider.pubs.isEmpty
@@ -267,5 +272,43 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+  }
+
+  void _resetToDefaultData(BuildContext context, AppProvider provider) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset to Default Data'),
+        content: const Text(
+          'This will clear all current data and reload the default demo data. '
+          'This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              provider.resetToDefaultData().then((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                        'Data reset successfully! Default demo data loaded.'),
+                  ),
+                );
+              }).catchError((error) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error resetting data: $error')),
+                );
+              });
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
   }
 }

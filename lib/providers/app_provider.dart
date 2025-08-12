@@ -6,7 +6,7 @@ import '../services/data_service.dart';
 /// Main app state provider using ChangeNotifier
 class AppProvider extends ChangeNotifier {
   final DataService _dataService = DataService();
-  
+
   List<Pub> _pubs = [];
   List<Hostess> _hostesses = [];
   List<Visit> _visits = [];
@@ -27,17 +27,19 @@ class AppProvider extends ChangeNotifier {
     _hostesses = _dataService.hostesses;
     _visits = _dataService.visits;
     _activeVisit = _dataService.activeVisit;
-    
+
     if (_activeVisit != null && _activeVisit!.isActive) {
       _startVisitTimer();
     }
-    
+
     notifyListeners();
   }
 
   /// Get hostesses assigned to a specific pub
   List<Hostess> getHostessesForPub(String pubId) {
-    return _hostesses.where((hostess) => hostess.pubIds.contains(pubId)).toList();
+    return _hostesses
+        .where((hostess) => hostess.pubIds.contains(pubId))
+        .toList();
   }
 
   /// Add a new pub
@@ -137,9 +139,11 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  /// Get visits for a specific pub
+  /// Get visits for a specific pub (sorted by start time, most recent first)
   List<Visit> getVisitsForPub(String pubId) {
-    return _visits.where((v) => v.pubId == pubId).toList();
+    final pubVisits = _visits.where((v) => v.pubId == pubId).toList();
+    pubVisits.sort((a, b) => b.startTime.compareTo(a.startTime));
+    return pubVisits;
   }
 
   /// Get total spent at a pub
@@ -195,7 +199,8 @@ class AppProvider extends ChangeNotifier {
     final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
     if (pubIndex != -1) {
       final pub = _pubs[pubIndex];
-      final menuItemIndex = pub.menuItems.indexWhere((item) => item.id == menuItem.id);
+      final menuItemIndex =
+          pub.menuItems.indexWhere((item) => item.id == menuItem.id);
       if (menuItemIndex != -1) {
         final updatedMenuItems = List<MenuItem>.from(pub.menuItems);
         updatedMenuItems[menuItemIndex] = menuItem;
@@ -212,7 +217,8 @@ class AppProvider extends ChangeNotifier {
     final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
     if (pubIndex != -1) {
       final pub = _pubs[pubIndex];
-      final updatedMenuItems = pub.menuItems.where((item) => item.id != menuItemId).toList();
+      final updatedMenuItems =
+          pub.menuItems.where((item) => item.id != menuItemId).toList();
       final updatedPub = pub.copyWith(menuItems: updatedMenuItems);
       _pubs[pubIndex] = updatedPub;
       await _dataService.savePubs(_pubs);
@@ -224,6 +230,20 @@ class AppProvider extends ChangeNotifier {
   Future<void> addHostess(Hostess hostess) async {
     _hostesses.add(hostess);
     await _dataService.saveHostesses(_hostesses);
+    notifyListeners();
+  }
+
+  /// Reset all data and reload sample data
+  Future<void> resetToDefaultData() async {
+    await _dataService.clearAllData();
+    await _dataService.initialize();
+    await _dataService.loadData();
+
+    _pubs = _dataService.pubs;
+    _hostesses = _dataService.hostesses;
+    _visits = _dataService.visits;
+    _activeVisit = _dataService.activeVisit;
+
     notifyListeners();
   }
 
