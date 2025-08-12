@@ -5,7 +5,7 @@ import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
 import '../widgets/add_hostess_dialog.dart';
-import '../widgets/select_hostesses_dialog.dart';
+
 import 'active_visit_screen.dart';
 
 /// Screen for displaying pub details and managing visits
@@ -64,12 +64,14 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                     icon: const Icon(Icons.play_arrow, size: 18),
                     label: const Text(
                       'Continue Visit',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.orange,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -339,25 +341,25 @@ class _PubDetailScreenState extends State<PubDetailScreen>
             itemCount: visits.length,
             itemBuilder: (context, index) {
               final visit = visits[index];
-              final isRecentlyEnded = visit.endTime != null && 
+              final isRecentlyEnded = visit.endTime != null &&
                   DateTime.now().difference(visit.endTime!).inMinutes < 5;
-              
+
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),
                 elevation: isRecentlyEnded ? 4 : 1,
                 color: isRecentlyEnded ? Colors.green[50] : null,
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: visit.isActive 
-                        ? Colors.green 
-                        : isRecentlyEnded 
-                            ? Colors.orange 
+                    backgroundColor: visit.isActive
+                        ? Colors.green
+                        : isRecentlyEnded
+                            ? Colors.orange
                             : Colors.grey,
                     child: Icon(
-                      visit.isActive 
-                          ? Icons.play_arrow 
-                          : isRecentlyEnded 
-                              ? Icons.check_circle 
+                      visit.isActive
+                          ? Icons.play_arrow
+                          : isRecentlyEnded
+                              ? Icons.check_circle
                               : Icons.stop,
                       color: Colors.white,
                     ),
@@ -372,7 +374,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6, 
+                            horizontal: 6,
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
@@ -537,38 +539,16 @@ class _PubDetailScreenState extends State<PubDetailScreen>
   }
 
   void _showStartVisitDialog(BuildContext context, AppProvider provider) {
-    final hostesses = provider.getHostessesForPub(widget.pub.id);
-
-    if (hostesses.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'No hostesses available at this pub. Please add hostesses first.'),
+    provider.startVisit(widget.pub.id).then((_) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const ActiveVisitScreen(),
         ),
       );
-      return;
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => SelectHostessesDialog(
-        availableHostesses: hostesses,
-        pub: widget.pub,
-      ),
-    ).then((selectedHostessIds) {
-      if (selectedHostessIds != null) {
-        provider.startVisit(widget.pub.id, selectedHostessIds).then((_) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const ActiveVisitScreen(),
-            ),
-          );
-        }).catchError((error) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error starting visit: $error')),
-          );
-        });
-      }
+    }).catchError((error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error starting visit: $error')),
+      );
     });
   }
 

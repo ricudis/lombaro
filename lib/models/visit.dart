@@ -1,13 +1,12 @@
 import 'package:uuid/uuid.dart';
 import 'order.dart';
-import 'hostess_assignment.dart';
+import 'order_item.dart';
 import 'pub.dart';
 
 /// Represents a customer's visit to a pub
 class Visit {
   final String id;
   final String pubId;
-  final List<HostessAssignment> hostessAssignments;
   final DateTime startTime;
   final DateTime? endTime;
   final List<Order> orders;
@@ -17,7 +16,6 @@ class Visit {
   const Visit({
     required this.id,
     required this.pubId,
-    required this.hostessAssignments,
     required this.startTime,
     this.endTime,
     required this.orders,
@@ -28,7 +26,6 @@ class Visit {
   Visit copyWith({
     String? id,
     String? pubId,
-    List<HostessAssignment>? hostessAssignments,
     DateTime? startTime,
     DateTime? endTime,
     List<Order>? orders,
@@ -38,7 +35,6 @@ class Visit {
     return Visit(
       id: id ?? this.id,
       pubId: pubId ?? this.pubId,
-      hostessAssignments: hostessAssignments ?? this.hostessAssignments,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       orders: orders ?? this.orders,
@@ -51,7 +47,6 @@ class Visit {
     return {
       'id': id,
       'pubId': pubId,
-      'hostessAssignments': hostessAssignments.map((ha) => ha.toJson()).toList(),
       'startTime': startTime.toIso8601String(),
       'endTime': endTime?.toIso8601String(),
       'orders': orders.map((order) => order.toJson()).toList(),
@@ -64,9 +59,6 @@ class Visit {
     return Visit(
       id: json['id'] as String,
       pubId: json['pubId'] as String,
-      hostessAssignments: (json['hostessAssignments'] as List?)
-          ?.map((ha) => HostessAssignment.fromJson(ha))
-          .toList() ?? [],
       startTime: DateTime.parse(json['startTime'] as String),
       endTime: json['endTime'] != null
           ? DateTime.parse(json['endTime'] as String)
@@ -81,20 +73,10 @@ class Visit {
 
   factory Visit.create({
     required String pubId,
-    List<String> selectedHostessIds = const [], // For initial selection
   }) {
-    final visitId = const Uuid().v4();
-    final assignments = selectedHostessIds.map((hostessId) =>
-      HostessAssignment.create(
-        hostessId: hostessId,
-        visitId: visitId,
-      )
-    ).toList();
-
     return Visit(
-      id: visitId,
+      id: const Uuid().v4(),
       pubId: pubId,
-      hostessAssignments: assignments,
       startTime: DateTime.now(),
       orders: [],
     );
@@ -123,18 +105,9 @@ class Visit {
 
   /// End the visit
   Visit end() {
-    // Mark all active hostess assignments as unassigned
-    final updatedAssignments = hostessAssignments.map((assignment) {
-      if (assignment.isActive) {
-        return assignment.unassign();
-      }
-      return assignment;
-    }).toList();
-
     return copyWith(
       endTime: DateTime.now(),
       isActive: false,
-      hostessAssignments: updatedAssignments,
     );
   }
 
@@ -143,66 +116,154 @@ class Visit {
     return copyWith(tip: tip + tipAmount);
   }
 
-  /// Get the current hostess (the one from the most recent service order)
+  /// Get hostess time orders (orders with hostess time items)
+  List<Order> get hostessTimeOrders {
+    return orders
+        .where((order) => order.items
+            .any((item) => item.category == ItemCategory.hostessTime))
+        .toList();
+  }
+
+  /// Get active hostess time orders (hostess time orders with quantity > 0)
+  List<Order> get activeHostessTimeOrders {
+    return hostessTimeOrders
+        .where((order) => order.items.any((item) =>
+            item.category == ItemCategory.hostessTime && item.quantity > 0))
+        .toList();
+  }
+
+  /// Get hostess drink orders
+  List<Order> get hostessDrinkOrders {
+    return orders
+        .where((order) => order.items
+            .any((item) => item.category == ItemCategory.hostessDrink))
+        .toList();
+  }
+
+  /// Get hostess tip orders
+  List<Order> get hostessTipOrders {
+    return orders
+        .where((order) =>
+            order.items.any((item) => item.category == ItemCategory.hostessTip))
+        .toList();
+  }
+
+  /// Get all hostess IDs from hostess time orders
+  List<String> get allHostessIds {
+    final hostessIds = <String>{};
+    for (final order in hostessTimeOrders) {
+      for (final item in order.items) {
+        if (item.category == ItemCategory.hostessTime && item.quantity > 0) {
+          hostessIds.add(order.hostessId);
+        }
+      }
+    }
+    return hostessIds.toList();
+  }
+
+  /// Get active hostess IDs (hostesses currently assigned)
+  List<String> get activeHostessIds {
+    final hostessIds = <String>{};
+    for (final order in activeHostessTimeOrders) {
+      for (final item in order.items) {
+        if (item.category == ItemCategory.hostessTime && item.quantity > 0) {
+          hostessIds.add(order.hostessId);
+        }
+      }
+    }
+    return hostessIds.toList();
+  }
+
+  /// Get the current hostess (from most recent service order or first active hostess)
   String? get currentHostessId {
     // Find the most recent service order
-    final serviceOrders = orders.where((order) => 
-      order.items.any((item) => item.category == ItemCategory.service)
-    ).toList();
-    
+    final serviceOrders = orders
+        .where((order) =>
+            order.items.any((item) => item.category == ItemCategory.service))
+        .toList();
+
     if (serviceOrders.isNotEmpty) {
       return serviceOrders.last.hostessId;
     }
-    
+
     // If no service orders, return the first active hostess
-    final activeAssignments = hostessAssignments.where((ha) => ha.isActive).toList();
-    return activeAssignments.isNotEmpty ? activeAssignments.first.hostessId : null;
+    final activeHostesses = activeHostessIds;
+    return activeHostesses.isNotEmpty ? activeHostesses.first : null;
   }
 
-  /// Get all selected hostess IDs (for backward compatibility)
-  List<String> get selectedHostessIds {
-    return hostessAssignments.map((ha) => ha.hostessId).toList();
-  }
-
-  /// Get active hostess assignments
-  List<HostessAssignment> get activeHostessAssignments {
-    return hostessAssignments.where((ha) => ha.isActive).toList();
-  }
-
-  /// Get all hostess IDs (including unassigned ones)
-  List<String> get allHostessIds {
-    return hostessAssignments.map((ha) => ha.hostessId).toList();
-  }
-
-  /// Add a new hostess assignment
-  Visit addHostessAssignment(String hostessId) {
+  /// Add a hostess to the visit (creates a hostess order)
+  Visit addHostess(String hostessId) {
     if (!isActive) {
       throw Exception('Cannot modify hostess assignments for a closed visit');
     }
 
-    final newAssignment = HostessAssignment.create(
+    // Check if hostess is already active
+    if (activeHostessIds.contains(hostessId)) {
+      throw Exception('Hostess is already active in this visit');
+    }
+
+    // Create a hostess time order with quantity 1
+    final hostessTimeMenuItem = MenuItem.create(
+      name: 'Hostess Time',
+      price: 0.0, // Price will be calculated based on duration
+      category: ItemCategory.hostessTime,
+    );
+
+    final hostessTimeOrder = Order.create(
       hostessId: hostessId,
-      visitId: id,
+      items: [
+        OrderItem.create(
+          menuItem: hostessTimeMenuItem,
+          quantity: 1,
+        ),
+      ],
     );
 
-    return copyWith(
-      hostessAssignments: [...hostessAssignments, newAssignment],
-    );
+    return addOrder(hostessTimeOrder);
   }
 
-  /// Remove a hostess assignment (mark as unassigned)
-  Visit removeHostessAssignment(String hostessId) {
+  /// Get duration for a specific hostess
+  Duration getHostessDuration(String hostessId) {
+    final hostessTimeOrder = hostessTimeOrders
+        .where((order) => order.hostessId == hostessId)
+        .firstOrNull;
+
+    if (hostessTimeOrder == null) {
+      return Duration.zero;
+    }
+
+    final isActive = activeHostessIds.contains(hostessId);
+    final hostessEndTime =
+        isActive ? DateTime.now() : endTime ?? DateTime.now();
+
+    return hostessEndTime.difference(hostessTimeOrder.timestamp);
+  }
+
+  /// Remove a hostess from the visit (sets quantity to 0)
+  Visit removeHostess(String hostessId) {
     if (!isActive) {
       throw Exception('Cannot modify hostess assignments for a closed visit');
     }
 
-    final updatedAssignments = hostessAssignments.map((assignment) {
-      if (assignment.hostessId == hostessId && assignment.isActive) {
-        return assignment.unassign();
+    // Check if hostess is active
+    if (!activeHostessIds.contains(hostessId)) {
+      throw Exception('Hostess is not active in this visit');
+    }
+
+    // Find the hostess time order and set quantity to 0
+    final updatedOrders = orders.map((order) {
+      if (order.hostessId == hostessId) {
+        final updatedItems = order.items.map((item) {
+          if (item.category == ItemCategory.hostessTime) {
+            return item.copyWith(quantity: 0);
+          }
+          return item;
+        }).toList();
+        return order.copyWith(items: updatedItems);
       }
-      return assignment;
+      return order;
     }).toList();
 
-    return copyWith(hostessAssignments: updatedAssignments);
+    return copyWith(orders: updatedOrders);
   }
-} 
+}

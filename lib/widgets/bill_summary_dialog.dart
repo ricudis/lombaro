@@ -40,9 +40,9 @@ class BillSummaryDialog extends StatelessWidget {
               _buildOrdersSection(),
               const SizedBox(height: 16),
 
-              // Hostess assignments
-              if (visit.hostessAssignments.isNotEmpty) ...[
-                _buildHostessAssignments(),
+              // Hostess time assignments
+              if (visit.hostessTimeOrders.isNotEmpty) ...[
+                _buildHostessTimeAssignments(),
                 const SizedBox(height: 16),
               ],
 
@@ -180,7 +180,7 @@ class BillSummaryDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildHostessAssignments() {
+  Widget _buildHostessTimeAssignments() {
     return Card(
       color: Colors.blue[50],
       child: Padding(
@@ -189,23 +189,36 @@ class BillSummaryDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Hostess Assignments',
+              'Hostess Time',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            ...visit.hostessAssignments.map((assignment) {
+            ...visit.hostessTimeOrders.map((order) {
               final hostess = hostesses.firstWhere(
-                (h) => h.id == assignment.hostessId,
+                (h) => h.id == order.hostessId,
                 orElse: () => Hostess.create(name: 'Unknown'),
               );
 
-              final duration = assignment.duration;
+              final hostessTimeItem = order.items.firstWhere(
+                (item) => item.category == ItemCategory.hostessTime,
+                orElse: () => OrderItem.create(
+                  menuItem: MenuItem.create(
+                    name: 'Hostess Time',
+                    price: 0.0,
+                    category: ItemCategory.hostessTime,
+                  ),
+                  quantity: 0,
+                ),
+              );
+
+              final status =
+                  hostessTimeItem.quantity > 0 ? 'Active' : 'Completed';
+              final duration = visit.duration; // For now, use visit duration
               final hours = duration.inHours;
               final minutes = duration.inMinutes % 60;
-              final status = assignment.isActive ? 'Active' : 'Completed';
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -291,6 +304,12 @@ class BillSummaryDialog extends StatelessWidget {
         return Colors.orange[100]!;
       case ItemCategory.service:
         return Colors.indigo[100]!;
+      case ItemCategory.hostessTime:
+        return Colors.purple[100]!;
+      case ItemCategory.hostessDrink:
+        return Colors.pink[100]!;
+      case ItemCategory.hostessTip:
+        return Colors.green[100]!;
     }
   }
 
@@ -302,6 +321,12 @@ class BillSummaryDialog extends StatelessWidget {
         return Icons.restaurant;
       case ItemCategory.service:
         return Icons.person;
+      case ItemCategory.hostessTime:
+        return Icons.access_time;
+      case ItemCategory.hostessDrink:
+        return Icons.local_bar;
+      case ItemCategory.hostessTip:
+        return Icons.tips_and_updates;
     }
   }
 }

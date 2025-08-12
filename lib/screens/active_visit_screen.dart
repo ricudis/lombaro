@@ -5,8 +5,9 @@ import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/order_item_widget.dart';
 import '../widgets/add_order_dialog.dart';
-import '../widgets/change_hostess_dialog.dart';
-import '../widgets/add_tip_dialog.dart';
+import '../widgets/add_hostess_to_visit_dialog.dart';
+import '../widgets/add_hostess_item_dialog.dart';
+
 import '../widgets/bill_summary_dialog.dart';
 
 /// Screen for managing an active visit
@@ -34,24 +35,11 @@ class ActiveVisitScreen extends StatelessWidget {
           ),
         );
         final hostesses = provider.getHostessesForPub(pub.id);
-        
-        // Get selected hostesses for this visit
-        final selectedHostesses = hostesses
-            .where((h) => activeVisit.allHostessIds.contains(h.id))
-            .toList();
 
-        // Get current hostess (from most recent service order or first selected)
-        final currentHostessId = activeVisit.currentHostessId;
-        final currentHostess = currentHostessId != null
-            ? hostesses.firstWhere(
-                (h) => h.id == currentHostessId,
-                orElse: () => selectedHostesses.isNotEmpty
-                    ? selectedHostesses.first
-                    : Hostess.create(name: 'Unknown'),
-              )
-            : selectedHostesses.isNotEmpty
-                ? selectedHostesses.first
-                : Hostess.create(name: 'Unknown');
+        // Get active hostesses for this visit
+        final activeHostesses = hostesses
+            .where((h) => activeVisit.activeHostessIds.contains(h.id))
+            .toList();
 
         return Scaffold(
           appBar: AppBar(
@@ -60,7 +48,8 @@ class ActiveVisitScreen extends StatelessWidget {
             foregroundColor: Colors.white,
             actions: [
               IconButton(
-                onPressed: () => _showBillSummary(context, activeVisit, hostesses),
+                onPressed: () =>
+                    _showBillSummary(context, activeVisit, hostesses),
                 icon: const Icon(Icons.receipt),
                 tooltip: 'View Bill',
               ),
@@ -83,33 +72,119 @@ class ActiveVisitScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  selectedHostesses.length == 1
-                                      ? 'Hostess'
-                                      : 'Hostesses (${selectedHostesses.length})',
+                                  activeHostesses.isEmpty
+                                      ? 'No Hostesses'
+                                      : activeHostesses.length == 1
+                                          ? 'Hostess'
+                                          : 'Hostesses (${activeHostesses.length})',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                                Text(
-                                  selectedHostesses.length == 1
-                                      ? selectedHostesses.first.name
-                                      : selectedHostesses.map((h) => h.name).join(', '),
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                if (activeHostesses.isNotEmpty)
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: activeHostesses.map((hostess) {
+                                      final isActive = activeVisit
+                                          .activeHostessIds
+                                          .contains(hostess.id);
+                                      return Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 8),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        hostess.name,
+                                                        style: const TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        Formatters.formatDuration(
+                                                            activeVisit
+                                                                .getHostessDuration(
+                                                                    hostess
+                                                                        .id)),
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color:
+                                                              Colors.grey[600],
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                if (isActive) ...[
+                                                  IconButton(
+                                                    onPressed: () =>
+                                                        _showAddHostessDrinkDialog(
+                                                            context,
+                                                            hostess,
+                                                            pub,
+                                                            provider),
+                                                    icon: const Icon(
+                                                        Icons.local_bar,
+                                                        color: Colors.pink,
+                                                        size: 20),
+                                                    tooltip:
+                                                        'Add hostess drink',
+                                                    padding: EdgeInsets.zero,
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                  ),
+                                                  IconButton(
+                                                    onPressed: () =>
+                                                        _showAddHostessTipDialog(
+                                                            context,
+                                                            hostess,
+                                                            pub,
+                                                            provider),
+                                                    icon: const Icon(
+                                                        Icons.tips_and_updates,
+                                                        color: Colors.green,
+                                                        size: 20),
+                                                    tooltip: 'Add hostess tip',
+                                                    padding: EdgeInsets.zero,
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                  ),
+                                                  IconButton(
+                                                    onPressed: () =>
+                                                        _removeHostessFromVisit(
+                                                            context,
+                                                            hostess.id,
+                                                            provider),
+                                                    icon: const Icon(
+                                                        Icons.remove_circle,
+                                                        color: Colors.red,
+                                                        size: 20),
+                                                    tooltip: 'Remove hostess',
+                                                    padding: EdgeInsets.zero,
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
-                                ),
-                                if (selectedHostesses.length > 1) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Current: ${currentHostess.name}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                ],
                               ],
                             ),
                           ),
@@ -139,8 +214,8 @@ class ActiveVisitScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () => _showAddOrderDialog(
-                                context, pub, hostesses, currentHostess.id),
+                              onPressed: () =>
+                                  _showAddOrderDialog(context, pub),
                               icon: const Icon(Icons.add),
                               label: const Text('Add Order'),
                               style: ElevatedButton.styleFrom(
@@ -152,10 +227,10 @@ class ActiveVisitScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () => _showChangeHostessDialog(
-                                context, hostesses, currentHostess.id, pub, activeVisit),
-                              icon: const Icon(Icons.swap_horiz),
-                              label: const Text('Change Hostess'),
+                              onPressed: () => _showAddHostessDialog(context,
+                                  hostesses, activeVisit, pub, provider),
+                              icon: const Icon(Icons.person_add),
+                              label: const Text('Add Hostess'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.indigo,
                                 foregroundColor: Colors.white,
@@ -185,23 +260,37 @@ class ActiveVisitScreen extends StatelessWidget {
                         itemCount: activeVisit.orders.length,
                         itemBuilder: (context, index) {
                           final order = activeVisit.orders[index];
-                          final orderHostess = hostesses.firstWhere(
-                            (h) => h.id == order.hostessId,
-                            orElse: () => Hostess.create(name: 'Unknown'),
-                          );
-                          
+
                           return Card(
-                            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                            margin: const EdgeInsets.symmetric(
+                                vertical: 4, horizontal: 8),
                             child: ExpansionTile(
                               title: Text(
-                                'Order ${index + 1} - ${orderHostess.name}',
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                'Order ${index + 1}',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold),
                               ),
                               subtitle: Text(
                                 '${Formatters.formatDateTime(order.timestamp)} • ${Formatters.formatCurrency(order.totalCost)}',
                               ),
                               children: order.items.map((item) {
-                                return OrderItemWidget(orderItem: item);
+                                // Get hostess name for hostess-specific items
+                                String? hostessName;
+                                if (item.category ==
+                                        ItemCategory.hostessDrink ||
+                                    item.category == ItemCategory.hostessTip) {
+                                  final hostess = hostesses.firstWhere(
+                                    (h) => h.id == order.hostessId,
+                                    orElse: () =>
+                                        Hostess.create(name: 'Unknown'),
+                                  );
+                                  hostessName = hostess.name;
+                                }
+
+                                return OrderItemWidget(
+                                  orderItem: item,
+                                  hostessName: hostessName,
+                                );
                               }).toList(),
                             ),
                           );
@@ -237,7 +326,8 @@ class ActiveVisitScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            Formatters.formatCurrency(activeVisit.totalOrderCost),
+                            Formatters.formatCurrency(
+                                activeVisit.totalOrderCost),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -246,16 +336,6 @@ class ActiveVisitScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    ElevatedButton.icon(
-                      onPressed: () => _showAddTipDialog(context, activeVisit),
-                      icon: const Icon(Icons.tips_and_updates),
-                      label: const Text('Add Tip'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () => _endVisit(context, provider),
                       icon: const Icon(Icons.stop),
@@ -278,15 +358,11 @@ class ActiveVisitScreen extends StatelessWidget {
   void _showAddOrderDialog(
     BuildContext context,
     Pub pub,
-    List<Hostess> hostesses,
-    String currentHostessId,
   ) {
     showDialog(
       context: context,
       builder: (context) => AddOrderDialog(
         menuItems: pub.menuItems,
-        hostesses: hostesses,
-        currentHostessId: currentHostessId,
       ),
     ).then((order) {
       if (order != null) {
@@ -300,50 +376,126 @@ class ActiveVisitScreen extends StatelessWidget {
     });
   }
 
-  void _showChangeHostessDialog(
+  void _showAddHostessDialog(
     BuildContext context,
     List<Hostess> hostesses,
-    String currentHostessId,
-    Pub pub,
     Visit activeVisit,
+    Pub pub,
+    AppProvider provider,
   ) {
-    // Filter to only show hostesses selected for this visit
-    final selectedHostesses = hostesses
-        .where((h) => activeVisit.allHostessIds.contains(h.id))
-        .toList();
-
     showDialog(
       context: context,
-      builder: (context) => ChangeHostessDialog(
-        availableHostesses: selectedHostesses,
-        currentHostessId: currentHostessId,
+      builder: (context) => AddHostessToVisitDialog(
+        availableHostesses: hostesses,
+        assignedHostessIds: activeVisit.activeHostessIds,
         pub: pub,
       ),
     ).then((selectedHostessId) {
       if (selectedHostessId != null) {
-        final provider = context.read<AppProvider>();
-        provider.changeHostess(selectedHostessId).catchError((error) {
+        provider.addHostessToVisit(selectedHostessId).then((_) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error changing hostess: $error')),
+            const SnackBar(
+                content: Text('Hostess added to visit successfully')),
+          );
+        }).catchError((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error adding hostess: $error')),
           );
         });
       }
     });
   }
 
-  void _showAddTipDialog(BuildContext context, Visit activeVisit) {
+  void _removeHostessFromVisit(
+    BuildContext context,
+    String hostessId,
+    AppProvider provider,
+  ) {
     showDialog(
       context: context,
-      builder: (context) => AddTipDialog(
-        currentTip: activeVisit.tip,
-        totalOrderCost: activeVisit.totalOrderCost,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove Hostess'),
+        content: const Text(
+          'Are you sure you want to remove this hostess from the visit? '
+          'Their time will be tracked until removal.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              provider.removeHostessFromVisit(hostessId).then((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content: Text('Hostess removed from visit successfully')),
+                );
+              }).catchError((error) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error removing hostess: $error')),
+                );
+              });
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Remove'),
+          ),
+        ],
       ),
-    ).then((tipAmount) {
-      if (tipAmount != null) {
-        final provider = context.read<AppProvider>();
-        provider.addTip(tipAmount).catchError((error) {
+    );
+  }
+
+  void _showAddHostessDrinkDialog(
+    BuildContext context,
+    Hostess hostess,
+    Pub pub,
+    AppProvider provider,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AddHostessItemDialog(
+        hostess: hostess,
+        itemType: ItemCategory.hostessDrink,
+        pub: pub,
+      ),
+    ).then((order) {
+      if (order != null) {
+        provider.addOrder(order).then((_) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error adding tip: $error')),
+            const SnackBar(content: Text('Hostess drink added successfully')),
+          );
+        }).catchError((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error adding hostess drink: $error')),
+          );
+        });
+      }
+    });
+  }
+
+  void _showAddHostessTipDialog(
+    BuildContext context,
+    Hostess hostess,
+    Pub pub,
+    AppProvider provider,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AddHostessItemDialog(
+        hostess: hostess,
+        itemType: ItemCategory.hostessTip,
+        pub: pub,
+      ),
+    ).then((order) {
+      if (order != null) {
+        provider.addOrder(order).then((_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Hostess tip added successfully')),
+          );
+        }).catchError((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error adding hostess tip: $error')),
           );
         });
       }
@@ -360,7 +512,7 @@ class ActiveVisitScreen extends StatelessWidget {
       (p) => p.id == activeVisit.pubId,
       orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),
     );
-    
+
     showDialog(
       context: context,
       builder: (context) => BillSummaryDialog(
@@ -391,7 +543,8 @@ class ActiveVisitScreen extends StatelessWidget {
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Visit ended successfully! Check the History tab to view details.'),
+                    content: Text(
+                        'Visit ended successfully! Check the History tab to view details.'),
                     duration: Duration(seconds: 3),
                   ),
                 );

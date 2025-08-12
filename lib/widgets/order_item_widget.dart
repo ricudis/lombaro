@@ -5,11 +5,13 @@ import '../utils/formatters.dart';
 /// Widget for displaying an individual order item
 class OrderItemWidget extends StatelessWidget {
   final OrderItem orderItem;
+  final String? hostessName; // Hostess name for hostess-specific items
   final VoidCallback? onRemove;
 
   const OrderItemWidget({
     super.key,
     required this.orderItem,
+    this.hostessName,
     this.onRemove,
   });
 
@@ -25,9 +27,37 @@ class OrderItemWidget extends StatelessWidget {
             style: const TextStyle(fontSize: 16),
           ),
         ),
-        title: Text(
-          orderItem.name,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                orderItem.name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (hostessName != null &&
+                (orderItem.category == ItemCategory.hostessDrink ||
+                    orderItem.category == ItemCategory.hostessTip))
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: orderItem.category == ItemCategory.hostessDrink
+                      ? Colors.pink[100]
+                      : Colors.green[100],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  hostessName!,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    color: orderItem.category == ItemCategory.hostessDrink
+                        ? Colors.pink[800]
+                        : Colors.green[800],
+                  ),
+                ),
+              ),
+          ],
         ),
         subtitle: Text(
           '${Formatters.formatTime(orderItem.timestamp)} • ${orderItem.quantity}x @ ${Formatters.formatCurrency(orderItem.price)}',
@@ -49,7 +79,8 @@ class OrderItemWidget extends StatelessWidget {
             if (onRemove != null) ...[
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                icon:
+                    const Icon(Icons.remove_circle_outline, color: Colors.red),
                 onPressed: onRemove,
                 iconSize: 20,
               ),
@@ -68,6 +99,12 @@ class OrderItemWidget extends StatelessWidget {
         return Colors.orange[100]!;
       case ItemCategory.service:
         return Colors.indigo[100]!;
+      case ItemCategory.hostessTime:
+        return Colors.purple[100]!;
+      case ItemCategory.hostessDrink:
+        return Colors.pink[100]!;
+      case ItemCategory.hostessTip:
+        return Colors.green[100]!;
     }
   }
-} 
+}

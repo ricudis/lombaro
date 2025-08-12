@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 
 /// Dialog for adding orders to a visit
 class AddOrderDialog extends StatefulWidget {
   final List<MenuItem> menuItems;
-  final List<Hostess> hostesses;
-  final String currentHostessId;
 
   const AddOrderDialog({
     super.key,
     required this.menuItems,
-    required this.hostesses,
-    required this.currentHostessId,
   });
 
   @override
@@ -23,14 +18,7 @@ class AddOrderDialog extends StatefulWidget {
 
 class _AddOrderDialogState extends State<AddOrderDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
-  String _selectedHostessId = '';
   final List<OrderItem> _selectedItems = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedHostessId = widget.currentHostessId;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,30 +31,6 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
           key: _formKey,
           child: Column(
             children: [
-              // Hostess selection
-              FormBuilderDropdown<String>(
-                name: 'hostessId',
-                decoration: const InputDecoration(
-                  labelText: 'Hostess',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.person),
-                ),
-                initialValue: _selectedHostessId,
-                items: widget.hostesses.map((hostess) {
-                  return DropdownMenuItem(
-                    value: hostess.id,
-                    child: Text(hostess.name),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedHostessId = value!;
-                  });
-                },
-                validator: FormBuilderValidators.required(),
-              ),
-              const SizedBox(height: 16),
-
               // Menu items selection
               Expanded(
                 child: Column(
@@ -88,7 +52,8 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
                           return Card(
                             child: ListTile(
                               leading: CircleAvatar(
-                                backgroundColor: _getCategoryColor(item.category),
+                                backgroundColor:
+                                    _getCategoryColor(item.category),
                                 child: Icon(
                                   _getCategoryIcon(item.category),
                                   color: Colors.white,
@@ -173,9 +138,7 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: _selectedItems.isNotEmpty
-              ? () => _submitOrder()
-              : null,
+          onPressed: _selectedItems.isNotEmpty ? () => _submitOrder() : null,
           child: const Text('Add Order'),
         ),
       ],
@@ -184,7 +147,8 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
 
   void _increaseQuantity(MenuItem item) {
     setState(() {
-      final existingIndex = _selectedItems.indexWhere((i) => i.menuItemId == item.id);
+      final existingIndex =
+          _selectedItems.indexWhere((i) => i.menuItemId == item.id);
       if (existingIndex != -1) {
         final existingItem = _selectedItems[existingIndex];
         _selectedItems[existingIndex] = existingItem.copyWith(
@@ -201,7 +165,8 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
 
   void _decreaseQuantity(MenuItem item) {
     setState(() {
-      final existingIndex = _selectedItems.indexWhere((i) => i.menuItemId == item.id);
+      final existingIndex =
+          _selectedItems.indexWhere((i) => i.menuItemId == item.id);
       if (existingIndex != -1) {
         final existingItem = _selectedItems[existingIndex];
         if (existingItem.quantity > 1) {
@@ -219,7 +184,8 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
     final item = _selectedItems.firstWhere(
       (i) => i.menuItemId == itemId,
       orElse: () => OrderItem.create(
-        menuItem: MenuItem.create(name: '', price: 0, category: ItemCategory.drink),
+        menuItem:
+            MenuItem.create(name: '', price: 0, category: ItemCategory.drink),
         quantity: 0,
       ),
     );
@@ -233,10 +199,10 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
   void _submitOrder() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
       final order = Order.create(
-        hostessId: _selectedHostessId,
+        hostessId: '', // No hostess for regular orders
         items: _selectedItems,
       );
-      
+
       Navigator.of(context).pop(order);
     }
   }
@@ -249,6 +215,12 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
         return Colors.orange[100]!;
       case ItemCategory.service:
         return Colors.indigo[100]!;
+      case ItemCategory.hostessTime:
+        return Colors.purple[100]!;
+      case ItemCategory.hostessDrink:
+        return Colors.pink[100]!;
+      case ItemCategory.hostessTip:
+        return Colors.green[100]!;
     }
   }
 
@@ -260,6 +232,12 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
         return Icons.restaurant;
       case ItemCategory.service:
         return Icons.person;
+      case ItemCategory.hostessTime:
+        return Icons.access_time;
+      case ItemCategory.hostessDrink:
+        return Icons.local_bar;
+      case ItemCategory.hostessTip:
+        return Icons.tips_and_updates;
     }
   }
-} 
+}

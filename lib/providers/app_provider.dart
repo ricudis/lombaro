@@ -67,20 +67,12 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Start a new visit at a pub
-  Future<void> startVisit(String pubId, List<String> hostessIds) async {
+  Future<void> startVisit(String pubId) async {
     if (_activeVisit != null && _activeVisit!.isActive) {
       throw Exception('Cannot start a new visit while one is active');
     }
 
-    if (hostessIds.isEmpty) {
-      throw Exception('At least one hostess must be selected');
-    }
-
-    final visit = Visit.create(
-      pubId: pubId,
-      selectedHostessIds: hostessIds,
-    );
-
+    final visit = Visit.create(pubId: pubId);
     _activeVisit = visit;
     await _dataService.saveActiveVisit(_activeVisit);
     _startVisitTimer();
@@ -161,15 +153,34 @@ class AppProvider extends ChangeNotifier {
   /// Check if there's an active visit
   bool get hasActiveVisit => _activeVisit != null && _activeVisit!.isActive;
 
-  /// Change hostess during active visit
-  Future<void> changeHostess(String hostessId) async {
+  /// Add a hostess to the active visit
+  Future<void> addHostessToVisit(String hostessId) async {
     if (_activeVisit == null || !_activeVisit!.isActive) {
-      throw Exception('No active visit to change hostess for');
+      throw Exception('No active visit to add hostess to');
     }
 
-    // Create a new order with the new hostess (for service items)
-    final order = Order.create(hostessId: hostessId);
-    _activeVisit = _activeVisit!.addOrder(order);
+    // Check if hostess is already active
+    if (_activeVisit!.activeHostessIds.contains(hostessId)) {
+      throw Exception('Hostess is already active in this visit');
+    }
+
+    _activeVisit = _activeVisit!.addHostess(hostessId);
+    await _dataService.saveActiveVisit(_activeVisit);
+    notifyListeners();
+  }
+
+  /// Remove a hostess from the active visit
+  Future<void> removeHostessFromVisit(String hostessId) async {
+    if (_activeVisit == null || !_activeVisit!.isActive) {
+      throw Exception('No active visit to remove hostess from');
+    }
+
+    // Check if hostess is active
+    if (!_activeVisit!.activeHostessIds.contains(hostessId)) {
+      throw Exception('Hostess is not active in this visit');
+    }
+
+    _activeVisit = _activeVisit!.removeHostess(hostessId);
     await _dataService.saveActiveVisit(_activeVisit);
     notifyListeners();
   }

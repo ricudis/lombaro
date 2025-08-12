@@ -64,7 +64,8 @@ class Pub {
       address: json['address'] as String,
       hourlyRate: json['hourlyRate'] as double? ?? 15.0,
       drinkPrice: json['drinkPrice'] as double? ?? 8.0,
-      hostessIds: List<String>.from(json['hostessIds'] ?? json['waitressIds'] ?? []),
+      hostessIds:
+          List<String>.from(json['hostessIds'] ?? json['waitressIds'] ?? []),
       menuItems: (json['menuItems'] as List)
           .map((item) => MenuItem.fromJson(item))
           .toList(),
@@ -166,4 +167,7 @@ enum ItemCategory {
   drink,
   food,
   service,
-} 
+  hostessTime,
+  hostessDrink,
+  hostessTip,
+}

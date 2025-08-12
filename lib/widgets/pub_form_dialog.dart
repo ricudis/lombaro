@@ -384,6 +384,12 @@ class _PubFormDialogState extends State<PubFormDialog> {
         return Colors.orange[100]!;
       case ItemCategory.service:
         return Colors.indigo[100]!;
+      case ItemCategory.hostessTime:
+        return Colors.purple[100]!;
+      case ItemCategory.hostessDrink:
+        return Colors.pink[100]!;
+      case ItemCategory.hostessTip:
+        return Colors.green[100]!;
     }
   }
 
@@ -395,6 +401,12 @@ class _PubFormDialogState extends State<PubFormDialog> {
         return Icons.restaurant;
       case ItemCategory.service:
         return Icons.person;
+      case ItemCategory.hostessTime:
+        return Icons.access_time;
+      case ItemCategory.hostessDrink:
+        return Icons.local_bar;
+      case ItemCategory.hostessTip:
+        return Icons.tips_and_updates;
     }
   }
 }
