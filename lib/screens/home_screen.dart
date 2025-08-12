@@ -30,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // Use a small delay to ensure the navigation happens after the build
         Future.delayed(const Duration(milliseconds: 100), () {
           if (mounted) {
-            Navigator.of(context).pushReplacement(
+            Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => const ActiveVisitScreen(),
               ),
@@ -39,6 +39,11 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override

@@ -8,8 +8,8 @@ import '../widgets/add_order_dialog.dart';
 import '../widgets/add_hostess_to_visit_dialog.dart';
 import '../widgets/add_hostess_item_dialog.dart';
 import '../widgets/add_personal_tip_dialog.dart';
-
 import '../widgets/bill_summary_dialog.dart';
+import 'home_screen.dart';
 
 /// Screen for managing an active visit
 class ActiveVisitScreen extends StatelessWidget {
@@ -48,6 +48,15 @@ class ActiveVisitScreen extends StatelessWidget {
                 'Visit at ${pub.name} • ${Formatters.formatDuration(activeVisit.duration)}'),
             backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => const HomeScreen(),
+                ),
+              ),
+              tooltip: 'Back to Pubs',
+            ),
             actions: [
               IconButton(
                 onPressed: () =>
@@ -561,7 +570,13 @@ class ActiveVisitScreen extends StatelessWidget {
             onPressed: () {
               Navigator.of(context).pop();
               provider.endVisit().then((_) {
-                Navigator.of(context).pop();
+                // Navigate back to home screen and show success message
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (context) => const HomeScreen(),
+                  ),
+                  (route) => false, // Remove all previous routes
+                );
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
