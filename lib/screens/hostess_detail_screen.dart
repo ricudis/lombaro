@@ -41,7 +41,15 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.hostess.name),
+        title: Consumer<AppProvider>(
+          builder: (context, provider, child) {
+            final currentHostess = provider.hostesses.firstWhere(
+              (h) => h.id == widget.hostess.id,
+              orElse: () => widget.hostess,
+            );
+            return Text(currentHostess.name);
+          },
+        ),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
         actions: [
@@ -54,14 +62,20 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
       ),
       body: Consumer<AppProvider>(
         builder: (context, provider, child) {
+          // Get the current hostess data from the provider
+          final currentHostess = provider.hostesses.firstWhere(
+            (h) => h.id == widget.hostess.id,
+            orElse: () => widget.hostess,
+          );
+          
           final pubs = provider.pubs
-              .where((pub) => widget.hostess.pubIds.contains(pub.id))
+              .where((pub) => currentHostess.pubIds.contains(pub.id))
               .toList();
           final visits = provider.visits
-              .where((visit) => visit.allHostessIds.contains(widget.hostess.id))
+              .where((visit) => visit.allHostessIds.contains(currentHostess.id))
               .toList();
-          final personalTips = provider.getPersonalTipsForHostess(widget.hostess.id);
-          final totalPersonalTips = provider.getTotalPersonalTipsForHostess(widget.hostess.id);
+          final personalTips = provider.getPersonalTipsForHostess(currentHostess.id);
+          final totalPersonalTips = provider.getTotalPersonalTipsForHostess(currentHostess.id);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -81,8 +95,8 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
                               radius: 30,
                               backgroundColor: Colors.indigo[100],
                               child: Text(
-                                widget.hostess.name.isNotEmpty
-                                    ? widget.hostess.name[0].toUpperCase()
+                                currentHostess.name.isNotEmpty
+                                    ? currentHostess.name[0].toUpperCase()
                                     : '?',
                                 style: const TextStyle(
                                   fontSize: 24,
@@ -97,16 +111,16 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    widget.hostess.name,
+                                    currentHostess.name,
                                     style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  if (widget.hostess.contact.isNotEmpty) ...[
+                                  if (currentHostess.contact.isNotEmpty) ...[
                                     const SizedBox(height: 4),
                                     Text(
-                                      widget.hostess.contact,
+                                      currentHostess.contact,
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: Colors.grey[600],
@@ -323,7 +337,7 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
                           children: [
                             Expanded(
                               child: ElevatedButton.icon(
-                                onPressed: () => _showAddPersonalTipDialog(context, provider),
+                                onPressed: () => _showAddPersonalTipDialog(context, currentHostess, provider),
                                 icon: const Icon(Icons.card_giftcard),
                                 label: const Text('Give Personal Tip'),
                                 style: ElevatedButton.styleFrom(
@@ -478,15 +492,15 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
     }
   }
 
-  void _showAddPersonalTipDialog(BuildContext context, AppProvider provider) {
+  void _showAddPersonalTipDialog(BuildContext context, Hostess hostess, AppProvider provider) {
     showDialog(
       context: context,
-      builder: (context) => AddPersonalTipDialog(hostess: widget.hostess),
+      builder: (context) => AddPersonalTipDialog(hostess: hostess),
     ).then((personalTip) {
       if (personalTip != null) {
         provider.addPersonalTip(personalTip).then((_) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${widget.hostess.name}')),
+            SnackBar(content: Text('Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${hostess.name}')),
           );
         }).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
