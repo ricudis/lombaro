@@ -37,7 +37,8 @@ class OrderItemWidget extends StatelessWidget {
             ),
             if (hostessName != null &&
                 (orderItem.category == ItemCategory.hostessDrink ||
-                    orderItem.category == ItemCategory.hostessTip))
+                    orderItem.category == ItemCategory.hostessTip ||
+                    orderItem.category == ItemCategory.hostessTime))
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(

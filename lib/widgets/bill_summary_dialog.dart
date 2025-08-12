@@ -133,48 +133,73 @@ class BillSummaryDialog extends StatelessWidget {
             ),
           )
         else
-          ...visit.orders.asMap().entries.map((entry) {
-            final index = entry.key;
-            final order = entry.value;
+          ...visit.orders.expand((order) {
             final hostess = hostesses.firstWhere(
               (h) => h.id == order.hostessId,
               orElse: () => Hostess.create(name: 'Unknown'),
             );
 
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ExpansionTile(
-                title: Text(
-                  'Order ${index + 1} - ${hostess.name}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  '${Formatters.formatDateTime(order.timestamp)} • ${Formatters.formatCurrency(order.totalCost)}',
-                ),
-                children: order.items.map((item) {
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: _getCategoryColor(item.category),
-                      child: Icon(
-                        _getCategoryIcon(item.category),
-                        color: Colors.white,
-                        size: 16,
+            return order.items.map((item) {
+              return Card(
+                margin: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: _getCategoryColor(item.category),
+                    child: Icon(
+                      _getCategoryIcon(item.category),
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.name,
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
                       ),
+                      if (order.hostessId.isNotEmpty &&
+                          (item.category == ItemCategory.hostessDrink ||
+                              item.category == ItemCategory.hostessTip))
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: item.category == ItemCategory.hostessDrink
+                                ? Colors.pink[100]
+                                : Colors.green[100],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            hostess.name,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: item.category == ItemCategory.hostessDrink
+                                  ? Colors.pink[800]
+                                  : Colors.green[800],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  subtitle: Text(
+                    '${Formatters.formatDateTime(order.timestamp)} • ${item.quantity}x @ ${Formatters.formatCurrency(item.price)}',
+                    style: TextStyle(
+                      color: Colors.grey[600],
+                      fontSize: 12,
                     ),
-                    title: Text(item.name),
-                    subtitle: Text(
-                      '${item.quantity}x @ ${Formatters.formatCurrency(item.price)}',
+                  ),
+                  trailing: Text(
+                    Formatters.formatCurrency(item.totalCost),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
                     ),
-                    trailing: Text(
-                      Formatters.formatCurrency(item.totalCost),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            );
+                  ),
+                ),
+              );
+            });
           }),
       ],
     );
@@ -216,7 +241,7 @@ class BillSummaryDialog extends StatelessWidget {
 
               final status =
                   hostessTimeItem.quantity > 0 ? 'Active' : 'Completed';
-              final duration = visit.duration; // For now, use visit duration
+              final duration = visit.getHostessDuration(hostess.id);
               final hours = duration.inHours;
               final minutes = duration.inMinutes % 60;
 

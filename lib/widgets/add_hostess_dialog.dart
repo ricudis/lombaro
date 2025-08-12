@@ -78,6 +78,16 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
                     ]),
                   ),
                   const SizedBox(height: 16),
+                  FormBuilderTextField(
+                    name: 'contact',
+                    decoration: const InputDecoration(
+                      labelText: 'Contact',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.contact_phone),
+                      hintText: 'Phone number, email, etc.',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
 
                   Card(
                     color: Colors.blue[50],
@@ -118,7 +128,6 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
                 ] else ...[
                   // Link existing hostess
                   if (availableHostesses.isEmpty) ...[
@@ -181,9 +190,10 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
         // Create new hostess
         final newHostess = Hostess.create(
           name: formData['name'],
+          contact: formData['contact'] ?? '',
           pubIds: [widget.pub.id],
         );
-        
+
         Navigator.of(context).pop({
           'action': 'create',
           'hostess': newHostess,
@@ -194,11 +204,11 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
         final existingHostess = widget.allHostesses.firstWhere(
           (h) => h.id == hostessId,
         );
-        
+
         final updatedHostess = existingHostess.copyWith(
           pubIds: [...existingHostess.pubIds, widget.pub.id],
         );
-        
+
         Navigator.of(context).pop({
           'action': 'link',
           'hostess': updatedHostess,

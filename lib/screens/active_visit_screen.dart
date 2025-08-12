@@ -43,7 +43,8 @@ class ActiveVisitScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text('Visit at ${pub.name}'),
+            title: Text(
+                'Visit at ${pub.name} • ${Formatters.formatDuration(activeVisit.duration)}'),
             backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             actions: [
@@ -71,18 +72,16 @@ class ActiveVisitScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  activeHostesses.isEmpty
-                                      ? 'No Hostesses'
-                                      : activeHostesses.length == 1
-                                          ? 'Hostess'
-                                          : 'Hostesses (${activeHostesses.length})',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
+                                if (activeHostesses.isNotEmpty) ...[
+                                  Text(
+                                    activeHostesses.length == 1
+                                        ? 'Hostess'
+                                        : 'Hostesses (${activeHostesses.length})',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                ),
-                                if (activeHostesses.isNotEmpty)
                                   Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -185,27 +184,9 @@ class ActiveVisitScreen extends StatelessWidget {
                                       );
                                     }).toList(),
                                   ),
+                                ],
                               ],
                             ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              const Text(
-                                'Duration',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Text(
-                                Formatters.formatDuration(activeVisit.duration),
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
@@ -278,7 +259,8 @@ class ActiveVisitScreen extends StatelessWidget {
                                 String? hostessName;
                                 if (item.category ==
                                         ItemCategory.hostessDrink ||
-                                    item.category == ItemCategory.hostessTip) {
+                                    item.category == ItemCategory.hostessTip ||
+                                    item.category == ItemCategory.hostessTime) {
                                   final hostess = hostesses.firstWhere(
                                     (h) => h.id == order.hostessId,
                                     orElse: () =>

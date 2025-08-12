@@ -6,6 +6,7 @@ import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
 import 'pub_detail_screen.dart';
 import 'active_visit_screen.dart';
+import 'hostess_overview_screen.dart';
 
 /// Main home screen showing pubs and active visit status
 class HomeScreen extends StatefulWidget {
@@ -63,6 +64,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+              IconButton(
+                icon: const Icon(Icons.people),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const HostessOverviewScreen(),
+                    ),
+                  );
+                },
+                tooltip: 'Manage Hostesses',
+              ),
               IconButton(
                 icon: const Icon(Icons.refresh),
                 onPressed: () => _resetToDefaultData(context, provider),

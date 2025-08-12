@@ -105,7 +105,29 @@ class Visit {
 
   /// End the visit
   Visit end() {
-    return copyWith(
+    // First, remove all active hostesses by setting their quantities to 0
+    Visit visitWithHostessesRemoved = this;
+    for (final hostessId in activeHostessIds) {
+      // Find the hostess time order and set quantity to 0
+      final updatedOrders = visitWithHostessesRemoved.orders.map((order) {
+        if (order.hostessId == hostessId) {
+          final updatedItems = order.items.map((item) {
+            if (item.category == ItemCategory.hostessTime) {
+              return item.copyWith(quantity: 0);
+            }
+            return item;
+          }).toList();
+          return order.copyWith(items: updatedItems);
+        }
+        return order;
+      }).toList();
+
+      visitWithHostessesRemoved =
+          visitWithHostessesRemoved.copyWith(orders: updatedOrders);
+    }
+
+    // Then end the visit
+    return visitWithHostessesRemoved.copyWith(
       endTime: DateTime.now(),
       isActive: false,
     );

@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
 import '../widgets/add_hostess_dialog.dart';
+import '../widgets/bill_summary_dialog.dart';
 
 import 'active_visit_screen.dart';
 
@@ -349,6 +350,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                 elevation: isRecentlyEnded ? 4 : 1,
                 color: isRecentlyEnded ? Colors.green[50] : null,
                 child: ListTile(
+                  onTap: () => _showBillSummary(context, visit, provider),
                   leading: CircleAvatar(
                     backgroundColor: visit.isActive
                         ? Colors.green
@@ -408,23 +410,34 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                       ),
                     ],
                   ),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        Formatters.formatCurrency(visit.totalBill),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            Formatters.formatCurrency(visit.totalBill),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            '${visit.orders.length} orders',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${visit.orders.length} orders',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 12,
-                        ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.receipt,
+                        color: Colors.grey[400],
+                        size: 20,
                       ),
                     ],
                   ),
@@ -666,5 +679,19 @@ class _PubDetailScreenState extends State<PubDetailScreen>
         SnackBar(content: Text('Error deleting menu item: $error')),
       );
     });
+  }
+
+  void _showBillSummary(
+      BuildContext context, Visit visit, AppProvider provider) {
+    final hostesses = provider.getHostessesForPub(widget.pub.id);
+
+    showDialog(
+      context: context,
+      builder: (context) => BillSummaryDialog(
+        visit: visit,
+        pub: widget.pub,
+        hostesses: hostesses,
+      ),
+    );
   }
 }
