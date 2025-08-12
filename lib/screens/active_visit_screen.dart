@@ -7,6 +7,7 @@ import '../widgets/order_item_widget.dart';
 import '../widgets/add_order_dialog.dart';
 import '../widgets/add_hostess_to_visit_dialog.dart';
 import '../widgets/add_hostess_item_dialog.dart';
+import '../widgets/add_personal_tip_dialog.dart';
 
 import '../widgets/bill_summary_dialog.dart';
 
@@ -157,6 +158,21 @@ class ActiveVisitScreen extends StatelessWidget {
                                                         color: Colors.green,
                                                         size: 20),
                                                     tooltip: 'Add hostess tip',
+                                                    padding: EdgeInsets.zero,
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                  ),
+                                                  IconButton(
+                                                    onPressed: () =>
+                                                        _showAddPersonalTipDialog(
+                                                            context,
+                                                            hostess,
+                                                            provider),
+                                                    icon: const Icon(
+                                                        Icons.card_giftcard,
+                                                        color: Colors.indigo,
+                                                        size: 20),
+                                                    tooltip: 'Give personal tip',
                                                     padding: EdgeInsets.zero,
                                                     constraints:
                                                         const BoxConstraints(),
@@ -478,6 +494,29 @@ class ActiveVisitScreen extends StatelessWidget {
         }).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Error adding hostess tip: $error')),
+          );
+        });
+      }
+    });
+  }
+
+  void _showAddPersonalTipDialog(
+    BuildContext context,
+    Hostess hostess,
+    AppProvider provider,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AddPersonalTipDialog(hostess: hostess),
+    ).then((personalTip) {
+      if (personalTip != null) {
+        provider.addPersonalTip(personalTip).then((_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${hostess.name}')),
+          );
+        }).catchError((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error giving personal tip: $error')),
           );
         });
       }

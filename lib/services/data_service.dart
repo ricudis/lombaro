@@ -9,6 +9,7 @@ class DataService {
   static const String _hostessesKey = 'hostesses';
   static const String _visitsKey = 'visits';
   static const String _activeVisitKey = 'active_visit';
+  static const String _personalTipsKey = 'personal_tips';
 
   late SharedPreferences _prefs;
 
@@ -17,12 +18,14 @@ class DataService {
   List<Hostess> _hostesses = [];
   List<Visit> _visits = [];
   Visit? _activeVisit;
+  List<PersonalTip> _personalTips = [];
 
   // Getters for cached data
   List<Pub> get pubs => _pubs;
   List<Hostess> get hostesses => _hostesses;
   List<Visit> get visits => _visits;
   Visit? get activeVisit => _activeVisit;
+  List<PersonalTip> get personalTips => _personalTips;
 
   /// Initialize the data service
   Future<void> initialize() async {
@@ -36,8 +39,9 @@ class DataService {
     _hostesses = getHostesses();
     _visits = getVisits();
     _activeVisit = getActiveVisit();
+    _personalTips = getPersonalTips();
     debugPrint(
-        'Loaded ${_pubs.length} pubs, ${_hostesses.length} hostesses, ${_visits.length} visits');
+        'Loaded ${_pubs.length} pubs, ${_hostesses.length} hostesses, ${_visits.length} visits, ${_personalTips.length} personal tips');
   }
 
   /// Load sample data if no data exists
@@ -185,6 +189,34 @@ class DataService {
     }
   }
 
+  // Personal tip operations
+  List<PersonalTip> getPersonalTips() {
+    final tipsJson = _prefs.getStringList(_personalTipsKey) ?? [];
+    return tipsJson.map((json) => PersonalTip.fromJson(jsonDecode(json))).toList();
+  }
+
+  Future<void> savePersonalTips(List<PersonalTip> tips) async {
+    _personalTips = tips;
+    final tipsJson = tips.map((tip) => jsonEncode(tip.toJson())).toList();
+    await _prefs.setStringList(_personalTipsKey, tipsJson);
+  }
+
+  Future<void> addPersonalTip(PersonalTip tip) async {
+    final tips = getPersonalTips();
+    tips.add(tip);
+    await savePersonalTips(tips);
+  }
+
+  List<PersonalTip> getPersonalTipsForHostess(String hostessId) {
+    final tips = getPersonalTips();
+    return tips.where((tip) => tip.hostessId == hostessId).toList();
+  }
+
+  double getTotalPersonalTipsForHostess(String hostessId) {
+    final tips = getPersonalTipsForHostess(hostessId);
+    return tips.fold(0.0, (sum, tip) => sum + tip.amount);
+  }
+
   // Helper methods
   List<Hostess> getHostessesForPub(String pubId) {
     final hostesses = getHostesses();
@@ -207,12 +239,14 @@ class DataService {
     await _prefs.remove(_hostessesKey);
     await _prefs.remove(_visitsKey);
     await _prefs.remove(_activeVisitKey);
+    await _prefs.remove(_personalTipsKey);
 
     // Clear cached data
     _pubs = [];
     _hostesses = [];
     _visits = [];
     _activeVisit = null;
+    _personalTips = [];
 
     debugPrint('All data cleared successfully');
   }

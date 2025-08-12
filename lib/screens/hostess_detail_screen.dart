@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
+import '../widgets/add_personal_tip_dialog.dart';
 
 /// Screen for displaying and editing hostess details
 class HostessDetailScreen extends StatefulWidget {
@@ -59,6 +60,8 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
           final visits = provider.visits
               .where((visit) => visit.allHostessIds.contains(widget.hostess.id))
               .toList();
+          final personalTips = provider.getPersonalTipsForHostess(widget.hostess.id);
+          final totalPersonalTips = provider.getTotalPersonalTipsForHostess(widget.hostess.id);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -284,6 +287,119 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+
+                // Personal tips section
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.card_giftcard, color: Colors.indigo),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Personal Tips',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              Formatters.formatCurrency(totalPersonalTips),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () => _showAddPersonalTipDialog(context, provider),
+                                icon: const Icon(Icons.card_giftcard),
+                                label: const Text('Give Personal Tip'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.indigo,
+                                  foregroundColor: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        if (personalTips.isEmpty)
+                          Text(
+                            'No personal tips yet',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontStyle: FontStyle.italic,
+                            ),
+                          )
+                        else
+                          ...personalTips.take(5).map((tip) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.attach_money, size: 16, color: Colors.green),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          Formatters.formatCurrency(tip.amount),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                        if (tip.note.isNotEmpty)
+                                          Text(
+                                            tip.note,
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    Formatters.formatDateTime(tip.timestamp),
+                                    style: TextStyle(
+                                      color: Colors.grey[600],
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        if (personalTips.length > 5)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              '... and ${personalTips.length - 5} more tips',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           );
@@ -360,5 +476,24 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
         );
       });
     }
+  }
+
+  void _showAddPersonalTipDialog(BuildContext context, AppProvider provider) {
+    showDialog(
+      context: context,
+      builder: (context) => AddPersonalTipDialog(hostess: widget.hostess),
+    ).then((personalTip) {
+      if (personalTip != null) {
+        provider.addPersonalTip(personalTip).then((_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${widget.hostess.name}')),
+          );
+        }).catchError((error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error giving personal tip: $error')),
+          );
+        });
+      }
+    });
   }
 }

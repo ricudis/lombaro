@@ -11,6 +11,7 @@ class AppProvider extends ChangeNotifier {
   List<Hostess> _hostesses = [];
   List<Visit> _visits = [];
   Visit? _activeVisit;
+  List<PersonalTip> _personalTips = [];
   Timer? _visitTimer;
 
   // Getters
@@ -18,6 +19,7 @@ class AppProvider extends ChangeNotifier {
   List<Hostess> get hostesses => _hostesses;
   List<Visit> get visits => _visits;
   Visit? get activeVisit => _activeVisit;
+  List<PersonalTip> get personalTips => _personalTips;
 
   /// Initialize the app by loading data
   Future<void> initialize() async {
@@ -27,6 +29,7 @@ class AppProvider extends ChangeNotifier {
     _hostesses = _dataService.hostesses;
     _visits = _dataService.visits;
     _activeVisit = _dataService.activeVisit;
+    _personalTips = _dataService.personalTips;
 
     if (_activeVisit != null && _activeVisit!.isActive) {
       _startVisitTimer();
@@ -266,6 +269,24 @@ class AppProvider extends ChangeNotifier {
       await _dataService.saveHostesses(_hostesses);
       notifyListeners();
     }
+  }
+
+  /// Add a personal tip to a hostess
+  Future<void> addPersonalTip(PersonalTip tip) async {
+    _personalTips.add(tip);
+    await _dataService.addPersonalTip(tip);
+    notifyListeners();
+  }
+
+  /// Get personal tips for a specific hostess
+  List<PersonalTip> getPersonalTipsForHostess(String hostessId) {
+    return _personalTips.where((tip) => tip.hostessId == hostessId).toList();
+  }
+
+  /// Get total personal tips for a specific hostess
+  double getTotalPersonalTipsForHostess(String hostessId) {
+    final tips = getPersonalTipsForHostess(hostessId);
+    return tips.fold(0.0, (sum, tip) => sum + tip.amount);
   }
 
   /// Start the visit timer to update duration
