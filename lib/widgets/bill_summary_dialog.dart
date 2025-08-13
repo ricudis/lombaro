@@ -17,10 +17,12 @@ class BillSummaryDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompletedVisit = visit.endTime != null;
+    
     return AlertDialog(
-      title: const Text(
-        'Bill Summary',
-        style: TextStyle(
+      title: Text(
+        isCompletedVisit ? 'Visit Complete - Bill Summary' : 'Bill Summary',
+        style: const TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
@@ -32,6 +34,33 @@ class BillSummaryDialog extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Completed visit indicator
+              if (isCompletedVisit) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.green[50],
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.green[200]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.check_circle, color: Colors.green[700], size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Visit completed successfully!',
+                        style: TextStyle(
+                          color: Colors.green[700],
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
               // Pub and visit info
               _buildPubInfo(),
               const SizedBox(height: 16),
@@ -55,7 +84,7 @@ class BillSummaryDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(isCompletedVisit ? 'Done' : 'Close'),
         ),
       ],
     );

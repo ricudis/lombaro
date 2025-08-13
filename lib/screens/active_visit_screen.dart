@@ -569,21 +569,42 @@ class ActiveVisitScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
+              
+              // Get current visit data before ending it
+              final currentVisit = provider.activeVisit;
+              final currentPub = provider.pubs.firstWhere(
+                (p) => p.id == currentVisit!.pubId,
+                orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),
+              );
+              final currentHostesses = provider.getHostessesForPub(currentPub.id);
+              
               provider.endVisit().then((_) {
-                // Navigate back to home screen and show success message
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(
-                    builder: (context) => const HomeScreen(),
+                // Show bill summary dialog for the completed visit
+                final completedVisit = provider.visits.last; // The visit that was just ended
+                
+                showDialog(
+                  context: context,
+                  barrierDismissible: false, // User must click close
+                  builder: (context) => BillSummaryDialog(
+                    visit: completedVisit,
+                    pub: currentPub,
+                    hostesses: currentHostesses,
                   ),
-                  (route) => false, // Remove all previous routes
-                );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                        'Visit ended successfully! Check the History tab to view details.'),
-                    duration: Duration(seconds: 3),
-                  ),
-                );
+                ).then((_) {
+                  // After user closes the bill summary, navigate to home screen
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder: (context) => const HomeScreen(),
+                    ),
+                    (route) => false, // Remove all previous routes
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Visit ended successfully!'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                });
               }).catchError((error) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Error ending visit: $error')),
