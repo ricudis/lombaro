@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/add_personal_tip_dialog.dart';
+import '../widgets/hostess_image_picker.dart';
 
 /// Screen for displaying and editing hostess details
 class HostessDetailScreen extends StatefulWidget {
@@ -22,12 +24,14 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
   late TextEditingController _nameController;
   late TextEditingController _contactController;
   final _formKey = GlobalKey<FormState>();
+  String? _imagePath;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.hostess.name);
     _contactController = TextEditingController(text: widget.hostess.contact);
+    _imagePath = widget.hostess.imagePath;
   }
 
   @override
@@ -89,6 +93,40 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Hostess image
+                        if (currentHostess.imagePath != null)
+                          Center(
+                            child: Container(
+                              width: 150,
+                              height: 150,
+                              margin: const EdgeInsets.only(bottom: 16),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.file(
+                                  File(currentHostess.imagePath!),
+                                  width: 150,
+                                  height: 150,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Container(
+                                      width: 150,
+                                      height: 150,
+                                      color: Colors.grey[200],
+                                      child: const Icon(
+                                        Icons.person,
+                                        size: 60,
+                                        color: Colors.grey,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        
                         Row(
                           children: [
                             CircleAvatar(
@@ -427,34 +465,53 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit Hostess'),
-        content: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Name',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Name is required';
-                  }
-                  return null;
-                },
+        content: SizedBox(
+          width: 400,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Hostess image picker
+                  Center(
+                    child: HostessImagePicker(
+                      currentImagePath: _imagePath,
+                      onImageChanged: (path) {
+                        setState(() {
+                          _imagePath = path;
+                        });
+                      },
+                      size: 120,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  TextFormField(
+                    controller: _nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Name',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Name is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _contactController,
+                    decoration: const InputDecoration(
+                      labelText: 'Contact',
+                      border: OutlineInputBorder(),
+                      hintText: 'Phone number, email, etc.',
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _contactController,
-                decoration: const InputDecoration(
-                  labelText: 'Contact',
-                  border: OutlineInputBorder(),
-                  hintText: 'Phone number, email, etc.',
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         actions: [
@@ -477,6 +534,7 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
       final updatedHostess = widget.hostess.copyWith(
         name: _nameController.text.trim(),
         contact: _contactController.text.trim(),
+        imagePath: _imagePath,
       );
 
       provider.updateHostess(updatedHostess).then((_) {

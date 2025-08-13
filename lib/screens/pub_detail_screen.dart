@@ -344,10 +344,26 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                   ] else ...[
                     ...hostesses.map((hostess) {
                       return ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.indigo[100],
-                          child: const Icon(Icons.person, color: Colors.indigo),
-                        ),
+                        leading: hostess.imagePath != null
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: Image.file(
+                                  File(hostess.imagePath!),
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return CircleAvatar(
+                                      backgroundColor: Colors.indigo[100],
+                                      child: const Icon(Icons.person, color: Colors.indigo),
+                                    );
+                                  },
+                                ),
+                              )
+                            : CircleAvatar(
+                                backgroundColor: Colors.indigo[100],
+                                child: const Icon(Icons.person, color: Colors.indigo),
+                              ),
                         title: Text(hostess.name),
                         subtitle: Text(
                           'Hourly: ${Formatters.formatCurrency(currentPub.hourlyRate)} • Drink: ${Formatters.formatCurrency(currentPub.drinkPrice)}',

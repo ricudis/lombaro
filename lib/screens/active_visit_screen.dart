@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -108,6 +109,48 @@ class ActiveVisitScreen extends StatelessWidget {
                                           children: [
                                             Row(
                                               children: [
+                                                // Hostess image
+                                                hostess.imagePath != null
+                                                    ? ClipRRect(
+                                                        borderRadius: BorderRadius.circular(15),
+                                                        child: Image.file(
+                                                          File(hostess.imagePath!),
+                                                          width: 30,
+                                                          height: 30,
+                                                          fit: BoxFit.cover,
+                                                          errorBuilder: (context, error, stackTrace) {
+                                                            return CircleAvatar(
+                                                              radius: 15,
+                                                              backgroundColor: Colors.indigo[100],
+                                                              child: Text(
+                                                                hostess.name.isNotEmpty
+                                                                    ? hostess.name[0].toUpperCase()
+                                                                    : '?',
+                                                                style: const TextStyle(
+                                                                  color: Colors.indigo,
+                                                                  fontWeight: FontWeight.bold,
+                                                                  fontSize: 12,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        ),
+                                                      )
+                                                    : CircleAvatar(
+                                                        radius: 15,
+                                                        backgroundColor: Colors.indigo[100],
+                                                        child: Text(
+                                                          hostess.name.isNotEmpty
+                                                              ? hostess.name[0].toUpperCase()
+                                                              : '?',
+                                                          style: const TextStyle(
+                                                            color: Colors.indigo,
+                                                            fontWeight: FontWeight.bold,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                const SizedBox(width: 8),
                                                 Expanded(
                                                   child: Column(
                                                     crossAxisAlignment:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import '../models/models.dart';
+import 'hostess_image_picker.dart';
 
 /// Dialog for adding hostesses to a pub
 class AddHostessDialog extends StatefulWidget {
@@ -21,6 +22,7 @@ class AddHostessDialog extends StatefulWidget {
 class _AddHostessDialogState extends State<AddHostessDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
   bool _isCreatingNew = true;
+  String? _imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,20 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.contact_phone),
                       hintText: 'Phone number, email, etc.',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Hostess image picker
+                  Center(
+                    child: HostessImagePicker(
+                      currentImagePath: _imagePath,
+                      onImageChanged: (path) {
+                        setState(() {
+                          _imagePath = path;
+                        });
+                      },
+                      size: 120,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -192,6 +208,7 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
           name: formData['name'],
           contact: formData['contact'] ?? '',
           pubIds: [widget.pub.id],
+          imagePath: _imagePath,
         );
 
         Navigator.of(context).pop({

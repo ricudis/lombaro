@@ -6,12 +6,14 @@ class Hostess {
   final String name;
   final String contact;
   final List<String> pubIds;
+  final String? imagePath;
 
   const Hostess({
     required this.id,
     required this.name,
     required this.contact,
     required this.pubIds,
+    this.imagePath,
   });
 
   Hostess copyWith({
@@ -19,12 +21,14 @@ class Hostess {
     String? name,
     String? contact,
     List<String>? pubIds,
+    String? imagePath,
   }) {
     return Hostess(
       id: id ?? this.id,
       name: name ?? this.name,
       contact: contact ?? this.contact,
       pubIds: pubIds ?? this.pubIds,
+      imagePath: imagePath ?? this.imagePath,
     );
   }
 
@@ -34,6 +38,7 @@ class Hostess {
       'name': name,
       'contact': contact,
       'pubIds': pubIds,
+      'imagePath': imagePath,
     };
   }
 
@@ -43,6 +48,7 @@ class Hostess {
       name: json['name'] as String,
       contact: json['contact'] as String? ?? '',
       pubIds: List<String>.from(json['pubIds']),
+      imagePath: json['imagePath'] as String?,
     );
   }
 
@@ -50,12 +56,14 @@ class Hostess {
     required String name,
     String contact = '',
     List<String> pubIds = const [],
+    String? imagePath,
   }) {
     return Hostess(
       id: const Uuid().v4(),
       name: name,
       contact: contact,
       pubIds: pubIds,
+      imagePath: imagePath,
     );
   }
 }

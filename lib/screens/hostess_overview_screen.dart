@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -72,18 +73,42 @@ class HostessOverviewScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
                   onTap: () => _navigateToHostessDetail(context, hostess),
-                  leading: CircleAvatar(
-                    backgroundColor: Colors.indigo[100],
-                    child: Text(
-                      hostess.name.isNotEmpty
-                          ? hostess.name[0].toUpperCase()
-                          : '?',
-                      style: const TextStyle(
-                        color: Colors.indigo,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  leading: hostess.imagePath != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.file(
+                            File(hostess.imagePath!),
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return CircleAvatar(
+                                backgroundColor: Colors.indigo[100],
+                                child: Text(
+                                  hostess.name.isNotEmpty
+                                      ? hostess.name[0].toUpperCase()
+                                      : '?',
+                                  style: const TextStyle(
+                                    color: Colors.indigo,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        )
+                      : CircleAvatar(
+                          backgroundColor: Colors.indigo[100],
+                          child: Text(
+                            hostess.name.isNotEmpty
+                                ? hostess.name[0].toUpperCase()
+                                : '?',
+                            style: const TextStyle(
+                              color: Colors.indigo,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                   title: Text(
                     hostess.name,
                     style: const TextStyle(fontWeight: FontWeight.bold),
