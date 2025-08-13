@@ -426,10 +426,11 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                   ),
                   title: Row(
                     children: [
-                      Text(
-                        visit.isActive ? 'Active Visit' : 'Completed Visit',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                      if (visit.isActive)
+                        Text(
+                          'Active Visit',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       if (isRecentlyEnded) ...[
                         const SizedBox(width: 8),
                         Container(
