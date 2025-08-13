@@ -20,14 +20,12 @@ class PubFormDialog extends StatefulWidget {
 class _PubFormDialogState extends State<PubFormDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
   final List<MenuItem> _menuItems = [];
-  final List<String> _hostessIds = [];
 
   @override
   void initState() {
     super.initState();
     if (widget.pub != null) {
       _menuItems.addAll(widget.pub!.menuItems);
-      _hostessIds.addAll(widget.pub!.hostessIds);
     }
   }
 
@@ -183,57 +181,6 @@ class _PubFormDialogState extends State<PubFormDialog> {
                     foregroundColor: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 24),
-
-                // Hostesses section
-                const Text(
-                  'Hostesses',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_hostessIds.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(
-                      child: Text(
-                        'No hostesses assigned yet',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  ...List.generate(_hostessIds.length, (index) {
-                    return ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Colors.indigo,
-                        child: Icon(Icons.person, color: Colors.white),
-                      ),
-                      title: Text('Hostess ${index + 1}'),
-                      subtitle: const Text('Will be assigned during setup'),
-                      trailing: IconButton(
-                        onPressed: () => _removeHostess(index),
-                        icon: const Icon(Icons.remove_circle_outline),
-                        color: Colors.red,
-                      ),
-                    );
-                  }),
-                const SizedBox(height: 16),
-
-                ElevatedButton.icon(
-                  onPressed: _showAddHostessDialog,
-                  icon: const Icon(Icons.person_add),
-                  label: const Text('Add Hostess'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
               ],
             ),
           ),
@@ -337,19 +284,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
     });
   }
 
-  void _showAddHostessDialog() {
-    // This would typically show a dialog to add hostesses
-    // For now, we'll just add a placeholder
-    setState(() {
-      _hostessIds.add('hostess_${_hostessIds.length + 1}');
-    });
-  }
 
-  void _removeHostess(int index) {
-    setState(() {
-      _hostessIds.removeAt(index);
-    });
-  }
 
   void _savePub() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
@@ -361,7 +296,6 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
-            hostessIds: _hostessIds,
           ) ??
           Pub.create(
             name: formData['name'],
@@ -369,7 +303,6 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
-            hostessIds: _hostessIds,
           );
 
       Navigator.of(context).pop(pub);
