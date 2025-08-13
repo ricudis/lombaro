@@ -570,6 +570,10 @@ class ActiveVisitScreen extends StatelessWidget {
             onPressed: () {
               Navigator.of(context).pop();
               
+              // Store context before async operations
+              final navigatorContext = Navigator.of(context);
+              final scaffoldContext = ScaffoldMessenger.of(context);
+              
               // Get current visit data before ending it
               final currentVisit = provider.activeVisit;
               final currentPub = provider.pubs.firstWhere(
@@ -585,20 +589,21 @@ class ActiveVisitScreen extends StatelessWidget {
                 showDialog(
                   context: context,
                   barrierDismissible: false, // User must click close
-                  builder: (context) => BillSummaryDialog(
+                  builder: (dialogContext) => BillSummaryDialog(
                     visit: completedVisit,
                     pub: currentPub,
                     hostesses: currentHostesses,
                   ),
                 ).then((_) {
                   // After user closes the bill summary, navigate to home screen
-                  Navigator.of(context).pushAndRemoveUntil(
+                  navigatorContext.pushAndRemoveUntil(
                     MaterialPageRoute(
                       builder: (context) => const HomeScreen(),
                     ),
                     (route) => false, // Remove all previous routes
                   );
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  // Show success message
+                  scaffoldContext.showSnackBar(
                     const SnackBar(
                       content: Text('Visit ended successfully!'),
                       duration: Duration(seconds: 2),
@@ -606,7 +611,7 @@ class ActiveVisitScreen extends StatelessWidget {
                   );
                 });
               }).catchError((error) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                scaffoldContext.showSnackBar(
                   SnackBar(content: Text('Error ending visit: $error')),
                 );
               });
