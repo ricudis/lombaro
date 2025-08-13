@@ -87,20 +87,17 @@ class BillSummaryDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Start: ${Formatters.formatDateTime(visit.startTime)}',
-                  style: const TextStyle(fontSize: 12),
-                ),
-                if (visit.endTime != null)
-                  Text(
-                    'End: ${Formatters.formatDateTime(visit.endTime!)}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-              ],
+            Text(
+              'Start: ${Formatters.formatDateTime(visit.startTime)}',
+              style: const TextStyle(fontSize: 12),
             ),
+            if (visit.endTime != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'End: ${Formatters.formatDateTime(visit.endTime!)}',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
             Text(
               'Duration: ${Formatters.formatDuration(visit.duration)}',
               style: const TextStyle(
