@@ -59,6 +59,19 @@ class _PubDetailScreenState extends State<PubDetailScreen>
             ],
             bottom: TabBar(
               controller: _tabController,
+              indicatorColor: Colors.white,
+              indicatorWeight: 3,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white70,
+              labelStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.normal,
+              ),
+              dividerColor: Colors.white24,
               tabs: const [
                 Tab(text: 'Info'),
                 Tab(text: 'Menu'),
