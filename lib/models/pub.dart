@@ -10,6 +10,7 @@ class Pub {
   final List<String> hostessIds;
   final List<MenuItem> menuItems;
   final double totalSpent;
+  final String? imagePath;
 
   const Pub({
     required this.id,
@@ -20,6 +21,7 @@ class Pub {
     required this.hostessIds,
     required this.menuItems,
     this.totalSpent = 0.0,
+    this.imagePath,
   });
 
   Pub copyWith({
@@ -31,6 +33,7 @@ class Pub {
     List<String>? hostessIds,
     List<MenuItem>? menuItems,
     double? totalSpent,
+    String? imagePath,
   }) {
     return Pub(
       id: id ?? this.id,
@@ -41,6 +44,7 @@ class Pub {
       hostessIds: hostessIds ?? this.hostessIds,
       menuItems: menuItems ?? this.menuItems,
       totalSpent: totalSpent ?? this.totalSpent,
+      imagePath: imagePath ?? this.imagePath,
     );
   }
 
@@ -54,6 +58,7 @@ class Pub {
       'hostessIds': hostessIds,
       'menuItems': menuItems.map((item) => item.toJson()).toList(),
       'totalSpent': totalSpent,
+      'imagePath': imagePath,
     };
   }
 
@@ -70,6 +75,7 @@ class Pub {
           .map((item) => MenuItem.fromJson(item))
           .toList(),
       totalSpent: json['totalSpent'] as double? ?? 0.0,
+      imagePath: json['imagePath'] as String?,
     );
   }
 
@@ -80,6 +86,7 @@ class Pub {
     double drinkPrice = 8.0,
     List<String> hostessIds = const [],
     List<MenuItem> menuItems = const [],
+    String? imagePath,
   }) {
     return Pub(
       id: const Uuid().v4(),
@@ -89,6 +96,7 @@ class Pub {
       drinkPrice: drinkPrice,
       hostessIds: hostessIds,
       menuItems: menuItems,
+      imagePath: imagePath,
     );
   }
 

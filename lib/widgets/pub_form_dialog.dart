@@ -3,6 +3,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
+import 'pub_image_picker.dart';
 
 /// Dialog for creating or editing pubs
 class PubFormDialog extends StatefulWidget {
@@ -20,12 +21,14 @@ class PubFormDialog extends StatefulWidget {
 class _PubFormDialogState extends State<PubFormDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
   final List<MenuItem> _menuItems = [];
+  String? _imagePath;
 
   @override
   void initState() {
     super.initState();
     if (widget.pub != null) {
       _menuItems.addAll(widget.pub!.menuItems);
+      _imagePath = widget.pub!.imagePath;
     }
   }
 
@@ -48,6 +51,20 @@ class _PubFormDialogState extends State<PubFormDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Pub image picker
+                Center(
+                  child: PubImagePicker(
+                    currentImagePath: _imagePath,
+                    onImageChanged: (path) {
+                      setState(() {
+                        _imagePath = path;
+                      });
+                    },
+                    size: 150,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                
                 FormBuilderTextField(
                   name: 'name',
                   decoration: const InputDecoration(
@@ -296,6 +313,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
+            imagePath: _imagePath,
           ) ??
           Pub.create(
             name: formData['name'],
@@ -303,6 +321,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             menuItems: _menuItems,
+            imagePath: _imagePath,
           );
 
       Navigator.of(context).pop(pub);
