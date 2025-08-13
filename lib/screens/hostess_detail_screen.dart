@@ -23,15 +23,12 @@ class HostessDetailScreen extends StatefulWidget {
 class _HostessDetailScreenState extends State<HostessDetailScreen> {
   late TextEditingController _nameController;
   late TextEditingController _contactController;
-  final _formKey = GlobalKey<FormState>();
-  String? _imagePath;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.hostess.name);
     _contactController = TextEditingController(text: widget.hostess.contact);
-    _imagePath = widget.hostess.imagePath;
   }
 
   @override
@@ -467,87 +464,34 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
         title: const Text('Edit Hostess'),
         content: SizedBox(
           width: 400,
-          child: Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Hostess image picker
-                  Center(
-                    child: HostessImagePicker(
-                      currentImagePath: _imagePath,
-                      onImageChanged: (path) {
-                        setState(() {
-                          _imagePath = path;
-                        });
-                      },
-                      size: 120,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Name',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Name is required';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _contactController,
-                    decoration: const InputDecoration(
-                      labelText: 'Contact',
-                      border: OutlineInputBorder(),
-                      hintText: 'Phone number, email, etc.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          child: _EditHostessDialogContent(
+            hostess: widget.hostess,
+            onSave: (name, contact, imagePath) {
+              _saveChanges(context, name, contact, imagePath);
+            },
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => _saveChanges(context),
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
   }
 
-  void _saveChanges(BuildContext context) {
-    if (_formKey.currentState?.validate() ?? false) {
-      final provider = context.read<AppProvider>();
-      final updatedHostess = widget.hostess.copyWith(
-        name: _nameController.text.trim(),
-        contact: _contactController.text.trim(),
-        imagePath: _imagePath,
-      );
+  void _saveChanges(BuildContext context, String name, String contact, String? imagePath) {
+    final provider = context.read<AppProvider>();
+    final updatedHostess = widget.hostess.copyWith(
+      name: name,
+      contact: contact,
+      imagePath: imagePath,
+    );
 
-      provider.updateHostess(updatedHostess).then((_) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Hostess updated successfully')),
-        );
-      }).catchError((error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating hostess: $error')),
-        );
-      });
-    }
+    provider.updateHostess(updatedHostess).then((_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hostess updated successfully')),
+      );
+    }).catchError((error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error updating hostess: $error')),
+      );
+    });
   }
 
   void _showAddPersonalTipDialog(BuildContext context, Hostess hostess, AppProvider provider) {
@@ -567,5 +511,115 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
         });
       }
     });
+  }
+}
+
+/// Widget for editing hostess details in a dialog
+class _EditHostessDialogContent extends StatefulWidget {
+  final Hostess hostess;
+  final Function(String name, String contact, String? imagePath) onSave;
+
+  const _EditHostessDialogContent({
+    required this.hostess,
+    required this.onSave,
+  });
+
+  @override
+  State<_EditHostessDialogContent> createState() => _EditHostessDialogContentState();
+}
+
+class _EditHostessDialogContentState extends State<_EditHostessDialogContent> {
+  late TextEditingController _nameController;
+  late TextEditingController _contactController;
+  final _formKey = GlobalKey<FormState>();
+  String? _imagePath;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.hostess.name);
+    _contactController = TextEditingController(text: widget.hostess.contact);
+    _imagePath = widget.hostess.imagePath;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _contactController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Hostess image picker
+          Center(
+            child: HostessImagePicker(
+              currentImagePath: _imagePath,
+              onImageChanged: (path) {
+                setState(() {
+                  _imagePath = path;
+                });
+              },
+              size: 120,
+            ),
+          ),
+          const SizedBox(height: 24),
+          
+          TextFormField(
+            controller: _nameController,
+            decoration: const InputDecoration(
+              labelText: 'Name',
+              border: OutlineInputBorder(),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Name is required';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _contactController,
+            decoration: const InputDecoration(
+              labelText: 'Contact',
+              border: OutlineInputBorder(),
+              hintText: 'Phone number, email, etc.',
+            ),
+          ),
+          const SizedBox(height: 24),
+          
+          // Action buttons
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () {
+                  if (_formKey.currentState?.validate() ?? false) {
+                    widget.onSave(
+                      _nameController.text.trim(),
+                      _contactController.text.trim(),
+                      _imagePath,
+                    );
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
