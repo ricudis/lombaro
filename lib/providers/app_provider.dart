@@ -13,6 +13,7 @@ class AppProvider extends ChangeNotifier {
   Visit? _activeVisit;
   List<PersonalTip> _personalTips = [];
   Timer? _visitTimer;
+  bool _hasInitialNavigationToActiveVisit = false;
 
   // Getters
   List<Pub> get pubs => _pubs;
@@ -20,6 +21,7 @@ class AppProvider extends ChangeNotifier {
   List<Visit> get visits => _visits;
   Visit? get activeVisit => _activeVisit;
   List<PersonalTip> get personalTips => _personalTips;
+  bool get hasInitialNavigationToActiveVisit => _hasInitialNavigationToActiveVisit;
 
   /// Initialize the app by loading data
   Future<void> initialize() async {
@@ -287,6 +289,12 @@ class AppProvider extends ChangeNotifier {
   double getTotalPersonalTipsForHostess(String hostessId) {
     final tips = getPersonalTipsForHostess(hostessId);
     return tips.fold(0.0, (sum, tip) => sum + tip.amount);
+  }
+
+  /// Mark that initial navigation to active visit has been done
+  void markInitialNavigationToActiveVisitDone() {
+    _hasInitialNavigationToActiveVisit = true;
+    notifyListeners();
   }
 
   /// Start the visit timer to update duration

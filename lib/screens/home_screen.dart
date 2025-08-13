@@ -17,19 +17,18 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _hasNavigatedToActiveVisit = false;
-
   @override
   void initState() {
     super.initState();
+    
     // Initialize the provider when the screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = context.read<AppProvider>();
       await provider.initialize();
 
       // Check if there's an active visit and navigate to it (only once)
-      if (provider.hasActiveVisit && !_hasNavigatedToActiveVisit) {
-        _hasNavigatedToActiveVisit = true;
+      if (provider.hasActiveVisit && !provider.hasInitialNavigationToActiveVisit) {
+        provider.markInitialNavigationToActiveVisitDone();
         // Use a small delay to ensure the navigation happens after the build
         Future.delayed(const Duration(milliseconds: 100), () {
           if (mounted) {
