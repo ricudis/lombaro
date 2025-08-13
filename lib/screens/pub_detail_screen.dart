@@ -43,18 +43,23 @@ class _PubDetailScreenState extends State<PubDetailScreen>
   Widget build(BuildContext context) {
     return Consumer<AppProvider>(
       builder: (context, provider, child) {
+        // Get the current pub from the provider to ensure we have the latest data
+        final currentPub = provider.pubs.firstWhere(
+          (p) => p.id == widget.pub.id,
+          orElse: () => widget.pub,
+        );
         final hasActiveVisit = provider.hasActiveVisit;
-        final isThisPubActive = provider.activeVisit?.pubId == widget.pub.id;
+        final isThisPubActive = provider.activeVisit?.pubId == currentPub.id;
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(widget.pub.name),
+            title: Text(currentPub.name),
             backgroundColor: Colors.indigo,
             foregroundColor: Colors.white,
             actions: [
               IconButton(
                 icon: const Icon(Icons.edit),
-                onPressed: () => _showEditPubDialog(context, provider),
+                onPressed: () => _showEditPubDialog(context, provider, currentPub),
                 tooltip: 'Edit Pub',
               ),
             ],
@@ -95,9 +100,14 @@ class _PubDetailScreenState extends State<PubDetailScreen>
 
   Widget _buildInfoTab(BuildContext context, AppProvider provider,
       bool hasActiveVisit, bool isThisPubActive) {
-    final totalSpent = provider.getTotalSpentAtPub(widget.pub.id);
-    final visits = provider.getVisitsForPub(widget.pub.id);
-    final hostesses = provider.getHostessesForPub(widget.pub.id);
+    // Get the current pub from the provider to ensure we have the latest data
+    final currentPub = provider.pubs.firstWhere(
+      (p) => p.id == widget.pub.id,
+      orElse: () => widget.pub,
+    );
+    final totalSpent = provider.getTotalSpentAtPub(currentPub.id);
+    final visits = provider.getVisitsForPub(currentPub.id);
+    final hostesses = provider.getHostessesForPub(currentPub.id);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -112,7 +122,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Pub image
-                  if (widget.pub.imagePath != null)
+                  if (currentPub.imagePath != null)
                     Container(
                       width: double.infinity,
                       height: 200,
@@ -123,7 +133,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.file(
-                          File(widget.pub.imagePath!),
+                          File(currentPub.imagePath!),
                           width: double.infinity,
                           height: 200,
                           fit: BoxFit.cover,
@@ -209,7 +219,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: () => _showStartVisitDialog(context, provider),
+                        onPressed: () => _showStartVisitDialog(context, provider, currentPub),
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('Start Visit'),
                         style: ElevatedButton.styleFrom(
@@ -225,7 +235,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                   ],
 
                   Text(
-                    widget.pub.name,
+                    currentPub.name,
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -233,7 +243,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    widget.pub.address,
+                    currentPub.address,
                     style: TextStyle(
                       color: Colors.grey[600],
                       fontSize: 16,
@@ -267,7 +277,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                       Expanded(
                         child: _buildStatCard(
                           'Menu Items',
-                          widget.pub.menuItems.length.toString(),
+                          currentPub.menuItems.length.toString(),
                           Icons.restaurant_menu,
                           Colors.orange,
                         ),
@@ -308,7 +318,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                       ),
                       IconButton(
                         onPressed: () =>
-                            _showAddHostessDialog(context, provider),
+                            _showAddHostessDialog(context, provider, currentPub),
                         icon: const Icon(Icons.person_add),
                         tooltip: 'Add Hostess',
                         style: IconButton.styleFrom(
@@ -340,10 +350,10 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                         ),
                         title: Text(hostess.name),
                         subtitle: Text(
-                          'Hourly: ${Formatters.formatCurrency(widget.pub.hourlyRate)} • Drink: ${Formatters.formatCurrency(widget.pub.drinkPrice)}',
+                          'Hourly: ${Formatters.formatCurrency(currentPub.hourlyRate)} • Drink: ${Formatters.formatCurrency(currentPub.drinkPrice)}',
                         ),
                         trailing: IconButton(
-                          onPressed: () => _removeHostessFromPub(hostess.id),
+                          onPressed: () => _removeHostessFromPub(hostess.id, currentPub),
                           icon: const Icon(Icons.remove_circle_outline),
                           tooltip: 'Remove from pub',
                           color: Colors.red[300],
@@ -361,13 +371,18 @@ class _PubDetailScreenState extends State<PubDetailScreen>
   }
 
   Widget _buildMenuTab(BuildContext context, AppProvider provider) {
-    final menuItems = widget.pub.menuItems;
+    // Get the current pub from the provider to ensure we have the latest data
+    final currentPub = provider.pubs.firstWhere(
+      (p) => p.id == widget.pub.id,
+      orElse: () => widget.pub,
+    );
+    final menuItems = currentPub.menuItems;
     final drinks =
-        provider.getMenuItemsByCategory(widget.pub.id, ItemCategory.drink);
+        provider.getMenuItemsByCategory(currentPub.id, ItemCategory.drink);
     final foods =
-        provider.getMenuItemsByCategory(widget.pub.id, ItemCategory.food);
+        provider.getMenuItemsByCategory(currentPub.id, ItemCategory.food);
     final services =
-        provider.getMenuItemsByCategory(widget.pub.id, ItemCategory.service);
+        provider.getMenuItemsByCategory(currentPub.id, ItemCategory.service);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -416,7 +431,12 @@ class _PubDetailScreenState extends State<PubDetailScreen>
   }
 
   Widget _buildHistoryTab(BuildContext context, AppProvider provider) {
-    final visits = provider.getVisitsForPub(widget.pub.id);
+    // Get the current pub from the provider to ensure we have the latest data
+    final currentPub = provider.pubs.firstWhere(
+      (p) => p.id == widget.pub.id,
+      orElse: () => widget.pub,
+    );
+    final visits = provider.getVisitsForPub(currentPub.id);
 
     return visits.isEmpty
         ? const Center(
@@ -643,8 +663,8 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     );
   }
 
-  void _showStartVisitDialog(BuildContext context, AppProvider provider) {
-    provider.startVisit(widget.pub.id).then((_) {
+  void _showStartVisitDialog(BuildContext context, AppProvider provider, Pub currentPub) {
+    provider.startVisit(currentPub.id).then((_) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => const ActiveVisitScreen(),
@@ -657,10 +677,10 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     });
   }
 
-  void _showEditPubDialog(BuildContext context, AppProvider provider) {
+  void _showEditPubDialog(BuildContext context, AppProvider provider, Pub currentPub) {
     showDialog(
       context: context,
-      builder: (context) => PubFormDialog(pub: widget.pub),
+      builder: (context) => PubFormDialog(pub: currentPub),
     ).then((pub) {
       if (pub != null) {
         provider.updatePub(pub).catchError((error) {
@@ -672,11 +692,11 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     });
   }
 
-  void _showAddHostessDialog(BuildContext context, AppProvider provider) {
+  void _showAddHostessDialog(BuildContext context, AppProvider provider, Pub currentPub) {
     showDialog(
       context: context,
       builder: (context) => AddHostessDialog(
-        pub: widget.pub,
+        pub: currentPub,
         allHostesses: provider.hostesses,
       ),
     ).then((result) {
@@ -712,7 +732,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     });
   }
 
-  void _removeHostessFromPub(String hostessId) {
+  void _removeHostessFromPub(String hostessId, Pub currentPub) {
     final provider = context.read<AppProvider>();
     final hostess = provider.hostesses.firstWhere((h) => h.id == hostessId);
 
@@ -730,7 +750,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              provider.removeHostessFromPub(hostessId, widget.pub.id).then((_) {
+              provider.removeHostessFromPub(hostessId, currentPub.id).then((_) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('${hostess.name} removed from pub')),
                 );
