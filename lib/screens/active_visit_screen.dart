@@ -113,23 +113,37 @@ class ActiveVisitScreen extends ConsumerWidget {
                                                 // Hostess image
                                                 hostess.imagePath != null
                                                     ? ClipRRect(
-                                                        borderRadius: BorderRadius.circular(15),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(15),
                                                         child: Image.file(
-                                                          File(hostess.imagePath!),
+                                                          File(hostess
+                                                              .imagePath!),
                                                           width: 30,
                                                           height: 30,
                                                           fit: BoxFit.cover,
-                                                          errorBuilder: (context, error, stackTrace) {
+                                                          errorBuilder:
+                                                              (context, error,
+                                                                  stackTrace) {
                                                             return CircleAvatar(
                                                               radius: 15,
-                                                              backgroundColor: Colors.indigo[100],
+                                                              backgroundColor:
+                                                                  Colors.indigo[
+                                                                      100],
                                                               child: Text(
-                                                                hostess.name.isNotEmpty
-                                                                    ? hostess.name[0].toUpperCase()
+                                                                hostess.name
+                                                                        .isNotEmpty
+                                                                    ? hostess
+                                                                        .name[0]
+                                                                        .toUpperCase()
                                                                     : '?',
-                                                                style: const TextStyle(
-                                                                  color: Colors.indigo,
-                                                                  fontWeight: FontWeight.bold,
+                                                                style:
+                                                                    const TextStyle(
+                                                                  color: Colors
+                                                                      .indigo,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
                                                                   fontSize: 12,
                                                                 ),
                                                               ),
@@ -139,14 +153,20 @@ class ActiveVisitScreen extends ConsumerWidget {
                                                       )
                                                     : CircleAvatar(
                                                         radius: 15,
-                                                        backgroundColor: Colors.indigo[100],
+                                                        backgroundColor:
+                                                            Colors.indigo[100],
                                                         child: Text(
-                                                          hostess.name.isNotEmpty
-                                                              ? hostess.name[0].toUpperCase()
+                                                          hostess.name
+                                                                  .isNotEmpty
+                                                              ? hostess.name[0]
+                                                                  .toUpperCase()
                                                               : '?',
-                                                          style: const TextStyle(
-                                                            color: Colors.indigo,
-                                                            fontWeight: FontWeight.bold,
+                                                          style:
+                                                              const TextStyle(
+                                                            color:
+                                                                Colors.indigo,
+                                                            fontWeight:
+                                                                FontWeight.bold,
                                                             fontSize: 12,
                                                           ),
                                                         ),
@@ -225,7 +245,8 @@ class ActiveVisitScreen extends ConsumerWidget {
                                                         Icons.card_giftcard,
                                                         color: Colors.indigo,
                                                         size: 20),
-                                                    tooltip: 'Give personal tip',
+                                                    tooltip:
+                                                        'Give personal tip',
                                                     padding: EdgeInsets.zero,
                                                     constraints:
                                                         const BoxConstraints(),
@@ -316,7 +337,7 @@ class ActiveVisitScreen extends ConsumerWidget {
                                 vertical: 4, horizontal: 8),
                             child: ExpansionTile(
                               title: Text(
-                                'Order ${index + 1}',
+                                _getOrderTypeTitle(order),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold),
                               ),
@@ -404,6 +425,56 @@ class ActiveVisitScreen extends ConsumerWidget {
         );
       },
     );
+  }
+
+  /// Get a descriptive title for the order based on its items
+  String _getOrderTypeTitle(Order order) {
+    if (order.items.isEmpty) {
+      return 'Empty Order';
+    }
+
+    // Get unique categories in the order
+    final categories = order.items.map((item) => item.category).toSet();
+
+    // If all items are the same category, show that category
+    if (categories.length == 1) {
+      final category = categories.first;
+      switch (category) {
+        case ItemCategory.drink:
+          return 'Drink Order';
+        case ItemCategory.food:
+          return 'Food Order';
+        case ItemCategory.service:
+          return 'Service Order';
+        case ItemCategory.hostessTime:
+          return 'Hostess Time';
+        case ItemCategory.hostessDrink:
+          return 'Hostess Drink';
+        case ItemCategory.hostessTip:
+          return 'Hostess Tip';
+      }
+    }
+
+    // If mixed categories, determine the primary type
+    if (categories.contains(ItemCategory.hostessTime)) {
+      return 'Hostess Service';
+    } else if (categories.contains(ItemCategory.hostessDrink)) {
+      return 'Hostess Drink';
+    } else if (categories.contains(ItemCategory.hostessTip)) {
+      return 'Hostess Tip';
+    } else if (categories.contains(ItemCategory.food) &&
+        categories.contains(ItemCategory.drink)) {
+      return 'Food & Drink Order';
+    } else if (categories.contains(ItemCategory.food)) {
+      return 'Food Order';
+    } else if (categories.contains(ItemCategory.drink)) {
+      return 'Drink Order';
+    } else if (categories.contains(ItemCategory.service)) {
+      return 'Service Order';
+    }
+
+    // Fallback for any other combinations
+    return 'Mixed Order';
   }
 
   void _showAddOrderDialog(
@@ -566,7 +637,9 @@ class ActiveVisitScreen extends ConsumerWidget {
       if (personalTip != null) {
         provider.addPersonalTip(personalTip).then((_) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${hostess.name}')),
+            SnackBar(
+                content: Text(
+                    'Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${hostess.name}')),
           );
         }).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -615,23 +688,25 @@ class ActiveVisitScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              
+
               // Store context before async operations
               final navigatorContext = Navigator.of(context);
               final scaffoldContext = ScaffoldMessenger.of(context);
-              
+
               // Get current visit data before ending it
               final currentVisit = provider.activeVisit;
               final currentPub = provider.pubs.firstWhere(
                 (p) => p.id == currentVisit!.pubId,
                 orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),
               );
-              final currentHostesses = provider.getHostessesForPub(currentPub.id);
-              
+              final currentHostesses =
+                  provider.getHostessesForPub(currentPub.id);
+
               provider.endVisit().then((_) {
                 // Show bill summary dialog for the completed visit
-                final completedVisit = provider.visits.last; // The visit that was just ended
-                
+                final completedVisit =
+                    provider.visits.last; // The visit that was just ended
+
                 showDialog(
                   context: context,
                   barrierDismissible: false, // User must click close
