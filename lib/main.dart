@@ -1,20 +1,10 @@
 import 'package:flutter/material.dart';
-import 'providers/app_provider.dart';
 import 'screens/home_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-//void main() {
-//  runApp(const LombaroApp());
-//}
 
 void main() {
   runApp(ProviderScope(child: LombaroApp()));
 }
-
-// -  Widget build(BuildContext context) {
-// -    return ChangeNotifierProvider(
-// -      create: (context) => AppProvider(),
-// -      child: MaterialApp(
 
 /// Main application widget
 class LombaroApp extends ConsumerWidget {
