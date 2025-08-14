@@ -30,6 +30,16 @@ dev_dependencies:
   riverpod_lint: ^2.6.5
   riverpod_test: ^0.1.9
   mocktail: ^1.0.3
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+
+flutter_launcher_icons:
+  image_path: "assets/icons/app/lombaro.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  android: true
+  ios: false
+  macos:
+    generate: true
+
