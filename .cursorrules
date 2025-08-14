@@ -183,11 +183,288 @@ FormBuilderTextField(
 ```
 
 ## Testing Guidelines
-- Write unit tests for business logic
-- Test model serialization/deserialization
-- Test provider methods
-- Use proper test naming conventions
-- Mock dependencies appropriately
+
+### Test Structure & Organization
+- **Test Directory**: `test/` with subdirectories for different test types
+- **Model Tests**: `test/models/` - Test data models, serialization, validation
+- **Provider Tests**: `test/providers/` - Test business logic and state management
+- **Widget Tests**: `test/widgets/` - Test UI components and interactions
+- **Integration Tests**: `test/integration/` - Test end-to-end workflows
+- **Test Files**: Use `_test.dart` suffix (e.g., `hostess_test.dart`)
+
+### Testing Dependencies
+```yaml
+dev_dependencies:
+  riverpod_test: ^0.1.9
+  mocktail: ^1.0.3
+  flutter_test:
+    sdk: flutter
+```
+
+### Test Patterns & Conventions
+
+#### Model Tests
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lombaro/models/hostess.dart';
+
+void main() {
+  group('Hostess Model Tests', () {
+    test('should create hostess with required fields', () {
+      const hostess = Hostess(
+        id: 'test-id',
+        name: 'Test Hostess',
+        contact: 'test@example.com',
+        pubIds: ['pub1', 'pub2'],
+      );
+      expect(hostess.id, equals('test-id'));
+      expect(hostess.name, equals('Test Hostess'));
+    });
+
+    test('should create hostess using factory method', () {
+      final hostess = Hostess.create(
+        name: 'Test Hostess',
+        contact: 'test@example.com',
+        pubIds: ['pub1'],
+      );
+      expect(hostess.name, equals('Test Hostess'));
+      expect(hostess.id, isNotEmpty);
+    });
+
+    test('should copy hostess with new values', () {
+      const original = Hostess(id: '1', name: 'Original', pubIds: []);
+      final copied = original.copyWith(name: 'Updated');
+      expect(copied.name, equals('Updated'));
+      expect(copied.id, equals('1')); // Should remain unchanged
+    });
+
+    test('should serialize and deserialize correctly', () {
+      final hostess = Hostess.create(name: 'Test', contact: 'test@example.com');
+      final json = hostess.toJson();
+      final deserialized = Hostess.fromJson(json);
+      expect(deserialized, equals(hostess));
+    });
+  });
+}
+```
+
+#### Provider Tests (Riverpod)
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lombaro/providers/app_provider.dart';
+import 'package:lombaro/models/models.dart';
+
+void main() {
+  group('AppProvider Tests', () {
+    late ProviderContainer container;
+
+    setUp(() {
+      container = ProviderContainer();
+    });
+
+    tearDown(() {
+      container.dispose();
+    });
+
+    test('should start with empty data', () {
+      final provider = container.read(appProvider);
+      expect(provider.pubs, isEmpty);
+      expect(provider.hostesses, isEmpty);
+      expect(provider.visits, isEmpty);
+    });
+
+    test('should add pub correctly', () async {
+      final provider = container.read(appProvider);
+      final pub = Pub.create(name: 'Test Pub', address: 'Test Address');
+      
+      await provider.addPub(pub);
+      
+      expect(provider.pubs, contains(pub));
+      expect(provider.pubs.length, equals(1));
+    });
+  });
+}
+```
+
+#### Widget Tests
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lombaro/screens/hostess_detail_screen.dart';
+import 'package:lombaro/models/models.dart';
+
+void main() {
+  group('HostessDetailScreen Widget Tests', () {
+    late ProviderContainer container;
+    late Hostess testHostess;
+
+    setUp(() {
+      container = ProviderContainer();
+      testHostess = Hostess.create(
+        name: 'Test Hostess',
+        contact: 'test@example.com',
+        pubIds: ['pub1'],
+      );
+    });
+
+    tearDown(() {
+      container.dispose();
+    });
+
+    Widget createTestWidget() {
+      return MaterialApp(
+        home: ProviderScope(
+          parent: container,
+          child: HostessDetailScreen(hostess: testHostess),
+        ),
+      );
+    }
+
+    testWidgets('should display hostess name in app bar', (WidgetTester tester) async {
+      await tester.pumpWidget(createTestWidget());
+      expect(find.text('Test Hostess'), findsOneWidget);
+    });
+
+    testWidgets('should show edit button in app bar', (WidgetTester tester) async {
+      await tester.pumpWidget(createTestWidget());
+      expect(find.byIcon(Icons.edit), findsOneWidget);
+    });
+  });
+}
+```
+
+#### Integration Tests
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lombaro/providers/app_provider.dart';
+import 'package:lombaro/models/models.dart';
+
+void main() {
+  group('Hostess Workflow Integration Tests', () {
+    late ProviderContainer container;
+
+    setUp(() {
+      container = ProviderContainer();
+    });
+
+    tearDown(() {
+      container.dispose();
+    });
+
+    test('should handle complete hostess workflow', () async {
+      final provider = container.read(appProvider);
+
+      // 1. Create a pub
+      final pub = Pub.create(
+        name: 'Test Pub',
+        address: '123 Test Street',
+        hourlyRate: 20.0,
+        drinkPrice: 10.0,
+      );
+      await provider.addPub(pub);
+
+      // 2. Create a hostess
+      final hostess = Hostess.create(
+        name: 'Test Hostess',
+        contact: 'test@example.com',
+        pubIds: [pub.id],
+      );
+      await provider.addHostess(hostess);
+
+      // 3. Start a visit
+      await provider.startVisit(pub.id);
+      expect(provider.activeVisit, isNotNull);
+      expect(provider.activeVisit!.pubId, equals(pub.id));
+
+      // 4. Add hostess to visit
+      await provider.addHostessToVisit(hostess.id);
+      expect(provider.activeVisit!.activeHostessIds, contains(hostess.id));
+
+      // 5. End visit
+      await provider.endVisit();
+      expect(provider.activeVisit, isNull);
+      expect(provider.visits, hasLength(1));
+    });
+  });
+}
+```
+
+### Testing Best Practices
+
+#### Test Naming
+- Use descriptive test names that explain the scenario
+- Follow pattern: `should [expected behavior] when [condition]`
+- Group related tests using `group()`
+- Use `test()` for unit tests, `testWidgets()` for widget tests
+
+#### Test Data
+- Create test data using factory methods (`Model.create()`)
+- Use consistent test data across related tests
+- Avoid hardcoded values in assertions when possible
+- Use `setUp()` and `tearDown()` for common test setup
+
+#### Assertions
+- Use specific matchers (`equals`, `contains`, `isEmpty`, etc.)
+- Test both positive and negative cases
+- Verify edge cases and error conditions
+- Test data integrity and business rules
+
+#### Mocking (when needed)
+```dart
+import 'package:mocktail/mocktail.dart';
+
+class MockDataService extends Mock implements DataService {}
+
+void main() {
+  late MockDataService mockDataService;
+
+  setUp(() {
+    mockDataService = MockDataService();
+    
+    // Register fallback values for custom types
+    registerFallbackValue(Hostess.create(name: 'fallback'));
+    registerFallbackValue(Pub.create(name: 'fallback'));
+    
+    // Mock methods
+    when(() => mockDataService.loadData()).thenAnswer((_) async => []);
+    when(() => mockDataService.saveData(any())).thenAnswer((_) async {});
+  });
+}
+```
+
+### Test Coverage Goals
+- **Models**: 100% coverage (all methods, edge cases)
+- **Providers**: 90%+ coverage (business logic, error handling)
+- **Widgets**: 80%+ coverage (UI interactions, state changes)
+- **Integration**: Key workflows and user journeys
+
+### Running Tests
+```bash
+# Run all tests
+flutter test
+
+# Run specific test file
+flutter test test/models/hostess_test.dart
+
+# Run with coverage
+flutter test --coverage
+
+# Run tests with verbose output
+flutter test --verbose
+
+# Run tests in watch mode (development)
+flutter test --watch
+```
+
+### Test Maintenance
+- Update tests when models or business logic changes
+- Keep test data consistent with current model structure
+- Review and refactor tests regularly
+- Document complex test scenarios
+- Monitor test performance and execution time
 
 ## Performance Considerations
 - Use `const` constructors where possible
@@ -226,13 +503,19 @@ FormBuilderTextField(
 - Don't forget to validate user inputs
 - Don't ignore loading states
 - Don't hardcode values that should be configurable
+- **Don't skip writing tests** for new functionality
+- **Don't write brittle tests** that depend on implementation details
+- **Don't forget to test edge cases** and error conditions
+- **Don't ignore test failures** - fix them immediately
 
 ## When Making Changes
 1. Understand the business model first
 2. Follow the established patterns
-3. Update tests if needed
+3. **Write/Update Tests**: Always write tests for new functionality
 4. Check for proper error handling
 5. Ensure UI consistency
 6. Update documentation if necessary
-7. Run tests before committing
+7. **Run Tests**: Execute `flutter test` before committing
 8. Consider performance implications
+9. **Test Coverage**: Aim for high test coverage (80%+)
+10. **Test Quality**: Ensure tests are meaningful and maintainable
