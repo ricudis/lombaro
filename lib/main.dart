@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'providers/app_provider.dart';
 import 'screens/home_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+//void main() {
+//  runApp(const LombaroApp());
+//}
 
 void main() {
-  runApp(const LombaroApp());
+  runApp(ProviderScope(child: LombaroApp()));
 }
 
+// -  Widget build(BuildContext context) {
+// -    return ChangeNotifierProvider(
+// -      create: (context) => AppProvider(),
+// -      child: MaterialApp(
+
 /// Main application widget
-class LombaroApp extends StatelessWidget {
+class LombaroApp extends ConsumerWidget {
   const LombaroApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => AppProvider(),
-      child: MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp(
         title: 'Lombaro - Pub Bill Manager',
         theme: ThemeData(
           primarySwatch: Colors.indigo,
@@ -43,7 +50,6 @@ class LombaroApp extends StatelessWidget {
         ),
         home: const HomeScreen(),
         debugShowCheckedModeBanner: false,
-      ),
-    );
+      );
   }
 }

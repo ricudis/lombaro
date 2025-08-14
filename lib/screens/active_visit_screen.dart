@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
@@ -13,13 +13,14 @@ import '../widgets/bill_summary_dialog.dart';
 import 'home_screen.dart';
 
 /// Screen for managing an active visit
-class ActiveVisitScreen extends StatelessWidget {
+class ActiveVisitScreen extends ConsumerWidget {
   const ActiveVisitScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<AppProvider>(
-      builder: (context, provider, child) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final provider = ref.watch(appProvider);
         final activeVisit = provider.activeVisit;
         if (activeVisit == null || !activeVisit.isActive) {
           return const Scaffold(
@@ -61,7 +62,7 @@ class ActiveVisitScreen extends StatelessWidget {
             actions: [
               IconButton(
                 onPressed: () =>
-                    _showBillSummary(context, activeVisit, hostesses),
+                    _showBillSummary(context, activeVisit, hostesses, ref),
                 icon: const Icon(Icons.receipt),
                 tooltip: 'View Bill',
               ),
@@ -264,7 +265,7 @@ class ActiveVisitScreen extends StatelessWidget {
                           Expanded(
                             child: ElevatedButton.icon(
                               onPressed: () =>
-                                  _showAddOrderDialog(context, pub),
+                                  _showAddOrderDialog(context, pub, ref),
                               icon: const Icon(Icons.add),
                               label: const Text('Add Order'),
                               style: ElevatedButton.styleFrom(
@@ -408,6 +409,7 @@ class ActiveVisitScreen extends StatelessWidget {
   void _showAddOrderDialog(
     BuildContext context,
     Pub pub,
+    WidgetRef ref,
   ) {
     showDialog(
       context: context,
@@ -416,7 +418,7 @@ class ActiveVisitScreen extends StatelessWidget {
       ),
     ).then((order) {
       if (order != null) {
-        final provider = context.read<AppProvider>();
+        final provider = ref.watch(appProvider);
         provider.addOrder(order).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Error adding order: $error')),
@@ -579,8 +581,9 @@ class ActiveVisitScreen extends StatelessWidget {
     BuildContext context,
     Visit activeVisit,
     List<Hostess> hostesses,
+    WidgetRef ref,
   ) {
-    final provider = context.read<AppProvider>();
+    final provider = ref.watch(appProvider);
     final pub = provider.pubs.firstWhere(
       (p) => p.id == activeVisit.pubId,
       orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),

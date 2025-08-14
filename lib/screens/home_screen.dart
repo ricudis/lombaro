@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
@@ -10,21 +10,22 @@ import 'active_visit_screen.dart';
 import 'hostess_overview_screen.dart';
 
 /// Main home screen showing pubs and active visit status
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Initialize the provider when the screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final provider = context.read<AppProvider>();
+      // final provider = context.read<AppProvider>();
+      final provider = ref.read(appProvider);
       await provider.initialize();
 
       // Check if there's an active visit and navigate to it (only once)
@@ -51,8 +52,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AppProvider>(
-      builder: (context, provider, child) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final provider = ref.watch(appProvider);
         return Scaffold(
           appBar: AppBar(
             title: const Text('Lombaro - Pub Bill Manager'),
@@ -77,11 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          body: provider.pubs.isEmpty
-              ? const Center(
-                  child: CircularProgressIndicator(),
-                )
-              : ListView.builder(
+          body: ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: provider.pubs.length,
                   itemBuilder: (context, index) {

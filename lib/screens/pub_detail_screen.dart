@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
@@ -11,7 +11,7 @@ import '../widgets/bill_summary_dialog.dart';
 import 'active_visit_screen.dart';
 
 /// Screen for displaying pub details and managing visits
-class PubDetailScreen extends StatefulWidget {
+class PubDetailScreen extends ConsumerStatefulWidget {
   final Pub pub;
 
   const PubDetailScreen({
@@ -20,10 +20,10 @@ class PubDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<PubDetailScreen> createState() => _PubDetailScreenState();
+  ConsumerState<PubDetailScreen> createState() => _PubDetailScreenState();
 }
 
-class _PubDetailScreenState extends State<PubDetailScreen>
+class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
@@ -41,8 +41,9 @@ class _PubDetailScreenState extends State<PubDetailScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AppProvider>(
-      builder: (context, provider, child) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final provider = ref.watch(appProvider);
         // Get the current pub from the provider to ensure we have the latest data
         final currentPub = provider.pubs.firstWhere(
           (p) => p.id == widget.pub.id,
@@ -152,7 +153,6 @@ class _PubDetailScreenState extends State<PubDetailScreen>
                         ),
                       ),
                     ),
-                  
                   // Active visit section at the top
                   if (hasActiveVisit && isThisPubActive) ...[
                     Container(
@@ -614,7 +614,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
     IconData icon,
     Color color,
   ) {
-    final provider = context.read<AppProvider>();
+    final provider = ref.watch(appProvider);
     return Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -749,7 +749,7 @@ class _PubDetailScreenState extends State<PubDetailScreen>
   }
 
   void _removeHostessFromPub(String hostessId, Pub currentPub) {
-    final provider = context.read<AppProvider>();
+    final provider = ref.watch(appProvider);
     final hostess = provider.hostesses.firstWhere((h) => h.id == hostessId);
 
     showDialog(

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
@@ -8,7 +8,7 @@ import '../widgets/add_personal_tip_dialog.dart';
 import '../widgets/hostess_image_picker.dart';
 
 /// Screen for displaying and editing hostess details
-class HostessDetailScreen extends StatefulWidget {
+class HostessDetailScreen extends ConsumerStatefulWidget {
   final Hostess hostess;
 
   const HostessDetailScreen({
@@ -17,10 +17,10 @@ class HostessDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<HostessDetailScreen> createState() => _HostessDetailScreenState();
+  ConsumerState<HostessDetailScreen> createState() => _HostessDetailScreenState();
 }
 
-class _HostessDetailScreenState extends State<HostessDetailScreen> {
+class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
   late TextEditingController _nameController;
   late TextEditingController _contactController;
 
@@ -42,8 +42,9 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Consumer<AppProvider>(
-          builder: (context, provider, child) {
+        title: Consumer(
+          builder: (context, ref, child) {
+            final provider = ref.watch(appProvider);
             final currentHostess = provider.hostesses.firstWhere(
               (h) => h.id == widget.hostess.id,
               orElse: () => widget.hostess,
@@ -56,19 +57,20 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
-            onPressed: () => _showEditDialog(context),
+            onPressed: () => _showEditDialog(context, ref),
             tooltip: 'Edit Hostess',
           ),
         ],
       ),
-      body: Consumer<AppProvider>(
-        builder: (context, provider, child) {
+      body: Consumer(
+        builder: (context, ref, child) {
+          final provider = ref.watch(appProvider);
           // Get the current hostess data from the provider
           final currentHostess = provider.hostesses.firstWhere(
             (h) => h.id == widget.hostess.id,
             orElse: () => widget.hostess,
           );
-          
+
           final pubs = provider.pubs
               .where((pub) => currentHostess.pubIds.contains(pub.id))
               .toList();
@@ -457,7 +459,7 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
     );
   }
 
-  void _showEditDialog(BuildContext context) {
+  void _showEditDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -467,7 +469,7 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
           child: _EditHostessDialogContent(
             hostess: widget.hostess,
             onSave: (name, contact, imagePath) {
-              _saveChanges(context, name, contact, imagePath);
+              _saveChanges(context, name, contact, imagePath, ref);
             },
           ),
         ),
@@ -475,8 +477,8 @@ class _HostessDetailScreenState extends State<HostessDetailScreen> {
     );
   }
 
-  void _saveChanges(BuildContext context, String name, String contact, String? imagePath) {
-    final provider = context.read<AppProvider>();
+  void _saveChanges(BuildContext context, String name, String contact, String? imagePath, WidgetRef ref) {
+    final provider = ref.watch(appProvider);
     final updatedHostess = widget.hostess.copyWith(
       name: name,
       contact: contact,

@@ -1,17 +1,17 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../widgets/add_hostess_dialog.dart';
 import 'hostess_detail_screen.dart';
 
 /// Screen for displaying all hostesses
-class HostessOverviewScreen extends StatelessWidget {
+class HostessOverviewScreen extends ConsumerWidget {
   const HostessOverviewScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Hostesses'),
@@ -20,13 +20,14 @@ class HostessOverviewScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: () => _showAddHostessDialog(context),
+            onPressed: () => _showAddHostessDialog(context, ref),
             tooltip: 'Add Hostess',
           ),
         ],
       ),
-      body: Consumer<AppProvider>(
-        builder: (context, provider, child) {
+      body: Consumer(
+        builder: (context, ref, child) {
+          final provider = ref.watch(appProvider);
           final hostesses = provider.hostesses;
 
           if (hostesses.isEmpty) {
@@ -177,8 +178,8 @@ class HostessOverviewScreen extends StatelessWidget {
     );
   }
 
-  void _showAddHostessDialog(BuildContext context) {
-    final provider = context.read<AppProvider>();
+  void _showAddHostessDialog(BuildContext context, WidgetRef ref) {
+    final provider = ref.watch(appProvider);
 
     // Create a dummy pub for the dialog (since it requires a pub)
     final dummyPub = Pub.create(

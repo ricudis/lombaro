@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/models.dart';
 import '../services/data_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Main app state provider using ChangeNotifier
 class AppProvider extends ChangeNotifier {
@@ -21,7 +22,8 @@ class AppProvider extends ChangeNotifier {
   List<Visit> get visits => _visits;
   Visit? get activeVisit => _activeVisit;
   List<PersonalTip> get personalTips => _personalTips;
-  bool get hasInitialNavigationToActiveVisit => _hasInitialNavigationToActiveVisit;
+  bool get hasInitialNavigationToActiveVisit =>
+      _hasInitialNavigationToActiveVisit;
 
   /// Initialize the app by loading data
   Future<void> initialize() async {
@@ -315,3 +317,7 @@ class AppProvider extends ChangeNotifier {
     super.dispose();
   }
 }
+
+final appProvider = ChangeNotifierProvider<AppProvider>((ref) {
+  return AppProvider();
+});
