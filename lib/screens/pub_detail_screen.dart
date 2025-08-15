@@ -407,7 +407,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                         ),
                       ),
                       IconButton(
-                        onPressed: () => _showAddMenuItemDialog(context, currentPub),
+                        onPressed: () =>
+                            _showAddMenuItemDialog(context, currentPub),
                         icon: const Icon(Icons.add),
                         tooltip: 'Add Menu Item',
                         style: IconButton.styleFrom(
@@ -449,13 +450,15 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              onPressed: () => _editMenuItem(context, item, currentPub),
+                              onPressed: () =>
+                                  _editMenuItem(context, item, currentPub),
                               icon: const Icon(Icons.edit),
                               iconSize: 20,
                               tooltip: 'Edit Menu Item',
                             ),
                             IconButton(
-                              onPressed: () => _deleteMenuItem(item.id, provider),
+                              onPressed: () =>
+                                  _deleteMenuItem(item.id, provider),
                               icon: const Icon(Icons.delete),
                               iconSize: 20,
                               color: Colors.red[300],
@@ -474,8 +477,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
       ),
     );
   }
-
-
 
   Widget _buildHistoryTab(BuildContext context, AppProvider provider) {
     // Get the current pub from the provider to ensure we have the latest data
@@ -639,8 +640,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     );
   }
 
-
-
   void _showStartVisitDialog(
       BuildContext context, AppProvider provider, Pub currentPub) {
     provider.startVisit(currentPub.id).then((_) {
@@ -751,7 +750,7 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
 
   void _showAddMenuItemDialog(BuildContext context, Pub currentPub) {
     final formKey = GlobalKey<FormBuilderState>();
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -818,16 +817,17 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                   price: double.parse(formData['price']),
                   category: formData['category'],
                 );
-                
+
                 final provider = ref.watch(appProvider);
                 final updatedPub = currentPub.copyWith(
                   menuItems: [...currentPub.menuItems, newItem],
                 );
-                
+
                 provider.updatePub(updatedPub).then((_) {
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('${newItem.name} added successfully')),
+                    SnackBar(
+                        content: Text('${newItem.name} added successfully')),
                   );
                 }).catchError((error) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -845,7 +845,7 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
 
   void _editMenuItem(BuildContext context, MenuItem item, Pub currentPub) {
     final formKey = GlobalKey<FormBuilderState>();
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -917,20 +917,22 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                   price: double.parse(formData['price']),
                   category: formData['category'],
                 );
-                
+
                 final provider = ref.watch(appProvider);
                 final updatedMenuItems = currentPub.menuItems.map((menuItem) {
                   return menuItem.id == item.id ? updatedItem : menuItem;
                 }).toList();
-                
+
                 final updatedPub = currentPub.copyWith(
                   menuItems: updatedMenuItems,
                 );
-                
+
                 provider.updatePub(updatedPub).then((_) {
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('${updatedItem.name} updated successfully')),
+                    SnackBar(
+                        content:
+                            Text('${updatedItem.name} updated successfully')),
                   );
                 }).catchError((error) {
                   ScaffoldMessenger.of(context).showSnackBar(
