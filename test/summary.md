@@ -215,7 +215,47 @@ flutter test
 ## Next Steps
 
 1. ✅ **Add More Model Tests**: Created comprehensive tests for all models (103 tests)
-2. **Add Coverage**: Run `flutter test --coverage` to measure test coverage
+2. ✅ **Add Coverage**: Measured test coverage (30.4% overall coverage)
+
+## Test Coverage Report
+
+### Overall Coverage: 30.4% (800 of 2632 lines)
+
+### Coverage by Category:
+- **Models**: Excellent coverage (95%+ for most models)
+  - `hostess.dart`: 100% (25/25 lines)
+  - `order.dart`: 100% (32/32 lines)
+  - `order_item.dart`: 97% (37/38 lines)
+  - `personal_tip.dart`: 88% (23/26 lines)
+  - `visit.dart`: 85% (129/152 lines)
+  - `pub.dart`: 99% (68/69 lines)
+  - `hostess_assignment.dart`: 97% (32/33 lines)
+
+- **Providers**: Good coverage (86% - 178/208 lines)
+  - `app_provider.dart`: 86% (178/208 lines)
+
+- **Screens**: Limited coverage (mostly untested)
+  - `hostess_detail_screen.dart`: 80% (198/247 lines)
+  - `active_visit_screen.dart`: 0.4% (1/275 lines)
+  - `home_screen.dart`: 18% (23/125 lines)
+  - `pub_detail_screen.dart`: 0% (0/409 lines)
+  - `hostess_overview_screen.dart`: 1% (1/88 lines)
+
+- **Widgets**: Minimal coverage (mostly untested)
+  - `hostess_image_picker.dart`: 65% (34/52 lines)
+  - `pub_form_dialog.dart`: 2% (1/66 lines)
+  - Most widgets: 0% coverage
+
+- **Services**: No coverage
+  - `data_service.dart`: 0% (0/122 lines)
+
+- **Utils**: Limited coverage
+  - `formatters.dart`: 31% (11/35 lines)
+
+### Coverage Report Files:
+- **Raw Data**: `coverage/lcov.info` - Detailed line-by-line coverage data
+- **HTML Report**: `coverage/html/index.html` - Interactive coverage report
+- **Command**: `genhtml coverage/lcov.info -o coverage/html` - Generate HTML report
 
 ## Test Documentation
 - **README**: `test/README.md` - Comprehensive documentation
