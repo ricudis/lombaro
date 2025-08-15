@@ -80,3 +80,6 @@ Desktop.ini
 
 # Temporaries
 *~
+
+# Test coverage
+coverage/
