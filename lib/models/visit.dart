@@ -218,15 +218,11 @@ class Visit {
         .toList();
   }
 
-  /// Get all hostess IDs from hostess time orders
+  /// Get all hostess IDs from hostess time orders (including completed visits)
   List<String> get allHostessIds {
     final hostessIds = <String>{};
     for (final order in hostessTimeOrders) {
-      for (final item in order.items) {
-        if (item.category == ItemCategory.hostessTime && item.quantity > 0) {
-          hostessIds.add(order.hostessId);
-        }
-      }
+      hostessIds.add(order.hostessId);
     }
     return hostessIds.toList();
   }

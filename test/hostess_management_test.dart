@@ -323,5 +323,60 @@ void main() {
       final totalHostessCost = updatedVisit.calculateHostessCost(pub);
       expect(totalHostessCost, equals(30.0));
     });
+
+    test('should include hostess in allHostessIds for completed visits', () {
+      final pub = Pub.create(
+        name: 'Test Pub',
+        address: '123 Test Street',
+        hourlyRate: 20.0,
+        drinkPrice: 10.0,
+      );
+
+      // Create a visit with a hostess
+      final visit = Visit.create(pubId: pub.id);
+      final hostess = Hostess.create(name: 'Test Hostess');
+      var updatedVisit = visit.addHostess(hostess.id);
+
+      // Verify hostess is in active visits
+      expect(updatedVisit.allHostessIds, contains(hostess.id));
+      expect(updatedVisit.activeHostessIds, contains(hostess.id));
+
+      // End the visit
+      updatedVisit = updatedVisit.end();
+
+      // Verify hostess is still in allHostessIds for completed visits
+      expect(updatedVisit.allHostessIds, contains(hostess.id));
+      expect(updatedVisit.activeHostessIds, isEmpty);
+      expect(updatedVisit.isActive, isFalse);
+    });
+
+    test('should populate hostess visit history correctly', () {
+      final pub = Pub.create(
+        name: 'Test Pub',
+        address: '123 Test Street',
+        hourlyRate: 20.0,
+        drinkPrice: 10.0,
+      );
+
+      final hostess = Hostess.create(name: 'Test Hostess');
+
+      // Create multiple visits with this hostess
+      final visit1 = Visit.create(pubId: pub.id).addHostess(hostess.id);
+      final visit2 = Visit.create(pubId: pub.id).addHostess(hostess.id);
+
+      // End one visit
+      final completedVisit = visit1.end();
+
+      // Simulate the hostess detail screen logic
+      final allVisits = [completedVisit, visit2];
+      final hostessVisits = allVisits
+          .where((visit) => visit.allHostessIds.contains(hostess.id))
+          .toList();
+
+      // Should find both visits (completed and active)
+      expect(hostessVisits.length, equals(2));
+      expect(hostessVisits, contains(completedVisit));
+      expect(hostessVisits, contains(visit2));
+    });
   });
 }
