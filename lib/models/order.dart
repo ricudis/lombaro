@@ -41,7 +41,7 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(
       id: json['id'] as String,
-      hostessId: json['hostessId'] as String? ?? json['waitressId'] as String,
+      hostessId: json['hostessId'] as String,
       items: (json['items'] as List)
           .map((item) => OrderItem.fromJson(item))
           .toList(),
@@ -77,4 +77,4 @@ class Order {
       items: items.where((item) => item.id != itemId).toList(),
     );
   }
-} 
+}

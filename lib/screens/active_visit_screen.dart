@@ -32,10 +32,6 @@ class ActiveVisitScreen extends ConsumerWidget {
 
         final pub = provider.pubs.firstWhere(
           (p) => p.id == activeVisit.pubId,
-          orElse: () => Pub.create(
-            name: 'Unknown Pub',
-            address: 'Unknown Address',
-          ),
         );
         final hostesses = provider.getHostessesForPub(pub.id);
 
@@ -374,8 +370,6 @@ class ActiveVisitScreen extends ConsumerWidget {
                                     item.category == ItemCategory.hostessTime) {
                                   final hostess = hostesses.firstWhere(
                                     (h) => h.id == order.hostessId,
-                                    orElse: () =>
-                                        Hostess.create(name: 'Unknown'),
                                   );
                                   hostessName = hostess.name;
                                 }
@@ -680,7 +674,6 @@ class ActiveVisitScreen extends ConsumerWidget {
     final provider = ref.watch(appProvider);
     final pub = provider.pubs.firstWhere(
       (p) => p.id == activeVisit.pubId,
-      orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),
     );
 
     showDialog(
@@ -718,7 +711,6 @@ class ActiveVisitScreen extends ConsumerWidget {
               final currentVisit = provider.activeVisit;
               final currentPub = provider.pubs.firstWhere(
                 (p) => p.id == currentVisit!.pubId,
-                orElse: () => Pub.create(name: 'Unknown', address: 'Unknown'),
               );
               final currentHostesses =
                   provider.getHostessesForPub(currentPub.id);

@@ -98,16 +98,16 @@ dev_dependencies:
 
 ### ✅ Working Tests
 - **Model Tests**: 100% working - All Hostess model tests pass
-- **Pricing Tests**: 100% working - Per-minute rate conversion implemented for easier debugging
+- **Pricing Tests**: 100% working - Per-minute rate conversion implemented
 - **Test Infrastructure**: Complete setup with proper dependencies
 
 ### 🔧 Recent Improvements
-- **Per-Minute Rate Conversion**: Converted hourly rates to per-minute rates for easier debugging
+- **Per-Minute Rate Conversion**: Converted hourly rates to per-minute rates
   - Added `minuteRate` property to `Pub` model
   - Updated `calculateServiceCost` method to use per-minute calculation
   - Updated UI to display per-minute rates (3 decimal places for precision)
   - Added comprehensive tests for rate conversion accuracy
-  - Maintains backward compatibility with existing hourly rate system
+  
 
 - **Fixed Hostess Cost Calculation**: Corrected billing calculation to properly account for hostess time
   - Added `calculateHostessCost(Pub pub)` method to Visit model

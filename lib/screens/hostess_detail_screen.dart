@@ -17,7 +17,8 @@ class HostessDetailScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<HostessDetailScreen> createState() => _HostessDetailScreenState();
+  ConsumerState<HostessDetailScreen> createState() =>
+      _HostessDetailScreenState();
 }
 
 class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
@@ -47,7 +48,6 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
             final provider = ref.watch(appProvider);
             final currentHostess = provider.hostesses.firstWhere(
               (h) => h.id == widget.hostess.id,
-              orElse: () => widget.hostess,
             );
             return Text(currentHostess.name);
           },
@@ -68,7 +68,6 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
           // Get the current hostess data from the provider
           final currentHostess = provider.hostesses.firstWhere(
             (h) => h.id == widget.hostess.id,
-            orElse: () => widget.hostess,
           );
 
           final pubs = provider.pubs
@@ -77,8 +76,10 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
           final visits = provider.visits
               .where((visit) => visit.allHostessIds.contains(currentHostess.id))
               .toList();
-          final personalTips = provider.getPersonalTipsForHostess(currentHostess.id);
-          final totalPersonalTips = provider.getTotalPersonalTipsForHostess(currentHostess.id);
+          final personalTips =
+              provider.getPersonalTipsForHostess(currentHostess.id);
+          final totalPersonalTips =
+              provider.getTotalPersonalTipsForHostess(currentHostess.id);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -125,7 +126,7 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
                               ),
                             ),
                           ),
-                        
+
                         Row(
                           children: [
                             CircleAvatar(
@@ -349,7 +350,8 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.card_giftcard, color: Colors.indigo),
+                            const Icon(Icons.card_giftcard,
+                                color: Colors.indigo),
                             const SizedBox(width: 8),
                             const Text(
                               'Personal Tips',
@@ -374,7 +376,8 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
                           children: [
                             Expanded(
                               child: ElevatedButton.icon(
-                                onPressed: () => _showAddPersonalTipDialog(context, currentHostess, provider),
+                                onPressed: () => _showAddPersonalTipDialog(
+                                    context, currentHostess, provider),
                                 icon: const Icon(Icons.card_giftcard),
                                 label: const Text('Give Personal Tip'),
                                 style: ElevatedButton.styleFrom(
@@ -400,11 +403,13 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.attach_money, size: 16, color: Colors.green),
+                                  const Icon(Icons.attach_money,
+                                      size: 16, color: Colors.green),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           Formatters.formatCurrency(tip.amount),
@@ -477,7 +482,8 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
     );
   }
 
-  void _saveChanges(BuildContext context, String name, String contact, String? imagePath, WidgetRef ref) {
+  void _saveChanges(BuildContext context, String name, String contact,
+      String? imagePath, WidgetRef ref) {
     final provider = ref.watch(appProvider);
     final updatedHostess = widget.hostess.copyWith(
       name: name,
@@ -496,7 +502,8 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
     });
   }
 
-  void _showAddPersonalTipDialog(BuildContext context, Hostess hostess, AppProvider provider) {
+  void _showAddPersonalTipDialog(
+      BuildContext context, Hostess hostess, AppProvider provider) {
     showDialog(
       context: context,
       builder: (context) => AddPersonalTipDialog(hostess: hostess),
@@ -504,7 +511,9 @@ class _HostessDetailScreenState extends ConsumerState<HostessDetailScreen> {
       if (personalTip != null) {
         provider.addPersonalTip(personalTip).then((_) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${hostess.name}')),
+            SnackBar(
+                content: Text(
+                    'Personal tip of ${Formatters.formatCurrency(personalTip.amount)} given to ${hostess.name}')),
           );
         }).catchError((error) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -527,7 +536,8 @@ class _EditHostessDialogContent extends StatefulWidget {
   });
 
   @override
-  State<_EditHostessDialogContent> createState() => _EditHostessDialogContentState();
+  State<_EditHostessDialogContent> createState() =>
+      _EditHostessDialogContentState();
 }
 
 class _EditHostessDialogContentState extends State<_EditHostessDialogContent> {
@@ -571,7 +581,7 @@ class _EditHostessDialogContentState extends State<_EditHostessDialogContent> {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           TextFormField(
             controller: _nameController,
             decoration: const InputDecoration(
@@ -595,7 +605,7 @@ class _EditHostessDialogContentState extends State<_EditHostessDialogContent> {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           // Action buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.end,

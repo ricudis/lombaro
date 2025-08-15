@@ -181,7 +181,6 @@ class HostessOverviewScreen extends ConsumerWidget {
   void _showAddHostessDialog(BuildContext context, WidgetRef ref) {
     final provider = ref.watch(appProvider);
 
-    // Create a dummy pub for the dialog (since it requires a pub)
     final dummyPub = Pub.create(
       name: 'New Hostess',
       address: 'Temporary',

@@ -73,7 +73,7 @@ void main() {
       expect(pub.drinkPrice, equals(10.0));
     });
 
-    test('should calculate minute rate correctly for debugging', () {
+    test('should calculate minute rate correctly', () {
       // Test various hourly rates to ensure minute rate calculation is correct
       final testCases = [
         {'hourly': 15.0, 'expectedMinute': 15.0 / 60.0}, // 0.25 per minute
@@ -111,11 +111,11 @@ void main() {
       expect(cost, equals(50.0)); // 150 * (20.0/60.0) = 50.0
     });
 
-    test('should make debugging easier with per-minute rates', () {
-      // Example: Debugging a 45-minute visit
+    test('should calculate costs with per-minute rates', () {
+      // Example: Calculating a 45-minute visit
       final pub = Pub.create(
-        name: 'Debug Pub',
-        address: '456 Debug Street',
+        name: 'Test Pub',
+        address: '456 Test Street',
         hourlyRate: 24.0, // $24/hour
         drinkPrice: 12.0,
       );
@@ -133,7 +133,7 @@ void main() {
       final partialCost = pub.calculateServiceCost(partialHour);
       expect(partialCost, equals(30 * 0.4)); // 12.0
 
-      // Easy to debug odd durations
+      // Easy to calculate odd durations
       final oddDuration = Duration(minutes: 17);
       final oddCost = pub.calculateServiceCost(oddDuration);
       expect(oddCost, equals(17 * 0.4)); // 6.8

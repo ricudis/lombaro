@@ -62,7 +62,6 @@ class OrderItem {
       quantity: json['quantity'] as int,
       category: ItemCategory.values.firstWhere(
         (e) => e.name == json['category'],
-        orElse: () => ItemCategory.drink,
       ),
       timestamp: DateTime.parse(json['timestamp'] as String),
     );
@@ -85,4 +84,4 @@ class OrderItem {
 
   /// Calculate the total cost for this order item
   double get totalCost => price * quantity;
-} 
+}

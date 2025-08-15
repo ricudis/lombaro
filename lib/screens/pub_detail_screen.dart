@@ -105,7 +105,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     // Get the current pub from the provider to ensure we have the latest data
     final currentPub = provider.pubs.firstWhere(
       (p) => p.id == widget.pub.id,
-      orElse: () => widget.pub,
     );
     final totalSpent = provider.getTotalSpentAtPub(currentPub.id);
     final visits = provider.getVisitsForPub(currentPub.id);
@@ -397,7 +396,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     // Get the current pub from the provider to ensure we have the latest data
     final currentPub = provider.pubs.firstWhere(
       (p) => p.id == widget.pub.id,
-      orElse: () => widget.pub,
     );
     final menuItems = currentPub.menuItems;
     final drinks =
@@ -420,15 +418,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                ),
-              ),
-              ElevatedButton.icon(
-                onPressed: () => _showAddMenuItemDialog(context, provider),
-                icon: const Icon(Icons.add),
-                label: const Text('Add Item'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
                 ),
               ),
             ],
@@ -457,7 +446,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     // Get the current pub from the provider to ensure we have the latest data
     final currentPub = provider.pubs.firstWhere(
       (p) => p.id == widget.pub.id,
-      orElse: () => widget.pub,
     );
     final visits = provider.getVisitsForPub(currentPub.id);
 
@@ -667,12 +655,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    onPressed: () =>
-                        _showEditMenuItemDialog(context, item, provider),
-                    icon: const Icon(Icons.edit),
-                    iconSize: 20,
-                  ),
-                  IconButton(
                     onPressed: () => _deleteMenuItem(item.id, provider),
                     icon: const Icon(Icons.delete),
                     iconSize: 20,
@@ -792,23 +774,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
           ),
         ],
       ),
-    );
-  }
-
-  void _showAddMenuItemDialog(BuildContext context, AppProvider provider) {
-    // This would typically show a dialog to add menu items
-    // For now, we'll just show a placeholder
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add menu item functionality coming soon')),
-    );
-  }
-
-  void _showEditMenuItemDialog(
-      BuildContext context, MenuItem item, AppProvider provider) {
-    // This would typically show a dialog to edit menu items
-    // For now, we'll just show a placeholder
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Edit menu item functionality coming soon')),
     );
   }
 

@@ -64,7 +64,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 FormBuilderTextField(
                   name: 'name',
                   decoration: const InputDecoration(
@@ -275,11 +275,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              // This would typically save the menu item
-              // For now, we'll just close the dialog
-              Navigator.of(context).pop();
-            },
+            onPressed: () => Navigator.of(context).pop(),
             child: const Text('Add'),
           ),
         ],
@@ -288,8 +284,6 @@ class _PubFormDialogState extends State<PubFormDialog> {
   }
 
   void _editMenuItem(int index) {
-    // This would typically show an edit dialog
-    // For now, we'll just show a placeholder
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Edit menu item functionality coming soon')),
     );
@@ -300,8 +294,6 @@ class _PubFormDialogState extends State<PubFormDialog> {
       _menuItems.removeAt(index);
     });
   }
-
-
 
   void _savePub() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 
@@ -40,18 +40,13 @@ class DataService {
     _visits = getVisits();
     _activeVisit = getActiveVisit();
     _personalTips = getPersonalTips();
-    debugPrint(
-        'Loaded ${_pubs.length} pubs, ${_hostesses.length} hostesses, ${_visits.length} visits, ${_personalTips.length} personal tips');
   }
 
   /// Load sample data if no data exists
   Future<void> _loadSampleDataIfNeeded() async {
     final pubs = getPubs();
-    debugPrint('Checking for sample data: ${pubs.length} pubs found');
     if (pubs.isEmpty) {
-      debugPrint('Loading sample data...');
       await _loadSampleData();
-      debugPrint('Sample data loaded successfully');
     }
   }
 
@@ -230,13 +225,6 @@ class DataService {
     return visits.where((v) => v.pubId == pubId).toList();
   }
 
-  double getTotalSpentAtPub(String pubId) {
-    final visits = getVisitsForPub(pubId);
-    // Note: This method doesn't include hostess costs since it doesn't have access to pub pricing
-    // Use AppProvider.getTotalSpentAtPub() instead for accurate billing including hostess costs
-    return visits.fold(0.0, (sum, visit) => sum + visit.totalBill);
-  }
-
   /// Clear all stored data and reset to initial state
   Future<void> clearAllData() async {
     await _prefs.remove(_pubsKey);
@@ -251,7 +239,5 @@ class DataService {
     _visits = [];
     _activeVisit = null;
     _personalTips = [];
-
-    debugPrint('All data cleared successfully');
   }
 }

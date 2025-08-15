@@ -116,14 +116,6 @@ class Visit {
         // Find hostess time item (we don't need to store it since we're not using the quantity)
         order.items.firstWhere(
           (item) => item.category == ItemCategory.hostessTime,
-          orElse: () => OrderItem.create(
-            menuItem: MenuItem.create(
-              name: 'Hostess Time',
-              price: 0.0,
-              category: ItemCategory.hostessTime,
-            ),
-            quantity: 0,
-          ),
         );
 
         // For completed visits, calculate duration from assignment to visit end
@@ -152,13 +144,6 @@ class Visit {
     final orderCost = totalOrderCost;
     final hostessCost = calculateHostessCost(pub);
     return orderCost + hostessCost + tip;
-  }
-
-  /// Backward compatibility getter for total bill (requires pub for hostess cost calculation)
-  double get totalBill {
-    // This is a legacy getter that doesn't include hostess costs
-    // Use calculateTotalBill(Pub pub) instead for proper billing
-    return totalOrderCost + tip;
   }
 
   /// Add an order to this visit

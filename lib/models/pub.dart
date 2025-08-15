@@ -6,7 +6,7 @@ class Pub {
   final String name;
   final String address;
   final double hourlyRate;
-  final double minuteRate; // Per-minute rate for easier debugging
+  final double minuteRate;
   final double drinkPrice;
   final List<String> hostessIds;
   final List<MenuItem> menuItems;
@@ -78,8 +78,7 @@ class Pub {
       hourlyRate: hourlyRate,
       minuteRate: minuteRate,
       drinkPrice: json['drinkPrice'] as double? ?? 8.0,
-      hostessIds:
-          List<String>.from(json['hostessIds'] ?? json['waitressIds'] ?? []),
+      hostessIds: List<String>.from(json['hostessIds'] ?? []),
       menuItems: (json['menuItems'] as List)
           .map((item) => MenuItem.fromJson(item))
           .toList(),
@@ -164,7 +163,6 @@ class MenuItem {
       price: json['price'] as double,
       category: ItemCategory.values.firstWhere(
         (e) => e.name == json['category'],
-        orElse: () => ItemCategory.drink,
       ),
     );
   }
