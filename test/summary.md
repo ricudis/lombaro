@@ -209,5 +209,40 @@ The test suite validates the core Lombaro business logic:
 - Personal tip tracking
 - Menu item management
 - Data analysis and reporting
+- **Error handling and edge cases** (new)
+- **UI dialog functionality** (new)
+- **Data consistency validation** (new)
 
-This test suite provides a solid foundation for ensuring the reliability and correctness of the Lombaro application as it evolves.
+## Recent Test Additions
+
+### Add Order Dialog Fix Tests
+- **Unselected Menu Items**: Tests that unselected menu items return quantity 0 without crashing
+- **Multiple Selection States**: Tests mixed scenarios with selected and unselected items
+- **Edge Cases**: Tests empty lists and invalid item IDs
+- **Simulates**: The `_getItemQuantity` method behavior that was causing "Bad state: No element" errors
+
+### Bill Summary Dialog Fix Tests
+- **Missing Hostess Data**: Tests graceful handling when hostess data is missing
+- **Orders with Missing Hostesses**: Tests processing orders that reference non-existent hostesses
+- **Hostess Time Breakdown**: Tests hostess time calculations with missing hostess data
+- **Mixed Scenarios**: Tests combinations of existing and missing hostess references
+- **Simulates**: The `firstWhere` calls in BillSummaryDialog that were causing crashes
+
+### Pub Hostess Count Fix Tests
+- **Linking Hostesses**: Tests that pub hostess count updates when linking hostesses
+- **New Hostess Creation**: Tests pub updates when creating new hostesses with pub assignments
+- **Multiple Hostesses**: Tests handling multiple hostesses linked to the same pub
+- **Unlinking Hostesses**: Tests pub count updates when removing hostess assignments
+- **Hostess Reassignment**: Tests moving hostesses between different pubs
+- **Edge Cases**: Tests empty pubs, non-existent hostesses, and duplicate IDs
+- **Data Consistency**: Tests bidirectional relationship integrity between hostesses and pubs
+- **Simulates**: The AppProvider `updateHostess` and `addHostess` methods that maintain pub hostess counts
+
+### Test Coverage
+- **Total Tests**: 29 tests (increased from 15)
+- **New Test Groups**: 3 additional test groups
+- **Error Scenarios**: Comprehensive coverage of edge cases and error conditions
+- **UI Functionality**: Tests for dialog behavior and data consistency
+- **Data Relationships**: Tests for bidirectional hostess-pub relationships
+
+This test suite provides a solid foundation for ensuring the reliability and correctness of the Lombaro application as it evolves, with enhanced coverage for error handling and UI functionality.

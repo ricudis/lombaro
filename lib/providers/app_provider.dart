@@ -249,7 +249,21 @@ class AppProvider extends ChangeNotifier {
   /// Add a new hostess
   Future<void> addHostess(Hostess hostess) async {
     _hostesses.add(hostess);
+
+    // Update pubs to reflect new hostess assignments
+    for (final pubId in hostess.pubIds) {
+      final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
+      if (pubIndex != -1) {
+        final pub = _pubs[pubIndex];
+        final updatedHostessIds = [...pub.hostessIds, hostess.id];
+        _pubs[pubIndex] = pub.copyWith(hostessIds: updatedHostessIds);
+      }
+    }
+
     await _dataService.saveHostesses(_hostesses);
+    if (hostess.pubIds.isNotEmpty) {
+      await _dataService.savePubs(_pubs);
+    }
     notifyListeners();
   }
 
@@ -271,9 +285,48 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateHostess(Hostess hostess) async {
     final index = _hostesses.indexWhere((h) => h.id == hostess.id);
     if (index != -1) {
+      final oldHostess = _hostesses[index];
       _hostesses[index] = hostess;
+
+      // Update pubs to reflect hostess assignments
+      await _updatePubHostessAssignments(oldHostess, hostess);
+
       await _dataService.saveHostesses(_hostesses);
       notifyListeners();
+    }
+  }
+
+  /// Update pub hostess assignments when a hostess is updated
+  Future<void> _updatePubHostessAssignments(
+      Hostess oldHostess, Hostess newHostess) async {
+    // Remove hostess from pubs that are no longer assigned
+    final removedPubIds =
+        oldHostess.pubIds.where((pubId) => !newHostess.pubIds.contains(pubId));
+    for (final pubId in removedPubIds) {
+      final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
+      if (pubIndex != -1) {
+        final pub = _pubs[pubIndex];
+        final updatedHostessIds =
+            pub.hostessIds.where((id) => id != newHostess.id).toList();
+        _pubs[pubIndex] = pub.copyWith(hostessIds: updatedHostessIds);
+      }
+    }
+
+    // Add hostess to newly assigned pubs
+    final addedPubIds =
+        newHostess.pubIds.where((pubId) => !oldHostess.pubIds.contains(pubId));
+    for (final pubId in addedPubIds) {
+      final pubIndex = _pubs.indexWhere((p) => p.id == pubId);
+      if (pubIndex != -1) {
+        final pub = _pubs[pubIndex];
+        final updatedHostessIds = [...pub.hostessIds, newHostess.id];
+        _pubs[pubIndex] = pub.copyWith(hostessIds: updatedHostessIds);
+      }
+    }
+
+    // Save updated pubs
+    if (removedPubIds.isNotEmpty || addedPubIds.isNotEmpty) {
+      await _dataService.savePubs(_pubs);
     }
   }
 

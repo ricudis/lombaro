@@ -139,6 +139,7 @@ class BillSummaryDialog extends StatelessWidget {
           ...visit.orders.expand((order) {
             final hostess = hostesses.firstWhere(
               (h) => h.id == order.hostessId,
+              orElse: () => Hostess.create(name: 'Unknown'),
             );
 
             return order.items
@@ -223,6 +224,7 @@ class BillSummaryDialog extends StatelessWidget {
     final hostessTimeData = hostessIds.map((hostessId) {
       final hostess = hostesses.firstWhere(
         (h) => h.id == hostessId,
+        orElse: () => Hostess.create(name: 'Unknown'),
       );
       final duration = visit.getHostessDuration(hostessId);
       final cost = pub.calculateServiceCost(duration);
