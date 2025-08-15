@@ -10,6 +10,8 @@ Lombaro is a Flutter application for managing pub visits, orders, and bills with
 - **Food and drink orders** go directly to the pub (not assigned to hostesses)
 - **Pricing** (hourly rates and drink prices) belongs to the pub, not individual hostesses
 - **Visit lifecycle**: Active visits can be modified, closed visits cannot be changed
+- **Hostess costs** are calculated based on total time allocated to a visit multiplied by the pub's rate
+- **Bidirectional relationships**: Hostess-pub assignments are maintained in both directions
 
 ## Code Style & Architecture
 
@@ -37,6 +39,7 @@ Lombaro is a Flutter application for managing pub visits, orders, and bills with
 - Use try-catch blocks for async operations
 - Validate form inputs with proper error messages
 - Handle edge cases gracefully (empty lists, null values)
+- Use `orElse` parameters in `firstWhere` calls for functional error handling
 
 ## File Organization
 
@@ -45,12 +48,14 @@ Lombaro is a Flutter application for managing pub visits, orders, and bills with
 - Use proper JSON serialization/deserialization
 - Include factory constructors for easy creation
 - Add proper documentation comments
+- Implement business logic methods (e.g., `calculateHostessCost`, `calculateTotalBill`)
 
 ### Providers (`lib/providers/`)
 - Centralize business logic in `AppProvider`
 - Use proper error handling and user feedback
 - Keep methods focused and single-purpose
 - Use async/await for data operations
+- Maintain bidirectional relationships (e.g., hostess-pub assignments)
 
 ### Screens (`lib/screens/`)
 - Keep screens focused on UI layout
@@ -98,25 +103,33 @@ Lombaro is a Flutter application for managing pub visits, orders, and bills with
 
 ## Data Models
 
+### Pub Model
+```dart
+class Pub {
+  final String id;
+  final String name;
+  final String address;
+  final double hourlyRate;
+  final double minuteRate; // Calculated as hourlyRate / 60.0
+  final double drinkPrice;
+  final List<String> hostessIds; // Bidirectional relationship with hostesses
+  final List<MenuItem> menuItems;
+  final double totalSpent;
+  final String? imagePath;
+  
+  // Business logic methods
+  double calculateServiceCost(Duration duration);
+}
+```
+
 ### Hostess Model
 ```dart
 class Hostess {
   final String id;
   final String name;
+  final String contact;
   final List<String> pubIds; // Pubs where this hostess works
-}
-```
-
-### HostessAssignment Model
-```dart
-class HostessAssignment {
-  final String id;
-  final String hostessId;
-  final String visitId;
-  final DateTime assignedAt;
-  final DateTime? unassignedAt;
-  final bool isActive;
-  final Duration duration;
+  final String? imagePath;
 }
 ```
 
@@ -125,12 +138,17 @@ class HostessAssignment {
 class Visit {
   final String id;
   final String pubId;
-  final List<HostessAssignment> hostessAssignments;
   final DateTime startTime;
   final DateTime? endTime;
   final List<Order> orders;
   final double tip;
   final bool isActive;
+  
+  // Business logic methods
+  double calculateHostessCost(Pub pub);
+  double calculateTotalBill(Pub pub);
+  Duration getHostessDuration(String hostessId);
+  List<String> get allHostessIds; // All hostesses who participated
 }
 ```
 
@@ -143,6 +161,38 @@ class Order {
   final DateTime timestamp;
 }
 ```
+
+### OrderItem Model
+```dart
+class OrderItem {
+  final String id;
+  final String menuItemId;
+  final int quantity;
+  final double price;
+  
+  // For hostess time tracking
+  final ItemCategory category; // drink, food, hostessTime
+}
+```
+
+## Billing Logic
+
+### Hostess Cost Calculation
+- **Formula**: Total time allocated × Pub's minute rate
+- **Time tracking**: Multiple non-overlapping time intervals per visit
+- **Aggregation**: Sum durations across all hostess time orders per hostess
+- **Rate source**: Pub's `minuteRate` (calculated from `hourlyRate`)
+
+### Total Bill Calculation
+- **Components**: Order costs + Hostess costs + Tip
+- **Order costs**: Sum of all food and drink order items
+- **Hostess costs**: Calculated using `calculateHostessCost(Pub pub)`
+- **Tip**: User-defined tip amount
+
+### Rate Display
+- **UI shows**: Per-minute rates for easier debugging and user understanding
+- **Storage**: Both `hourlyRate` and `minuteRate` are stored
+- **Calculation**: `minuteRate = hourlyRate / 60.0`
 
 ## Common Patterns
 
@@ -168,6 +218,21 @@ try {
     SnackBar(content: Text('Error: $error')),
   );
 }
+```
+
+### Functional Error Handling with firstWhere
+```dart
+// For handling missing data gracefully
+final item = items.firstWhere(
+  (item) => item.id == targetId,
+  orElse: () => DefaultItem.create(),
+);
+
+// For handling unselected menu items
+final quantity = selectedItems.firstWhere(
+  (item) => item.menuItemId == itemId,
+  orElse: () => OrderItem.create(menuItem: MenuItem.create(...), quantity: 0),
+).quantity;
 ```
 
 ### Form Validation
@@ -466,6 +531,31 @@ flutter test --watch
 - Document complex test scenarios
 - Monitor test performance and execution time
 
+## Recent Improvements & Fixes
+
+### Pub Hostess Count Fix
+- **Issue**: Pub hostess count always showed "0 hostesses" after linking hostesses
+- **Root Cause**: One-way relationship - only hostess was updated, not pub
+- **Solution**: Enhanced `updateHostess` and `addHostess` methods to maintain bidirectional relationships
+- **Implementation**: Added `_updatePubHostessAssignments` helper method
+- **Testing**: Added 7 comprehensive test cases covering all scenarios
+
+### Enhanced Billing Logic
+- **Per-Minute Rate Conversion**: Added `minuteRate` property for easier debugging
+- **Hostess Cost Calculation**: Fixed calculation to use total time × rate
+- **Multiple Time Intervals**: Support for non-overlapping time periods per visit
+- **Aggregated Totals**: Proper aggregation of hostess time across multiple assignments
+
+### Error Handling Improvements
+- **Functional orElse**: Re-introduced `orElse` parameters for valid "not found" scenarios
+- **Graceful Degradation**: Handle missing hostess data without crashing
+- **User Feedback**: Proper error messages for all failure scenarios
+
+### Code Cleanup
+- **Removed Obsolete Code**: Eliminated backward compatibility code and unused methods
+- **Reduced Redundancy**: Consolidated duplicate functionality
+- **Improved Maintainability**: Cleaner, more focused codebase
+
 ## Performance Considerations
 - Use `const` constructors where possible
 - Avoid unnecessary rebuilds
@@ -507,6 +597,8 @@ flutter test --watch
 - **Don't write brittle tests** that depend on implementation details
 - **Don't forget to test edge cases** and error conditions
 - **Don't ignore test failures** - fix them immediately
+- **Don't create one-way relationships** - maintain bidirectional data consistency
+- **Don't forget to update both sides** of relationships when linking/unlinking
 
 ## When Making Changes
 1. Understand the business model first
@@ -519,3 +611,5 @@ flutter test --watch
 8. Consider performance implications
 9. **Test Coverage**: Aim for high test coverage (80%+)
 10. **Test Quality**: Ensure tests are meaningful and maintainable
+11. **Verify Relationships**: Ensure bidirectional relationships are maintained
+12. **Check Data Consistency**: Verify that related data stays synchronized
