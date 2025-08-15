@@ -173,10 +173,7 @@ class ActiveVisitScreen extends ConsumerWidget {
                                                       ),
                                                 const SizedBox(width: 8),
                                                 Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
+                                                  child: Row(
                                                     children: [
                                                       Text(
                                                         hostess.name,
@@ -186,6 +183,7 @@ class ActiveVisitScreen extends ConsumerWidget {
                                                               FontWeight.bold,
                                                         ),
                                                       ),
+                                                      const SizedBox(width: 8),
                                                       Text(
                                                         Formatters.formatDuration(
                                                             activeVisit
@@ -196,6 +194,22 @@ class ActiveVisitScreen extends ConsumerWidget {
                                                           fontSize: 12,
                                                           color:
                                                               Colors.grey[600],
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Text(
+                                                        Formatters.formatCurrency(
+                                                            pub.calculateServiceCost(
+                                                                activeVisit
+                                                                    .getHostessDuration(
+                                                                        hostess
+                                                                            .id))),
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors
+                                                              .indigo[700],
+                                                          fontWeight:
+                                                              FontWeight.w500,
                                                         ),
                                                       ),
                                                     ],
@@ -328,9 +342,16 @@ class ActiveVisitScreen extends ConsumerWidget {
                         ),
                       )
                     : ListView.builder(
-                        itemCount: activeVisit.orders.length,
+                        itemCount: activeVisit.orders
+                            .where((order) => !order.items.any((item) =>
+                                item.category == ItemCategory.hostessTime))
+                            .length,
                         itemBuilder: (context, index) {
-                          final order = activeVisit.orders[index];
+                          final nonHostessTimeOrders = activeVisit.orders
+                              .where((order) => !order.items.any((item) =>
+                                  item.category == ItemCategory.hostessTime))
+                              .toList();
+                          final order = nonHostessTimeOrders[index];
 
                           return Card(
                             margin: const EdgeInsets.symmetric(
@@ -391,7 +412,7 @@ class ActiveVisitScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Total',
+                            'Total Bill',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -399,7 +420,7 @@ class ActiveVisitScreen extends ConsumerWidget {
                           ),
                           Text(
                             Formatters.formatCurrency(
-                                activeVisit.totalOrderCost),
+                                activeVisit.calculateTotalBill(pub)),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

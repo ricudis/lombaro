@@ -93,8 +93,71 @@ class Visit {
     return orders.fold(0.0, (sum, order) => sum + order.totalCost);
   }
 
-  /// Calculate the total bill including tip
+  /// Calculate the total hostess cost for this visit
+  double calculateHostessCost(Pub pub) {
+    double totalHostessCost = 0.0;
+
+    // Group hostess time orders by hostess ID to handle multiple assignments
+    final hostessAssignments = <String, List<Order>>{};
+
+    for (final order in hostessTimeOrders) {
+      hostessAssignments.putIfAbsent(order.hostessId, () => []).add(order);
+    }
+
+    // Calculate cost for each hostess based on their total time
+    for (final entry in hostessAssignments.entries) {
+      final hostessId = entry.key;
+      final hostessOrders = entry.value;
+
+      // Calculate total duration for this hostess across all their assignments
+      Duration totalDuration = Duration.zero;
+
+      for (final order in hostessOrders) {
+        // Find hostess time item (we don't need to store it since we're not using the quantity)
+        order.items.firstWhere(
+          (item) => item.category == ItemCategory.hostessTime,
+          orElse: () => OrderItem.create(
+            menuItem: MenuItem.create(
+              name: 'Hostess Time',
+              price: 0.0,
+              category: ItemCategory.hostessTime,
+            ),
+            quantity: 0,
+          ),
+        );
+
+        // For completed visits, calculate duration from assignment to visit end
+        // For active visits, calculate duration from assignment to now
+        final isHostessActive =
+            isActive && activeHostessIds.contains(hostessId);
+        final hostessEndTime =
+            isHostessActive ? DateTime.now() : endTime ?? DateTime.now();
+        final duration = hostessEndTime.difference(order.timestamp);
+
+        // Only count positive durations (avoid negative durations from future timestamps)
+        if (duration.isNegative == false) {
+          totalDuration += duration;
+        }
+      }
+
+      // Calculate cost for this hostess's total time
+      totalHostessCost += pub.calculateServiceCost(totalDuration);
+    }
+
+    return totalHostessCost;
+  }
+
+  /// Calculate the total bill including tip and hostess costs
+  double calculateTotalBill(Pub pub) {
+    final orderCost = totalOrderCost;
+    final hostessCost = calculateHostessCost(pub);
+    return orderCost + hostessCost + tip;
+  }
+
+  /// Backward compatibility getter for total bill (requires pub for hostess cost calculation)
   double get totalBill {
+    // This is a legacy getter that doesn't include hostess costs
+    // Use calculateTotalBill(Pub pub) instead for proper billing
     return totalOrderCost + tip;
   }
 
@@ -246,19 +309,33 @@ class Visit {
 
   /// Get duration for a specific hostess
   Duration getHostessDuration(String hostessId) {
-    final hostessTimeOrder = hostessTimeOrders
+    // Get all hostess time orders for this hostess
+    final hostessOrders = hostessTimeOrders
         .where((order) => order.hostessId == hostessId)
-        .firstOrNull;
+        .toList();
 
-    if (hostessTimeOrder == null) {
+    if (hostessOrders.isEmpty) {
       return Duration.zero;
     }
 
-    final isActive = activeHostessIds.contains(hostessId);
-    final hostessEndTime =
-        isActive ? DateTime.now() : endTime ?? DateTime.now();
+    // Calculate total duration across all assignments for this hostess
+    Duration totalDuration = Duration.zero;
 
-    return hostessEndTime.difference(hostessTimeOrder.timestamp);
+    for (final order in hostessOrders) {
+      // For completed visits, calculate duration from assignment to visit end
+      // For active visits, calculate duration from assignment to now
+      final isHostessActive = isActive && activeHostessIds.contains(hostessId);
+      final hostessEndTime =
+          isHostessActive ? DateTime.now() : endTime ?? DateTime.now();
+      final duration = hostessEndTime.difference(order.timestamp);
+
+      // Only count positive durations (avoid negative durations from future timestamps)
+      if (duration.isNegative == false) {
+        totalDuration += duration;
+      }
+    }
+
+    return totalDuration;
   }
 
   /// Remove a hostess from the visit (sets quantity to 0)

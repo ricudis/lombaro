@@ -192,7 +192,9 @@ class DataService {
   // Personal tip operations
   List<PersonalTip> getPersonalTips() {
     final tipsJson = _prefs.getStringList(_personalTipsKey) ?? [];
-    return tipsJson.map((json) => PersonalTip.fromJson(jsonDecode(json))).toList();
+    return tipsJson
+        .map((json) => PersonalTip.fromJson(jsonDecode(json)))
+        .toList();
   }
 
   Future<void> savePersonalTips(List<PersonalTip> tips) async {
@@ -230,6 +232,8 @@ class DataService {
 
   double getTotalSpentAtPub(String pubId) {
     final visits = getVisitsForPub(pubId);
+    // Note: This method doesn't include hostess costs since it doesn't have access to pub pricing
+    // Use AppProvider.getTotalSpentAtPub() instead for accurate billing including hostess costs
     return visits.fold(0.0, (sum, visit) => sum + visit.totalBill);
   }
 

@@ -132,7 +132,7 @@ class _AddHostessDialogState extends State<AddHostessDialog> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '• Hourly Rate: \$${widget.pub.hourlyRate}',
+                            '• Minute Rate: \$${widget.pub.minuteRate.toStringAsFixed(3)}',
                             style: TextStyle(color: Colors.blue[700]),
                           ),
                           Text(

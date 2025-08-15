@@ -37,7 +37,7 @@ class _SelectHostessesDialogState extends State<SelectHostessesDialog> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Pricing information
             Card(
               color: Colors.blue[50],
@@ -49,7 +49,7 @@ class _SelectHostessesDialogState extends State<SelectHostessesDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Pub rates: \$${widget.pub.hourlyRate}/hr, \$${widget.pub.drinkPrice}/drink',
+                        'Pub rates: \$${widget.pub.minuteRate.toStringAsFixed(3)}/min, \$${widget.pub.drinkPrice}/drink',
                         style: TextStyle(
                           color: Colors.blue[700],
                           fontWeight: FontWeight.w500,
@@ -61,7 +61,7 @@ class _SelectHostessesDialogState extends State<SelectHostessesDialog> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Hostess selection
             Expanded(
               child: widget.availableHostesses.isEmpty
@@ -111,7 +111,7 @@ class _SelectHostessesDialogState extends State<SelectHostessesDialog> {
                       },
                     ),
             ),
-            
+
             if (widget.availableHostesses.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(

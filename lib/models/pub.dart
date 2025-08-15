@@ -6,6 +6,7 @@ class Pub {
   final String name;
   final String address;
   final double hourlyRate;
+  final double minuteRate; // Per-minute rate for easier debugging
   final double drinkPrice;
   final List<String> hostessIds;
   final List<MenuItem> menuItems;
@@ -17,6 +18,7 @@ class Pub {
     required this.name,
     required this.address,
     required this.hourlyRate,
+    required this.minuteRate,
     required this.drinkPrice,
     required this.hostessIds,
     required this.menuItems,
@@ -29,6 +31,7 @@ class Pub {
     String? name,
     String? address,
     double? hourlyRate,
+    double? minuteRate,
     double? drinkPrice,
     List<String>? hostessIds,
     List<MenuItem>? menuItems,
@@ -40,6 +43,7 @@ class Pub {
       name: name ?? this.name,
       address: address ?? this.address,
       hourlyRate: hourlyRate ?? this.hourlyRate,
+      minuteRate: minuteRate ?? this.minuteRate,
       drinkPrice: drinkPrice ?? this.drinkPrice,
       hostessIds: hostessIds ?? this.hostessIds,
       menuItems: menuItems ?? this.menuItems,
@@ -54,6 +58,7 @@ class Pub {
       'name': name,
       'address': address,
       'hourlyRate': hourlyRate,
+      'minuteRate': minuteRate,
       'drinkPrice': drinkPrice,
       'hostessIds': hostessIds,
       'menuItems': menuItems.map((item) => item.toJson()).toList(),
@@ -63,11 +68,15 @@ class Pub {
   }
 
   factory Pub.fromJson(Map<String, dynamic> json) {
+    final hourlyRate = json['hourlyRate'] as double? ?? 15.0;
+    final minuteRate = json['minuteRate'] as double? ?? (hourlyRate / 60.0);
+
     return Pub(
       id: json['id'] as String,
       name: json['name'] as String,
       address: json['address'] as String,
-      hourlyRate: json['hourlyRate'] as double? ?? 15.0,
+      hourlyRate: hourlyRate,
+      minuteRate: minuteRate,
       drinkPrice: json['drinkPrice'] as double? ?? 8.0,
       hostessIds:
           List<String>.from(json['hostessIds'] ?? json['waitressIds'] ?? []),
@@ -83,16 +92,20 @@ class Pub {
     required String name,
     required String address,
     double hourlyRate = 15.0,
+    double? minuteRate,
     double drinkPrice = 8.0,
     List<String> hostessIds = const [],
     List<MenuItem> menuItems = const [],
     String? imagePath,
   }) {
+    final calculatedMinuteRate = minuteRate ?? (hourlyRate / 60.0);
+
     return Pub(
       id: const Uuid().v4(),
       name: name,
       address: address,
       hourlyRate: hourlyRate,
+      minuteRate: calculatedMinuteRate,
       drinkPrice: drinkPrice,
       hostessIds: hostessIds,
       menuItems: menuItems,
@@ -100,10 +113,10 @@ class Pub {
     );
   }
 
-  /// Calculate the total cost for hostess services at this pub
+  /// Calculate the total cost for hostess services at this pub using per-minute rate
   double calculateServiceCost(Duration duration) {
-    final hours = duration.inMinutes / 60.0;
-    return hours * hourlyRate;
+    final minutes = duration.inMinutes;
+    return minutes * minuteRate;
   }
 }
 

@@ -148,7 +148,9 @@ class AppProvider extends ChangeNotifier {
   /// Get total spent at a pub
   double getTotalSpentAtPub(String pubId) {
     final visits = getVisitsForPub(pubId);
-    return visits.fold(0.0, (sum, visit) => sum + visit.totalBill);
+    final pub = _pubs.firstWhere((p) => p.id == pubId);
+    return visits.fold(
+        0.0, (sum, visit) => sum + visit.calculateTotalBill(pub));
   }
 
   /// Get menu items by category for a pub

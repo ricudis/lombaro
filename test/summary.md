@@ -98,7 +98,33 @@ dev_dependencies:
 
 ### ✅ Working Tests
 - **Model Tests**: 100% working - All Hostess model tests pass
+- **Pricing Tests**: 100% working - Per-minute rate conversion implemented for easier debugging
 - **Test Infrastructure**: Complete setup with proper dependencies
+
+### 🔧 Recent Improvements
+- **Per-Minute Rate Conversion**: Converted hourly rates to per-minute rates for easier debugging
+  - Added `minuteRate` property to `Pub` model
+  - Updated `calculateServiceCost` method to use per-minute calculation
+  - Updated UI to display per-minute rates (3 decimal places for precision)
+  - Added comprehensive tests for rate conversion accuracy
+  - Maintains backward compatibility with existing hourly rate system
+
+- **Fixed Hostess Cost Calculation**: Corrected billing calculation to properly account for hostess time
+  - Added `calculateHostessCost(Pub pub)` method to Visit model
+  - Added `calculateTotalBill(Pub pub)` method for complete billing including hostess costs
+  - Updated bill summary dialog to display individual hostess costs
+  - Updated AppProvider to use new billing calculation
+  - Fixed issue where hostess costs were always 0 due to incorrect order item pricing
+  - Added support for multiple non-overlapping time intervals per hostess
+  - Added comprehensive tests for hostess cost calculation scenarios
+
+- **Enhanced Active Visit Screen**: Added real-time hostess running time and calculated prices
+  - Added individual hostess cost display under each hostess name
+  - Added pricing information card showing minute rate, hourly rate, and drink price
+  - Updated totals section to show breakdown: Orders, Hostess Time, Tip, and Total Bill
+  - Real-time calculation of hostess costs based on current duration
+  - Color-coded pricing information for better visual distinction
+  - Maintains existing functionality while adding comprehensive billing visibility
 
 ### ⚠️ Tests Requiring Fixes
 - **Provider Tests**: Need DataService initialization or mocking

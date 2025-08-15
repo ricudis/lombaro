@@ -47,7 +47,7 @@ class _ChangeHostessDialogState extends State<ChangeHostessDialog> {
                 groupValue: _selectedHostessId,
                 title: Text(hostess.name),
                 subtitle: Text(
-                  'Hourly: \$${widget.pub.hourlyRate.toStringAsFixed(2)} • Drink: \$${widget.pub.drinkPrice.toStringAsFixed(2)}',
+                  'Minute: \$${widget.pub.minuteRate.toStringAsFixed(3)} • Drink: \$${widget.pub.drinkPrice.toStringAsFixed(2)}',
                 ),
                 onChanged: (value) {
                   setState(() {
@@ -71,4 +71,4 @@ class _ChangeHostessDialogState extends State<ChangeHostessDialog> {
       ],
     );
   }
-} 
+}

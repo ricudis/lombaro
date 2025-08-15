@@ -18,7 +18,7 @@ class BillSummaryDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompletedVisit = visit.endTime != null;
-    
+
     return AlertDialog(
       title: Text(
         isCompletedVisit ? 'Visit Complete - Bill Summary' : 'Bill Summary',
@@ -34,8 +34,6 @@ class BillSummaryDialog extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-
               // Pub and visit info
               _buildPubInfo(),
               const SizedBox(height: 16),
@@ -44,9 +42,10 @@ class BillSummaryDialog extends StatelessWidget {
               _buildOrdersSection(),
               const SizedBox(height: 16),
 
-              // Hostess time assignments
-              if (visit.hostessTimeOrders.isNotEmpty) ...[
-                _buildHostessTimeAssignments(),
+              // Hostess time breakdown
+              if (visit.activeHostessIds.isNotEmpty ||
+                  visit.hostessTimeOrders.isNotEmpty) ...[
+                _buildHostessTimeBreakdown(),
                 const SizedBox(height: 16),
               ],
 
@@ -123,7 +122,10 @@ class BillSummaryDialog extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        if (visit.orders.isEmpty)
+        if (visit.orders
+            .expand((order) => order.items)
+            .where((item) => item.category != ItemCategory.hostessTime)
+            .isEmpty)
           const Center(
             child: Text(
               'No orders',
@@ -140,7 +142,9 @@ class BillSummaryDialog extends StatelessWidget {
               orElse: () => Hostess.create(name: 'Unknown'),
             );
 
-            return order.items.map((item) {
+            return order.items
+                .where((item) => item.category != ItemCategory.hostessTime)
+                .map((item) {
               return Card(
                 margin: const EdgeInsets.only(bottom: 4),
                 child: ListTile(
@@ -206,7 +210,32 @@ class BillSummaryDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildHostessTimeAssignments() {
+  Widget _buildHostessTimeBreakdown() {
+    // Get unique hostess IDs from both hostess time orders and active hostesses
+    final hostessIds = <String>{};
+    hostessIds.addAll(visit.hostessTimeOrders.map((order) => order.hostessId));
+    hostessIds.addAll(visit.activeHostessIds);
+
+    if (hostessIds.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Create data for each hostess
+    final hostessTimeData = hostessIds.map((hostessId) {
+      final hostess = hostesses.firstWhere(
+        (h) => h.id == hostessId,
+        orElse: () => Hostess.create(name: 'Unknown'),
+      );
+      final duration = visit.getHostessDuration(hostessId);
+      final cost = pub.calculateServiceCost(duration);
+
+      return {
+        'hostess': hostess,
+        'duration': duration,
+        'cost': cost,
+      };
+    }).toList();
+
     return Card(
       color: Colors.blue[50],
       child: Padding(
@@ -215,54 +244,66 @@ class BillSummaryDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Hostess Time',
+              'Hostess Time Breakdown',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            ...visit.hostessTimeOrders.map((order) {
-              final hostess = hostesses.firstWhere(
-                (h) => h.id == order.hostessId,
-                orElse: () => Hostess.create(name: 'Unknown'),
-              );
-
-              final hostessTimeItem = order.items.firstWhere(
-                (item) => item.category == ItemCategory.hostessTime,
-                orElse: () => OrderItem.create(
-                  menuItem: MenuItem.create(
-                    name: 'Hostess Time',
-                    price: 0.0,
-                    category: ItemCategory.hostessTime,
-                  ),
-                  quantity: 0,
-                ),
-              );
-
-              final status =
-                  hostessTimeItem.quantity > 0 ? 'Active' : 'Completed';
-              final duration = visit.getHostessDuration(hostess.id);
+            ...hostessTimeData.map((data) {
+              final hostess = data['hostess'] as Hostess;
+              final duration = data['duration'] as Duration;
+              final cost = data['cost'] as double;
               final hours = duration.inHours;
               final minutes = duration.inMinutes % 60;
+              final isActive =
+                  visit.isActive && visit.activeHostessIds.contains(hostess.id);
 
               return Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
-                        '${hostess.name} ($status)',
-                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            hostess.name,
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                          if (isActive) ...[
+                            Text(
+                              'Active',
+                              style: TextStyle(
+                                color: Colors.green[700],
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    Text(
-                      '${hours}h ${minutes}m',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 12,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${hours}h ${minutes}m',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 12,
+                          ),
+                        ),
+                        Text(
+                          Formatters.formatCurrency(cost),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -275,6 +316,10 @@ class BillSummaryDialog extends StatelessWidget {
   }
 
   Widget _buildTotals() {
+    final orderCost = visit.totalOrderCost;
+    final hostessCost = visit.calculateHostessCost(pub);
+    final totalBill = visit.calculateTotalBill(pub);
+
     return Card(
       color: Colors.green[50],
       child: Padding(
@@ -285,9 +330,19 @@ class BillSummaryDialog extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Orders Total:'),
-                Text(Formatters.formatCurrency(visit.totalOrderCost)),
+                Text(Formatters.formatCurrency(orderCost)),
               ],
             ),
+            if (hostessCost > 0) ...[
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Hostess Time:'),
+                  Text(Formatters.formatCurrency(hostessCost)),
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -308,7 +363,7 @@ class BillSummaryDialog extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  Formatters.formatCurrency(visit.totalBill),
+                  Formatters.formatCurrency(totalBill),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

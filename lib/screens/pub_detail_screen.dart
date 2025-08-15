@@ -60,7 +60,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
             actions: [
               IconButton(
                 icon: const Icon(Icons.edit),
-                onPressed: () => _showEditPubDialog(context, provider, currentPub),
+                onPressed: () =>
+                    _showEditPubDialog(context, provider, currentPub),
                 tooltip: 'Edit Pub',
               ),
             ],
@@ -194,7 +195,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                               onPressed: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (context) => const ActiveVisitScreen(),
+                                    builder: (context) =>
+                                        const ActiveVisitScreen(),
                                   ),
                                 );
                               },
@@ -203,7 +205,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.orange,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
                                 textStyle: const TextStyle(fontSize: 14),
                               ),
                             ),
@@ -219,7 +222,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: () => _showStartVisitDialog(context, provider, currentPub),
+                        onPressed: () => _showStartVisitDialog(
+                            context, provider, currentPub),
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('Start Visit'),
                         style: ElevatedButton.styleFrom(
@@ -317,8 +321,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                         ),
                       ),
                       IconButton(
-                        onPressed: () =>
-                            _showAddHostessDialog(context, provider, currentPub),
+                        onPressed: () => _showAddHostessDialog(
+                            context, provider, currentPub),
                         icon: const Icon(Icons.person_add),
                         tooltip: 'Add Hostess',
                         style: IconButton.styleFrom(
@@ -355,21 +359,24 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                                   errorBuilder: (context, error, stackTrace) {
                                     return CircleAvatar(
                                       backgroundColor: Colors.indigo[100],
-                                      child: const Icon(Icons.person, color: Colors.indigo),
+                                      child: const Icon(Icons.person,
+                                          color: Colors.indigo),
                                     );
                                   },
                                 ),
                               )
                             : CircleAvatar(
                                 backgroundColor: Colors.indigo[100],
-                                child: const Icon(Icons.person, color: Colors.indigo),
+                                child: const Icon(Icons.person,
+                                    color: Colors.indigo),
                               ),
                         title: Text(hostess.name),
                         subtitle: Text(
-                          'Hourly: ${Formatters.formatCurrency(currentPub.hourlyRate)} • Drink: ${Formatters.formatCurrency(currentPub.drinkPrice)}',
+                          'Minute: \$${currentPub.minuteRate.toStringAsFixed(3)} • Drink: ${Formatters.formatCurrency(currentPub.drinkPrice)}',
                         ),
                         trailing: IconButton(
-                          onPressed: () => _removeHostessFromPub(hostess.id, currentPub),
+                          onPressed: () =>
+                              _removeHostessFromPub(hostess.id, currentPub),
                           icon: const Icon(Icons.remove_circle_outline),
                           tooltip: 'Remove from pub',
                           color: Colors.red[300],
@@ -546,7 +553,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            Formatters.formatCurrency(visit.totalBill),
+                            Formatters.formatCurrency(
+                                visit.calculateTotalBill(currentPub)),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -679,7 +687,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     );
   }
 
-  void _showStartVisitDialog(BuildContext context, AppProvider provider, Pub currentPub) {
+  void _showStartVisitDialog(
+      BuildContext context, AppProvider provider, Pub currentPub) {
     provider.startVisit(currentPub.id).then((_) {
       Navigator.of(context).push(
         MaterialPageRoute(
@@ -693,7 +702,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     });
   }
 
-  void _showEditPubDialog(BuildContext context, AppProvider provider, Pub currentPub) {
+  void _showEditPubDialog(
+      BuildContext context, AppProvider provider, Pub currentPub) {
     showDialog(
       context: context,
       builder: (context) => PubFormDialog(pub: currentPub),
@@ -708,7 +718,8 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     });
   }
 
-  void _showAddHostessDialog(BuildContext context, AppProvider provider, Pub currentPub) {
+  void _showAddHostessDialog(
+      BuildContext context, AppProvider provider, Pub currentPub) {
     showDialog(
       context: context,
       builder: (context) => AddHostessDialog(

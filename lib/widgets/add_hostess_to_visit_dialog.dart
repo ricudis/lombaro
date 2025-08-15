@@ -71,9 +71,9 @@ class _AddHostessToVisitDialogState extends State<AddHostessToVisitDialog> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Hourly Rate:'),
+                        const Text('Minute Rate:'),
                         Text(
-                          '\$${widget.pub.hourlyRate.toStringAsFixed(2)}',
+                          '\$${widget.pub.minuteRate.toStringAsFixed(3)}',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ],
