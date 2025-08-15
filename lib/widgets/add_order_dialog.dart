@@ -183,6 +183,11 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
   int _getItemQuantity(String itemId) {
     final item = _selectedItems.firstWhere(
       (i) => i.menuItemId == itemId,
+      orElse: () => OrderItem.create(
+        menuItem:
+            MenuItem.create(name: '', price: 0, category: ItemCategory.drink),
+        quantity: 0,
+      ),
     );
     return item.quantity;
   }
