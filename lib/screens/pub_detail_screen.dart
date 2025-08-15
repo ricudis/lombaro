@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
@@ -30,7 +32,7 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
   }
 
   @override
@@ -82,7 +84,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
               dividerColor: Colors.white24,
               tabs: const [
                 Tab(text: 'Info'),
-                Tab(text: 'Menu'),
                 Tab(text: 'History'),
               ],
             ),
@@ -91,7 +92,6 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
             controller: _tabController,
             children: [
               _buildInfoTab(context, provider, hasActiveVisit, isThisPubActive),
-              _buildMenuTab(context, provider),
               _buildHistoryTab(context, provider),
             ],
           ),
@@ -387,60 +387,95 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMenuTab(BuildContext context, AppProvider provider) {
-    // Get the current pub from the provider to ensure we have the latest data
-    final currentPub = provider.pubs.firstWhere(
-      (p) => p.id == widget.pub.id,
-    );
-    final menuItems = currentPub.menuItems;
-    final drinks =
-        provider.getMenuItemsByCategory(currentPub.id, ItemCategory.drink);
-    final foods =
-        provider.getMenuItemsByCategory(currentPub.id, ItemCategory.food);
-    final services =
-        provider.getMenuItemsByCategory(currentPub.id, ItemCategory.service);
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Menu (${menuItems.length} items)',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
           const SizedBox(height: 24),
-          if (drinks.isNotEmpty) ...[
-            _buildCategorySection(
-                'Drinks', drinks, Icons.local_bar, Colors.blue),
-            const SizedBox(height: 16),
-          ],
-          if (foods.isNotEmpty) ...[
-            _buildCategorySection(
-                'Food', foods, Icons.restaurant, Colors.orange),
-            const SizedBox(height: 16),
-          ],
-          if (services.isNotEmpty) ...[
-            _buildCategorySection(
-                'Services', services, Icons.person, Colors.indigo),
-          ],
+
+          // Menu section
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Menu (${currentPub.menuItems.length} items)',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => _showAddMenuItemDialog(context, currentPub),
+                        icon: const Icon(Icons.add),
+                        tooltip: 'Add Menu Item',
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.green[100],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (currentPub.menuItems.isEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(
+                        child: Text(
+                          'No menu items added yet',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else ...[
+                    ...currentPub.menuItems.map((item) {
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: _getCategoryColor(item.category),
+                          child: Icon(
+                            _getCategoryIcon(item.category),
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        title: Text(item.name),
+                        subtitle: Text(
+                          '${Formatters.formatCurrency(item.price)} • ${item.category.name}',
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              onPressed: () => _editMenuItem(context, item, currentPub),
+                              icon: const Icon(Icons.edit),
+                              iconSize: 20,
+                              tooltip: 'Edit Menu Item',
+                            ),
+                            IconButton(
+                              onPressed: () => _deleteMenuItem(item.id, provider),
+                              icon: const Icon(Icons.delete),
+                              iconSize: 20,
+                              color: Colors.red[300],
+                              tooltip: 'Delete Menu Item',
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+
+
 
   Widget _buildHistoryTab(BuildContext context, AppProvider provider) {
     // Get the current pub from the provider to ensure we have the latest data
@@ -604,70 +639,7 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     );
   }
 
-  Widget _buildCategorySection(
-    String title,
-    List<MenuItem> items,
-    IconData icon,
-    Color color,
-  ) {
-    final provider = ref.watch(appProvider);
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Icon(icon, color: color),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${items.length} items',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ...items.map((item) {
-            return ListTile(
-              title: Text(item.name),
-              subtitle: Text(item.category.name),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    Formatters.formatCurrency(item.price),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    onPressed: () => _deleteMenuItem(item.id, provider),
-                    icon: const Icon(Icons.delete),
-                    iconSize: 20,
-                    color: Colors.red,
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
+
 
   void _showStartVisitDialog(
       BuildContext context, AppProvider provider, Pub currentPub) {
@@ -777,12 +749,243 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     );
   }
 
+  void _showAddMenuItemDialog(BuildContext context, Pub currentPub) {
+    final formKey = GlobalKey<FormBuilderState>();
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add Menu Item'),
+        content: SizedBox(
+          width: 400,
+          child: FormBuilder(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FormBuilderTextField(
+                  name: 'name',
+                  decoration: const InputDecoration(
+                    labelText: 'Item Name',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: FormBuilderValidators.required(),
+                ),
+                const SizedBox(height: 16),
+                FormBuilderTextField(
+                  name: 'price',
+                  decoration: const InputDecoration(
+                    labelText: 'Price (\$)',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(),
+                    FormBuilderValidators.numeric(),
+                    FormBuilderValidators.min(0),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                FormBuilderDropdown<ItemCategory>(
+                  name: 'category',
+                  decoration: const InputDecoration(
+                    labelText: 'Category',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: ItemCategory.values.map((category) {
+                    return DropdownMenuItem(
+                      value: category,
+                      child: Text(category.name),
+                    );
+                  }).toList(),
+                  validator: FormBuilderValidators.required(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState?.saveAndValidate() ?? false) {
+                final formData = formKey.currentState!.value;
+                final newItem = MenuItem.create(
+                  name: formData['name'],
+                  price: double.parse(formData['price']),
+                  category: formData['category'],
+                );
+                
+                final provider = ref.watch(appProvider);
+                final updatedPub = currentPub.copyWith(
+                  menuItems: [...currentPub.menuItems, newItem],
+                );
+                
+                provider.updatePub(updatedPub).then((_) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${newItem.name} added successfully')),
+                  );
+                }).catchError((error) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error adding menu item: $error')),
+                  );
+                });
+              }
+            },
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _editMenuItem(BuildContext context, MenuItem item, Pub currentPub) {
+    final formKey = GlobalKey<FormBuilderState>();
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Menu Item'),
+        content: SizedBox(
+          width: 400,
+          child: FormBuilder(
+            key: formKey,
+            initialValue: {
+              'name': item.name,
+              'price': item.price.toString(),
+              'category': item.category,
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FormBuilderTextField(
+                  name: 'name',
+                  decoration: const InputDecoration(
+                    labelText: 'Item Name',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: FormBuilderValidators.required(),
+                ),
+                const SizedBox(height: 16),
+                FormBuilderTextField(
+                  name: 'price',
+                  decoration: const InputDecoration(
+                    labelText: 'Price (\$)',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(),
+                    FormBuilderValidators.numeric(),
+                    FormBuilderValidators.min(0),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                FormBuilderDropdown<ItemCategory>(
+                  name: 'category',
+                  decoration: const InputDecoration(
+                    labelText: 'Category',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: ItemCategory.values.map((category) {
+                    return DropdownMenuItem(
+                      value: category,
+                      child: Text(category.name),
+                    );
+                  }).toList(),
+                  validator: FormBuilderValidators.required(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState?.saveAndValidate() ?? false) {
+                final formData = formKey.currentState!.value;
+                final updatedItem = item.copyWith(
+                  name: formData['name'],
+                  price: double.parse(formData['price']),
+                  category: formData['category'],
+                );
+                
+                final provider = ref.watch(appProvider);
+                final updatedMenuItems = currentPub.menuItems.map((menuItem) {
+                  return menuItem.id == item.id ? updatedItem : menuItem;
+                }).toList();
+                
+                final updatedPub = currentPub.copyWith(
+                  menuItems: updatedMenuItems,
+                );
+                
+                provider.updatePub(updatedPub).then((_) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${updatedItem.name} updated successfully')),
+                  );
+                }).catchError((error) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error updating menu item: $error')),
+                  );
+                });
+              }
+            },
+            child: const Text('Update'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _deleteMenuItem(String itemId, AppProvider provider) {
     provider.deleteMenuItem(widget.pub.id, itemId).catchError((error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error deleting menu item: $error')),
       );
     });
+  }
+
+  Color _getCategoryColor(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.drink:
+        return Colors.blue[100]!;
+      case ItemCategory.food:
+        return Colors.orange[100]!;
+      case ItemCategory.service:
+        return Colors.indigo[100]!;
+      case ItemCategory.hostessTime:
+        return Colors.purple[100]!;
+      case ItemCategory.hostessDrink:
+        return Colors.pink[100]!;
+      case ItemCategory.hostessTip:
+        return Colors.green[100]!;
+    }
+  }
+
+  IconData _getCategoryIcon(ItemCategory category) {
+    switch (category) {
+      case ItemCategory.drink:
+        return Icons.local_bar;
+      case ItemCategory.food:
+        return Icons.restaurant;
+      case ItemCategory.service:
+        return Icons.person;
+      case ItemCategory.hostessTime:
+        return Icons.access_time;
+      case ItemCategory.hostessDrink:
+        return Icons.local_bar;
+      case ItemCategory.hostessTip:
+        return Icons.tips_and_updates;
+    }
   }
 
   void _showBillSummary(
