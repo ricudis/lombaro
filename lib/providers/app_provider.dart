@@ -6,7 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Main app state provider using ChangeNotifier
 class AppProvider extends ChangeNotifier {
-  final DataService _dataService = DataService();
+  final DataService _dataService;
+
+  // Constructor now accepts DataService as dependency
+  AppProvider(this._dataService);
+
+  // Factory constructor for production use
+  factory AppProvider.create() {
+    return AppProvider(DataService());
+  }
 
   List<Pub> _pubs = [];
   List<Hostess> _hostesses = [];
@@ -374,5 +382,5 @@ class AppProvider extends ChangeNotifier {
 }
 
 final appProvider = ChangeNotifierProvider<AppProvider>((ref) {
-  return AppProvider();
+  return AppProvider.create();
 });
