@@ -2,6 +2,7 @@ import 'package:uuid/uuid.dart';
 import 'order.dart';
 import 'order_item.dart';
 import 'pub.dart';
+import '../services/hostess_price_service.dart';
 
 /// Represents a customer's visit to a pub
 class Visit {
@@ -95,55 +96,12 @@ class Visit {
 
   /// Calculate the total hostess cost for this visit
   double calculateHostessCost(Pub pub) {
-    double totalHostessCost = 0.0;
-
-    // Group hostess time orders by hostess ID to handle multiple assignments
-    final hostessAssignments = <String, List<Order>>{};
-
-    for (final order in hostessTimeOrders) {
-      hostessAssignments.putIfAbsent(order.hostessId, () => []).add(order);
-    }
-
-    // Calculate cost for each hostess based on their total time
-    for (final entry in hostessAssignments.entries) {
-      final hostessId = entry.key;
-      final hostessOrders = entry.value;
-
-      // Calculate total duration for this hostess across all their assignments
-      Duration totalDuration = Duration.zero;
-
-      for (final order in hostessOrders) {
-        // Find hostess time item (we don't need to store it since we're not using the quantity)
-        order.items.firstWhere(
-          (item) => item.category == ItemCategory.hostessTime,
-        );
-
-        // For completed visits, calculate duration from assignment to visit end
-        // For active visits, calculate duration from assignment to now
-        final isHostessActive =
-            isActive && activeHostessIds.contains(hostessId);
-        final hostessEndTime =
-            isHostessActive ? DateTime.now() : endTime ?? DateTime.now();
-        final duration = hostessEndTime.difference(order.timestamp);
-
-        // Only count positive durations (avoid negative durations from future timestamps)
-        if (duration.isNegative == false) {
-          totalDuration += duration;
-        }
-      }
-
-      // Calculate cost for this hostess's total time
-      totalHostessCost += pub.calculateServiceCost(totalDuration);
-    }
-
-    return totalHostessCost;
+    return HostessPriceService.calculateHostessCost(this, pub);
   }
 
   /// Calculate the total bill including tip and hostess costs
   double calculateTotalBill(Pub pub) {
-    final orderCost = totalOrderCost;
-    final hostessCost = calculateHostessCost(pub);
-    return orderCost + hostessCost + tip;
+    return HostessPriceService.calculateTotalBill(this, pub);
   }
 
   /// Add an order to this visit

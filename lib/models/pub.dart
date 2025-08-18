@@ -1,4 +1,5 @@
 import 'package:uuid/uuid.dart';
+import '../services/hostess_price_service.dart';
 
 /// Represents a pub with menu items and hostess assignments
 class Pub {
@@ -114,8 +115,7 @@ class Pub {
 
   /// Calculate the total cost for hostess services at this pub using per-minute rate
   double calculateServiceCost(Duration duration) {
-    final minutes = duration.inMinutes;
-    return minutes * minuteRate;
+    return HostessPriceService.calculateServiceCost(duration, minuteRate);
   }
 }
 
