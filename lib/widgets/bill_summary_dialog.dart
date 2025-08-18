@@ -227,7 +227,9 @@ class BillSummaryDialog extends StatelessWidget {
         orElse: () => Hostess.create(name: 'Unknown'),
       );
       final duration = visit.getHostessDuration(hostessId);
-      final cost = pub.calculateServiceCost(duration);
+      final cost = pub.usesTieredPricing 
+          ? pub.calculateTieredServiceCost(duration)
+          : pub.calculateServiceCost(duration);
 
       return {
         'hostess': hostess,

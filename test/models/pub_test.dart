@@ -174,6 +174,81 @@ void main() {
 
       expect(cost, equals(36.0)); // 90 minutes * 0.4 per minute
     });
+
+    test('should check if pub uses tiered pricing', () {
+      // Pub with tiered pricing
+      final tieredPub = Pub.create(
+        name: 'Tiered Pub',
+        address: '123 Tiered Street',
+        initialMinutes: 30,
+        initialCost: 20.0,
+        subsequentRatePerMinute: 0.5,
+      );
+      expect(tieredPub.usesTieredPricing, isTrue);
+
+      // Pub without tiered pricing
+      final regularPub = Pub.create(
+        name: 'Regular Pub',
+        address: '456 Regular Street',
+      );
+      expect(regularPub.usesTieredPricing, isFalse);
+
+      // Pub with partial tiered pricing (should be false)
+      final partialPub = Pub.create(
+        name: 'Partial Pub',
+        address: '789 Partial Street',
+        initialMinutes: 30,
+        initialCost: 0.0, // Invalid
+        subsequentRatePerMinute: 0.5,
+      );
+      expect(partialPub.usesTieredPricing, isFalse);
+    });
+
+    test('should calculate tiered service cost correctly', () {
+      final pub = Pub.create(
+        name: 'Tiered Pub',
+        address: '123 Tiered Street',
+        initialMinutes: 30,
+        initialCost: 20.0,
+        subsequentRatePerMinute: 0.5,
+      );
+
+      // Within initial period
+      final shortDuration = Duration(minutes: 15);
+      final shortCost = pub.calculateTieredServiceCost(shortDuration);
+      expect(shortCost, equals(20.0));
+
+      // Exactly at initial period
+      final exactDuration = Duration(minutes: 30);
+      final exactCost = pub.calculateTieredServiceCost(exactDuration);
+      expect(exactCost, equals(20.0));
+
+      // Beyond initial period
+      final longDuration = Duration(minutes: 90);
+      final longCost = pub.calculateTieredServiceCost(longDuration);
+      // Initial 30 minutes: $20.00
+      // Remaining 60 minutes: 60 * $0.50 = $30.00
+      // Total: $50.00
+      expect(longCost, equals(50.0));
+    });
+
+    test('should serialize and deserialize tiered pricing correctly', () {
+      final pub = Pub.create(
+        name: 'Tiered Pub',
+        address: '123 Tiered Street',
+        initialMinutes: 30,
+        initialCost: 20.0,
+        subsequentRatePerMinute: 0.5,
+      );
+
+      final json = pub.toJson();
+      final deserialized = Pub.fromJson(json);
+
+      expect(deserialized.initialMinutes, equals(30));
+      expect(deserialized.initialCost, equals(20.0));
+      expect(deserialized.subsequentRatePerMinute, equals(0.5));
+      expect(deserialized.usesTieredPricing, isTrue);
+    });
   });
 
   group('MenuItem Model Tests', () {

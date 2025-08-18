@@ -13,6 +13,44 @@ class HostessPriceService {
     return minutes * minuteRate;
   }
 
+  /// Calculate the total cost for hostess services using tiered pricing
+  /// 
+  /// [duration] - The duration of hostess service
+  /// [initialMinutes] - The number of minutes included in the initial cost
+  /// [initialCost] - The fixed cost for the initial period
+  /// [subsequentRatePerMinute] - The rate per minute after the initial period
+  /// 
+  /// Returns the total cost for the given duration using tiered pricing
+  static double calculateTieredServiceCost(
+    Duration duration, 
+    int initialMinutes, 
+    double initialCost, 
+    double subsequentRatePerMinute,
+  ) {
+    final totalMinutes = duration.inMinutes;
+    
+    // If no tiered pricing is configured, return 0
+    if (initialMinutes <= 0 || initialCost <= 0.0 || subsequentRatePerMinute <= 0.0) {
+      return 0.0;
+    }
+    
+    // If duration is zero, return 0 (no service provided)
+    if (totalMinutes <= 0) {
+      return 0.0;
+    }
+    
+    // If duration is within the initial period
+    if (totalMinutes <= initialMinutes) {
+      return initialCost;
+    }
+    
+    // Calculate cost for initial period plus subsequent minutes
+    final subsequentMinutes = totalMinutes - initialMinutes;
+    final subsequentCost = subsequentMinutes * subsequentRatePerMinute;
+    
+    return initialCost + subsequentCost;
+  }
+
   /// Calculate the total hostess cost for a visit
   /// 
   /// [visit] - The visit to calculate hostess costs for
@@ -58,7 +96,16 @@ class HostessPriceService {
       }
 
       // Calculate cost for this hostess's total time
-      totalHostessCost += calculateServiceCost(totalDuration, pub.minuteRate);
+      if (pub.usesTieredPricing) {
+        totalHostessCost += calculateTieredServiceCost(
+          totalDuration, 
+          pub.initialMinutes, 
+          pub.initialCost, 
+          pub.subsequentRatePerMinute,
+        );
+      } else {
+        totalHostessCost += calculateServiceCost(totalDuration, pub.minuteRate);
+      }
     }
 
     return totalHostessCost;
@@ -114,7 +161,16 @@ class HostessPriceService {
       }
     }
 
-    return calculateServiceCost(totalDuration, pub.minuteRate);
+    if (pub.usesTieredPricing) {
+      return calculateTieredServiceCost(
+        totalDuration, 
+        pub.initialMinutes, 
+        pub.initialCost, 
+        pub.subsequentRatePerMinute,
+      );
+    } else {
+      return calculateServiceCost(totalDuration, pub.minuteRate);
+    }
   }
 
   /// Calculate the duration for a specific hostess in a visit

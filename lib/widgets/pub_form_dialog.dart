@@ -20,12 +20,14 @@ class PubFormDialog extends StatefulWidget {
 class _PubFormDialogState extends State<PubFormDialog> {
   final _formKey = GlobalKey<FormBuilderState>();
   String? _imagePath;
+  bool _useTieredPricing = false;
 
   @override
   void initState() {
     super.initState();
     if (widget.pub != null) {
       _imagePath = widget.pub!.imagePath;
+      _useTieredPricing = widget.pub!.usesTieredPricing;
     }
   }
 
@@ -35,7 +37,7 @@ class _PubFormDialogState extends State<PubFormDialog> {
       title: Text(widget.pub == null ? 'Add New Pub' : 'Edit Pub'),
       content: SizedBox(
         width: 500,
-        height: 600,
+        height: 700, // Increased height for tiered pricing fields
         child: FormBuilder(
           key: _formKey,
           initialValue: {
@@ -43,6 +45,9 @@ class _PubFormDialogState extends State<PubFormDialog> {
             'address': widget.pub?.address ?? '',
             'hourlyRate': widget.pub?.hourlyRate.toString() ?? '15.0',
             'drinkPrice': widget.pub?.drinkPrice.toString() ?? '8.0',
+            'initialMinutes': widget.pub?.initialMinutes.toString() ?? '30',
+            'initialCost': widget.pub?.initialCost.toString() ?? '20.0',
+            'subsequentRatePerMinute': widget.pub?.subsequentRatePerMinute.toString() ?? '0.5',
           },
           child: SingleChildScrollView(
             child: Column(
@@ -125,7 +130,101 @@ class _PubFormDialogState extends State<PubFormDialog> {
                 ),
                 const SizedBox(height: 24),
 
-
+                // Tiered Pricing Section
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.layers, color: Colors.indigo),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Tiered Hostess Pricing',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Spacer(),
+                            Switch(
+                              value: _useTieredPricing,
+                              onChanged: (value) {
+                                setState(() {
+                                  _useTieredPricing = value;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Enable tiered pricing: First X minutes cost \$Y, then \$Z per minute',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 12,
+                          ),
+                        ),
+                        if (_useTieredPricing) ...[
+                          const SizedBox(height: 16),
+                          FormBuilderTextField(
+                            name: 'initialMinutes',
+                            decoration: const InputDecoration(
+                              labelText: 'Initial Minutes',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.access_time),
+                              helperText: 'Number of minutes included in initial cost',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: FormBuilderValidators.compose([
+                              FormBuilderValidators.required(
+                                  errorText: 'Initial minutes is required'),
+                              FormBuilderValidators.numeric(),
+                              FormBuilderValidators.min(1),
+                            ]),
+                          ),
+                          const SizedBox(height: 16),
+                          FormBuilderTextField(
+                            name: 'initialCost',
+                            decoration: const InputDecoration(
+                              labelText: 'Initial Cost (\$)',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.attach_money),
+                              helperText: 'Fixed cost for the initial period',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: FormBuilderValidators.compose([
+                              FormBuilderValidators.required(
+                                  errorText: 'Initial cost is required'),
+                              FormBuilderValidators.numeric(),
+                              FormBuilderValidators.min(0),
+                            ]),
+                          ),
+                          const SizedBox(height: 16),
+                          FormBuilderTextField(
+                            name: 'subsequentRatePerMinute',
+                            decoration: const InputDecoration(
+                              labelText: 'Subsequent Rate per Minute (\$)',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.trending_up),
+                              helperText: 'Rate per minute after initial period',
+                            ),
+                            keyboardType: TextInputType.number,
+                            validator: FormBuilderValidators.compose([
+                              FormBuilderValidators.required(
+                                  errorText: 'Subsequent rate is required'),
+                              FormBuilderValidators.numeric(),
+                              FormBuilderValidators.min(0),
+                            ]),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -144,8 +243,6 @@ class _PubFormDialogState extends State<PubFormDialog> {
     );
   }
 
-
-
   void _savePub() {
     if (_formKey.currentState?.saveAndValidate() ?? false) {
       final formData = _formKey.currentState!.value;
@@ -156,6 +253,9 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             imagePath: _imagePath,
+            initialMinutes: _useTieredPricing ? int.parse(formData['initialMinutes']) : 0,
+            initialCost: _useTieredPricing ? double.parse(formData['initialCost']) : 0.0,
+            subsequentRatePerMinute: _useTieredPricing ? double.parse(formData['subsequentRatePerMinute']) : 0.0,
           ) ??
           Pub.create(
             name: formData['name'],
@@ -163,11 +263,12 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             imagePath: _imagePath,
+            initialMinutes: _useTieredPricing ? int.parse(formData['initialMinutes']) : 0,
+            initialCost: _useTieredPricing ? double.parse(formData['initialCost']) : 0.0,
+            subsequentRatePerMinute: _useTieredPricing ? double.parse(formData['subsequentRatePerMinute']) : 0.0,
           );
 
       Navigator.of(context).pop(pub);
     }
   }
-
-
 }

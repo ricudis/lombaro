@@ -13,6 +13,11 @@ class Pub {
   final List<MenuItem> menuItems;
   final double totalSpent;
   final String? imagePath;
+  
+  // Tiered pricing structure
+  final int initialMinutes;
+  final double initialCost;
+  final double subsequentRatePerMinute;
 
   const Pub({
     required this.id,
@@ -25,6 +30,9 @@ class Pub {
     required this.menuItems,
     this.totalSpent = 0.0,
     this.imagePath,
+    this.initialMinutes = 0,
+    this.initialCost = 0.0,
+    this.subsequentRatePerMinute = 0.0,
   });
 
   Pub copyWith({
@@ -38,6 +46,9 @@ class Pub {
     List<MenuItem>? menuItems,
     double? totalSpent,
     String? imagePath,
+    int? initialMinutes,
+    double? initialCost,
+    double? subsequentRatePerMinute,
   }) {
     return Pub(
       id: id ?? this.id,
@@ -50,6 +61,9 @@ class Pub {
       menuItems: menuItems ?? this.menuItems,
       totalSpent: totalSpent ?? this.totalSpent,
       imagePath: imagePath ?? this.imagePath,
+      initialMinutes: initialMinutes ?? this.initialMinutes,
+      initialCost: initialCost ?? this.initialCost,
+      subsequentRatePerMinute: subsequentRatePerMinute ?? this.subsequentRatePerMinute,
     );
   }
 
@@ -65,6 +79,9 @@ class Pub {
       'menuItems': menuItems.map((item) => item.toJson()).toList(),
       'totalSpent': totalSpent,
       'imagePath': imagePath,
+      'initialMinutes': initialMinutes,
+      'initialCost': initialCost,
+      'subsequentRatePerMinute': subsequentRatePerMinute,
     };
   }
 
@@ -85,6 +102,9 @@ class Pub {
           .toList(),
       totalSpent: json['totalSpent'] as double? ?? 0.0,
       imagePath: json['imagePath'] as String?,
+      initialMinutes: json['initialMinutes'] as int? ?? 0,
+      initialCost: json['initialCost'] as double? ?? 0.0,
+      subsequentRatePerMinute: json['subsequentRatePerMinute'] as double? ?? 0.0,
     );
   }
 
@@ -97,6 +117,9 @@ class Pub {
     List<String> hostessIds = const [],
     List<MenuItem> menuItems = const [],
     String? imagePath,
+    int initialMinutes = 0,
+    double initialCost = 0.0,
+    double subsequentRatePerMinute = 0.0,
   }) {
     final calculatedMinuteRate = minuteRate ?? (hourlyRate / 60.0);
 
@@ -110,12 +133,30 @@ class Pub {
       hostessIds: hostessIds,
       menuItems: menuItems,
       imagePath: imagePath,
+      initialMinutes: initialMinutes,
+      initialCost: initialCost,
+      subsequentRatePerMinute: subsequentRatePerMinute,
     );
   }
 
   /// Calculate the total cost for hostess services at this pub using per-minute rate
   double calculateServiceCost(Duration duration) {
     return HostessPriceService.calculateServiceCost(duration, minuteRate);
+  }
+
+  /// Calculate the total cost for hostess services using tiered pricing
+  double calculateTieredServiceCost(Duration duration) {
+    return HostessPriceService.calculateTieredServiceCost(
+      duration, 
+      initialMinutes, 
+      initialCost, 
+      subsequentRatePerMinute,
+    );
+  }
+
+  /// Check if this pub uses tiered pricing
+  bool get usesTieredPricing {
+    return initialMinutes > 0 && initialCost > 0.0 && subsequentRatePerMinute > 0.0;
   }
 }
 
