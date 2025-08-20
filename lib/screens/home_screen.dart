@@ -5,6 +5,8 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
+import '../widgets/global_search_bar.dart';
+import '../widgets/theme_toggle_widget.dart';
 import 'pub_detail_screen.dart';
 import 'active_visit_screen.dart';
 import 'hostess_overview_screen.dart';
@@ -58,8 +60,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Lombaro - Pub Bill Manager'),
-            backgroundColor: Colors.indigo,
-            foregroundColor: Colors.white,
             actions: [
               IconButton(
                 icon: const Icon(Icons.people),
@@ -77,20 +77,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onPressed: () => _resetToDefaultData(context, provider),
                 tooltip: 'Reset to Default Data',
               ),
+              const QuickThemeToggle(),
             ],
+            bottom: const PreferredSize(
+              preferredSize: Size.fromHeight(60),
+              child: GlobalSearchBar(
+                showSuggestions: true,
+                showHistory: true,
+              ),
+            ),
           ),
-          body: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: provider.pubs.length,
-                  itemBuilder: (context, index) {
-                    final pub = provider.pubs[index];
-                    return _buildPubCard(context, pub, provider);
-                  },
-                ),
+          body: Consumer(
+            builder: (context, ref, child) {
+              final searchState = ref.watch(searchProvider);
+              
+              // Show search results if available
+              if (searchState.hasSearchResults) {
+                return _buildSearchResults(searchState);
+              }
+              
+              // Show default pub list
+              return ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: provider.pubs.length,
+                itemBuilder: (context, index) {
+                  final pub = provider.pubs[index];
+                  return _buildPubCard(context, pub, provider);
+                },
+              );
+            },
+          ),
           floatingActionButton: FloatingActionButton(
             onPressed: () => _showAddPubDialog(context, provider),
-            backgroundColor: Colors.indigo,
-            foregroundColor: Colors.white,
             child: const Icon(Icons.add),
           ),
         );
@@ -299,6 +317,75 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: const Text('Reset'),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSearchResults(dynamic searchProvider) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: searchProvider.searchResults.length,
+      itemBuilder: (context, index) {
+        final result = searchProvider.searchResults[index];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            leading: _getSearchResultIcon(result.type),
+            title: Text(result.title),
+            subtitle: Text(result.subtitle),
+            trailing: Text(
+              '${(result.relevance * 100).round()}%',
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 12,
+              ),
+            ),
+            onTap: () {
+              // Handle search result selection
+              _handleSearchResultTap(result);
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _getSearchResultIcon(SearchType type) {
+    switch (type) {
+      case SearchType.pub:
+        return const CircleAvatar(
+          backgroundColor: Colors.indigo,
+          child: Icon(Icons.local_bar, color: Colors.white),
+        );
+      case SearchType.hostess:
+        return const CircleAvatar(
+          backgroundColor: Colors.pink,
+          child: Icon(Icons.person, color: Colors.white),
+        );
+      case SearchType.visit:
+        return const CircleAvatar(
+          backgroundColor: Colors.green,
+          child: Icon(Icons.receipt, color: Colors.white),
+        );
+      case SearchType.order:
+        return const CircleAvatar(
+          backgroundColor: Colors.orange,
+          child: Icon(Icons.shopping_cart, color: Colors.white),
+        );
+      case SearchType.all:
+        return const CircleAvatar(
+          backgroundColor: Colors.grey,
+          child: Icon(Icons.search, color: Colors.white),
+        );
+    }
+  }
+
+  void _handleSearchResultTap(SearchResult result) {
+    // TODO: Implement navigation based on search result type
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Selected: ${result.title}'),
+        duration: const Duration(seconds: 1),
       ),
     );
   }
