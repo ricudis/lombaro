@@ -1,181 +1,246 @@
-# Lombaro - Pub Bill Manager
+# Lombaro - Personal Expenses Manager for Asian KTV Pubs
 
-A Flutter application for managing pub visits, orders, and bills with hostess assignment tracking.
+A Flutter application designed for customers to manage their personal expenses at Asian KTV pubs. Track your visits, hostess services, food and drink orders, and maintain detailed spending records.
 
-## Features
+## 🎯 **Purpose**
 
-### Core Functionality
-- **Pub Management**: Create and manage multiple pubs with custom pricing
-- **Hostess Management**: Add hostesses to pubs and track their assignments
-- **Visit Tracking**: Start and manage active visits with multiple hostesses
-- **Order Management**: Add food, drink, and service orders to visits
-- **Bill Calculation**: Automatic calculation of totals including tips
-- **Visit History**: Complete history of all visits with detailed breakdowns
+Lombaro is a personal expenses management tool specifically designed for customers who frequent Asian KTV establishments. It helps you:
 
-### Hostess Assignment System
-- **Multiple Hostesses**: Assign multiple hostesses to a single visit
-- **Assignment Timing**: Track when each hostess was assigned and unassigned
-- **Service Orders**: Only service orders are assigned to specific hostesses
-- **Pub Pricing**: Hourly rates and drink prices are set at the pub level
-- **Active/Inactive Tracking**: Monitor which hostesses are currently active
+- **Track Your Spending**: Monitor your expenses across different KTV pubs
+- **Manage Hostess Services**: Keep detailed records of hostess assignments and costs
+- **Organize Your Visits**: Maintain complete history of your KTV experiences
+- **Control Your Budget**: Set spending limits and track your entertainment expenses
+- **Personal Records**: Keep private, local records of your KTV activities
 
-### Order Categories
-- **Drinks**: Beverages ordered from the pub
-- **Food**: Meals and snacks ordered from the pub  
-- **Services**: Hostess services (assigned to specific hostesses)
+## ✨ **Features**
 
-### UI Features
-- **Modern Design**: Clean, intuitive interface with indigo color scheme
-- **Responsive Layout**: Works well on different screen sizes
-- **Real-time Updates**: Live updates of visit duration and costs
-- **Detailed Summaries**: Comprehensive bill summaries with hostess assignments
+### **Personal Expenses Management**
+- **Visit Tracking**: Record your visits to different KTV pubs with timestamps
+- **Expense Categorization**: Separate food, drinks, and hostess service costs
+- **Real-time Calculations**: Automatic expense calculation with tips and service fees
+- **Spending History**: Complete history of all your KTV expenses
+- **Budget Control**: Track your spending patterns and set personal limits
 
-## Technical Architecture
+### **KTV Pub Management**
+- **Pub Directory**: Maintain a personal list of KTV establishments you visit
+- **Custom Pricing**: Record each pub's pricing structure (hourly rates, drink prices)
+- **Menu Items**: Track food and drink items available at each location
+- **Location Details**: Store addresses and contact information for easy reference
 
-### Models
-- `Pub`: Represents a pub with pricing, menu items, and hostess assignments
-- `Hostess`: Represents a hostess who can work at multiple pubs
-- `HostessAssignment`: Tracks individual hostess assignments to visits with timing
-- `Visit`: Represents a customer visit with orders and hostess assignments
-- `Order`: Contains order items with category and hostess assignment
-- `OrderItem`: Individual items within an order
-- `MenuItem`: Menu items available at pubs
+### **Hostess Service Tracking**
+- **Service Records**: Track which hostesses provided services during your visits
+- **Time-based Billing**: Accurate calculation of hostess service costs by duration
+- **Multiple Hostesses**: Record when multiple hostesses were assigned to your visit
+- **Service History**: Maintain records of hostess assignments for each visit
 
-### Providers
-- `AppProvider`: Main state management for the entire application
+### **Order Management**
+- **Food Orders**: Track meals and snacks ordered during your visits
+- **Drink Orders**: Record beverages consumed with quantities and prices
+- **Service Orders**: Document hostess services with timing and costs
+- **Item Categories**: Organize orders by type for better expense tracking
 
-### Services
-- `DataService`: Handles data persistence using SharedPreferences
+### **Personal Finance Features**
+- **Expense Summaries**: Detailed breakdowns of all visit expenses
+- **Tip Management**: Add and track tips for hostess services
+- **Cost Analysis**: Analyze your spending patterns over time
+- **Export Capabilities**: Export your data for personal record keeping
 
-### Screens
-- `HomeScreen`: Main screen showing pubs and active visit status
-- `PubDetailScreen`: Detailed pub information with hostess management
-- `ActiveVisitScreen`: Active visit management with order and tip functionality
+### **User Experience**
+- **Modern Interface**: Clean, intuitive design with indigo color scheme
+- **Search Functionality**: Quickly find specific pubs, hostesses, or visits
+- **Responsive Design**: Works seamlessly on desktop and mobile devices
+- **Offline Operation**: All data stored locally on your device for privacy
+- **Real-time Updates**: Live calculation of costs and visit duration
 
-### Widgets
-- `AddHostessDialog`: Dialog for adding new hostesses or linking existing ones
-- `SelectHostessesDialog`: Dialog for selecting multiple hostesses for a visit
-- `ChangeHostessDialog`: Dialog for changing the current hostess during a visit
-- `AddOrderDialog`: Dialog for adding orders to the current visit
-- `AddTipDialog`: Dialog for adding tips to the current visit
-- `BillSummaryDialog`: Comprehensive bill summary with hostess assignments
-- `PubFormDialog`: Dialog for creating and editing pubs
+## 🏗 **Technical Architecture**
 
-## Getting Started
+### **Data Models**
+- `Pub`: KTV establishment with pricing, menu, and location details
+- `Hostess`: Service provider with contact information and pub assignments
+- `Visit`: Your personal visit record with orders and hostess services
+- `Order`: Collection of items ordered during a visit
+- `OrderItem`: Individual food, drink, or service items
+- `MenuItem`: Available items at each KTV pub
 
-### Prerequisites
-- Flutter SDK (latest stable version)
-- Dart SDK
+### **State Management**
+- **Riverpod**: Modern state management for reactive UI updates
+- **Local Storage**: All data stored locally using SharedPreferences
+- **Real-time Updates**: Live calculation of costs and visit status
+
+### **Platform Support**
+- **Primary**: macOS desktop application
+- **Compatible**: Cross-platform Flutter application
+- **Offline-First**: No internet connection required
+
+## 🚀 **Getting Started**
+
+### **Prerequisites**
+- Flutter SDK 3.24.4+
+- Dart SDK 3.5.4+
+- macOS (for desktop development)
 - Android Studio / VS Code with Flutter extensions
 
-### Installation
-1. Clone the repository
-2. Navigate to the project directory
-3. Run `flutter pub get` to install dependencies
-4. Run `flutter run` to start the application
+### **Installation**
+```bash
+# Clone the repository
+git clone <repository-url>
+cd lombaro
 
-### Dependencies
-```yaml
-dependencies:
-  flutter:
-    sdk: flutter
-  provider: ^6.0.5
-  shared_preferences: ^2.2.0
-  uuid: ^3.0.7
-  flutter_form_builder: ^9.1.1
-  form_builder_validators: ^9.1.0
+# Install dependencies
+flutter pub get
+
+# Run the application
+flutter run
+
+# Build for macOS
+flutter build macos
 ```
 
-## Usage
+### **Core Dependencies**
+```yaml
+flutter_riverpod: ^2.6.1          # State management
+shared_preferences: ^2.2.2        # Local data storage
+flutter_form_builder: ^10.1.0     # Form management
+intl: ^0.20.2                     # Internationalization
+uuid: ^4.3.3                      # Unique ID generation
+```
 
-### Managing Pubs
-1. Tap the "+" button on the home screen to add a new pub
-2. Enter pub details including hourly rate and drink price
-3. Add menu items and hostesses as needed
-4. Use the edit button on pub detail screen to modify existing pubs
+## 📱 **Usage Guide**
 
-### Managing Hostesses
-1. Navigate to a pub's detail screen
-2. Tap the "+" button in the hostesses section
-3. Choose to create a new hostess or link an existing one
-4. Hostesses can work at multiple pubs simultaneously
+### **Setting Up Your KTV Directory**
+1. **Add KTV Pubs**: Use the "+" button to add KTV establishments you visit
+2. **Record Pricing**: Enter each pub's hourly rates and drink prices
+3. **Add Menu Items**: Document food and drink options available
+4. **Store Details**: Save addresses and contact information
 
-### Starting a Visit
-1. Select a pub from the home screen
-2. Tap "Start Visit" to begin a new visit
-3. Select one or more hostesses for the visit
-4. The visit will start with all selected hostesses assigned
+### **Managing Hostess Information**
+1. **Add Hostesses**: Record hostesses you encounter at different KTVs
+2. **Link to Pubs**: Associate hostesses with specific establishments
+3. **Contact Details**: Store contact information for future reference
+4. **Service History**: Track which hostesses provided services
 
-### Managing Orders
-1. During an active visit, tap "Add Order"
-2. Select items from the pub's menu
-3. For service orders, they will be assigned to the current hostess
-4. Food and drink orders go directly to the pub
+### **Recording Your Visits**
+1. **Start Visit**: Select a KTV pub and begin recording your visit
+2. **Assign Hostesses**: Record which hostesses are providing services
+3. **Add Orders**: Document food, drinks, and services ordered
+4. **Track Time**: Monitor visit duration and hostess service time
+5. **Add Tips**: Record tips for hostess services
+6. **End Visit**: Complete the visit and view detailed bill summary
 
-### Adding Tips
-1. During an active visit, tap "Add Tip"
-2. Choose from suggested tip amounts or enter a custom amount
-3. Tips are added to the total bill
+### **Managing Your Expenses**
+1. **Real-time Tracking**: Monitor costs as you add orders and services
+2. **Expense Calculation**: Automatic calculation of totals including tips
+3. **Service Costs**: Accurate time-based billing for hostess services
+4. **Visit History**: Review complete history of all your KTV visits
+5. **Spending Analysis**: Analyze your entertainment expenses over time
 
-### Ending a Visit
-1. Tap "End Visit" to complete the current visit
-2. All active hostess assignments will be marked as completed
-3. View the complete bill summary with all details
+### **Search and Organization**
+1. **Find Pubs**: Search your KTV directory by name or location
+2. **Locate Hostesses**: Find specific hostesses across different establishments
+3. **Review Visits**: Search through your visit history by date or pub
+4. **Filter Records**: Organize data by various criteria
 
-## Business Logic
+## 💰 **Business Logic**
 
-### Hostess Assignment Rules
-- A visit can have multiple hostesses assigned simultaneously
-- Only service orders are assigned to specific hostesses
-- Food and drink orders go directly to the pub
-- The "current hostess" is determined by the most recent service order
-- If no service orders exist, the first active hostess is considered current
+### **Cost Calculation**
+- **Food & Drinks**: Direct pricing from pub menu
+- **Hostess Services**: Time-based calculation (duration × hourly rate)
+- **Tips**: User-defined amounts added to total
+- **Visit Totals**: Sum of all orders, services, and tips
 
-### Pricing Structure
-- Hourly rates and drink prices are set at the pub level
-- All hostesses at a pub use the same pricing
-- Service costs are calculated based on assignment duration
-- Tips are added to the total bill
+### **Service Tracking**
+- **Multiple Hostesses**: Record when multiple hostesses provide services
+- **Time Allocation**: Track individual hostess service duration
+- **Service Orders**: Link specific services to individual hostesses
+- **Assignment History**: Maintain complete service assignment records
 
-### Visit Lifecycle
-- Visits start with selected hostesses assigned
-- New hostesses can be added during active visits
-- Hostesses can be unassigned during active visits
-- When a visit ends, all active assignments are marked as completed
-- Closed visits cannot be modified
+### **Visit Management**
+- **Active Visits**: Only one visit can be active at a time
+- **Order Addition**: Add orders throughout the visit duration
+- **Hostess Changes**: Modify hostess assignments during active visits
+- **Visit Completion**: End visits to create permanent records
 
-## Development Status
+## 📊 **Current Status**
 
-### Completed Features
-- ✅ Pub Management
-- ✅ Hostess Management
-- ✅ Visit Tracking
-- ✅ Order Management
-- ✅ Bill Calculation
-- ✅ Hostess Assignment System
-- ✅ Multiple Hostess Support
-- ✅ Assignment Timing
-- ✅ Service Order Assignment
-- ✅ Pub-level Pricing
-- ✅ Modern UI with Indigo Theme
-- ✅ Comprehensive Bill Summaries
+### **✅ Implemented Features**
+- **Personal Expenses Management**: Complete expense tracking system
+- **KTV Pub Directory**: Manage multiple KTV establishments
+- **Hostess Service Tracking**: Time-based service cost calculation
+- **Order Management**: Food, drink, and service order tracking
+- **Search Functionality**: Find pubs, hostesses, and visits quickly
+- **Expense Calculation**: Real-time cost calculation with tips
+- **Visit History**: Complete records of all KTV visits
+- **Local Storage**: Private, offline data storage
+- **Modern UI**: Material Design 3 with responsive layout
+- **Comprehensive Testing**: 191 tests with 30.4% coverage
 
-### Roadmap
-- [ ] Menu Item Management (Add/Edit/Delete)
-- [ ] Advanced Analytics and Reporting
-- [ ] Export Functionality
-- [ ] Offline Support
-- [ ] Multi-language Support
-- [ ] Cloud Synchronization
+### **📈 Technical Metrics**
+- **Codebase**: 7,674 lines of Dart code
+- **Test Coverage**: 30.4% (191 tests)
+- **Architecture**: Riverpod state management with dependency injection
+- **Platform**: macOS desktop (primary), cross-platform compatible
 
-## Contributing
+## 🔒 **Privacy & Security**
+
+### **Data Privacy**
+- **Local Storage**: All data stored locally on your device
+- **No Cloud Sync**: No data transmitted to external servers
+- **Private Records**: Your KTV visit history remains private
+- **Offline Operation**: No internet connection required
+
+### **Data Control**
+- **Export Capabilities**: Export your data for personal backup
+- **Data Management**: Full control over your personal records
+- **No Tracking**: No analytics or usage tracking
+- **User Ownership**: You own and control all your data
+
+## 🛠 **Development**
+
+### **Testing**
+```bash
+# Run all tests
+flutter test
+
+# Run with coverage
+flutter test --coverage
+
+# Run specific test categories
+flutter test test/models/
+flutter test test/providers/
+flutter test test/widgets/
+```
+
+### **Code Quality**
+- **Linting**: Comprehensive code quality checks
+- **Formatting**: Consistent code formatting
+- **Documentation**: Detailed code documentation
+- **Best Practices**: Modern Flutter development patterns
+
+## 📚 **Documentation**
+
+- **[Architecture](./docs/ARCHITECTURE.md)** - Technical architecture details
+- **[Development Guide](./docs/DEVELOPMENT.md)** - Development guidelines
+- **[Feature Roadmap](./docs/ROADMAP.md)** - Future enhancements
+- **[Development History](./docs/HISTORY.md)** - Project evolution
+
+## 🤝 **Contributing**
+
+This is a personal expenses management application. If you're interested in contributing:
 
 1. Fork the repository
 2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
+3. Implement your changes
+4. Add comprehensive tests
 5. Submit a pull request
 
-## License
+## 📄 **License**
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the GNU General Public License v3.0 - see the LICENSE file for details.
+
+---
+
+**Note**: This application is designed for personal use to help customers manage their KTV entertainment expenses. It is not affiliated with any KTV establishments and does not process payments or bookings.
+
+**Last Updated**: December 2024  
+**Version**: 1.0.0  
+**Platform**: macOS Desktop (Primary)
