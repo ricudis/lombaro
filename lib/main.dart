@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'services/theme_service.dart';
 import 'widgets/theme_toggle_widget.dart';
 
 void main() {
