@@ -45,7 +45,8 @@ class _AddPersonalTipDialogState extends State<AddPersonalTipDialog> {
               validator: FormBuilderValidators.compose([
                 FormBuilderValidators.required(errorText: 'Amount is required'),
                 FormBuilderValidators.numeric(errorText: 'Must be a number'),
-                FormBuilderValidators.min(0.01, errorText: 'Amount must be greater than 0'),
+                FormBuilderValidators.min(0.01,
+                    errorText: 'Amount must be greater than 0'),
               ]),
             ),
             const SizedBox(height: 16),

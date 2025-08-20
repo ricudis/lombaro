@@ -53,9 +53,10 @@ void main() {
       );
     }
 
-    testWidgets('should display menu items in dialog', (WidgetTester tester) async {
+    testWidgets('should display menu items in dialog',
+        (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
@@ -68,7 +69,7 @@ void main() {
 
     testWidgets('should show custom item section', (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
@@ -78,9 +79,10 @@ void main() {
       expect(find.byIcon(Icons.add_circle), findsOneWidget);
     });
 
-    testWidgets('should open custom item dialog when add button is pressed', (WidgetTester tester) async {
+    testWidgets('should open custom item dialog when add button is pressed',
+        (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the main dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
@@ -97,9 +99,10 @@ void main() {
       expect(find.text('Quantity'), findsOneWidget);
     });
 
-    testWidgets('should show custom item dialog with form fields', (WidgetTester tester) async {
+    testWidgets('should show custom item dialog with form fields',
+        (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the main dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
@@ -115,7 +118,8 @@ void main() {
       expect(find.text('Category'), findsOneWidget);
       expect(find.text('Quantity'), findsOneWidget);
       expect(find.text('Add Item'), findsOneWidget);
-      expect(find.text('Cancel'), findsNWidgets(2)); // One in main dialog, one in custom dialog
+      expect(find.text('Cancel'),
+          findsNWidgets(2)); // One in main dialog, one in custom dialog
     });
   });
 }

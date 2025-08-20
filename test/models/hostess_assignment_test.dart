@@ -180,10 +180,14 @@ void main() {
 
       expect(unassignedAssignment.isActive, isFalse);
       expect(unassignedAssignment.unassignedAt, isNotNull);
-      expect(unassignedAssignment.id, equals('test-id')); // Should remain unchanged
-      expect(unassignedAssignment.hostessId, equals('hostess-1')); // Should remain unchanged
-      expect(unassignedAssignment.visitId, equals('visit-1')); // Should remain unchanged
-      expect(unassignedAssignment.assignedAt, equals(assignedAt)); // Should remain unchanged
+      expect(unassignedAssignment.id,
+          equals('test-id')); // Should remain unchanged
+      expect(unassignedAssignment.hostessId,
+          equals('hostess-1')); // Should remain unchanged
+      expect(unassignedAssignment.visitId,
+          equals('visit-1')); // Should remain unchanged
+      expect(unassignedAssignment.assignedAt,
+          equals(assignedAt)); // Should remain unchanged
     });
 
     test('should unassign assignment with custom time', () {
@@ -196,7 +200,8 @@ void main() {
         assignedAt: assignedAt,
       );
 
-      final unassignedAssignment = hostessAssignment.unassign(customUnassignedAt);
+      final unassignedAssignment =
+          hostessAssignment.unassign(customUnassignedAt);
 
       expect(unassignedAssignment.isActive, isFalse);
       expect(unassignedAssignment.unassignedAt, equals(customUnassignedAt));
@@ -243,7 +248,7 @@ void main() {
         assignedAt: DateTime(2024, 1, 1, 12, 0), // Later time
         unassignedAt: DateTime(2024, 1, 1, 10, 0), // Earlier time
       );
-      
+
       final duration = negativeAssignment.duration;
       expect(duration.inMilliseconds, lessThan(0));
     });

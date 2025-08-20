@@ -147,7 +147,8 @@ void main() {
       expect(shortNoteTip.note, equals('Thanks'));
 
       // Long note
-      final longNote = 'This is a very long note that describes the excellent service provided by the hostess. She was very attentive and made the evening enjoyable.';
+      final longNote =
+          'This is a very long note that describes the excellent service provided by the hostess. She was very attentive and made the evening enjoyable.';
       final longNoteTip = PersonalTip.create(
         hostessId: 'hostess-1',
         amount: 50.0,

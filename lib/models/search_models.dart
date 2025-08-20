@@ -1,4 +1,5 @@
 /// Search and filtering models for the Lombaro application
+library;
 
 import 'package:flutter/foundation.dart';
 
@@ -17,15 +18,13 @@ class DateTimeRange {
   /// Check if a date falls within this range
   bool contains(DateTime date) {
     return date.isAfter(start.subtract(const Duration(days: 1))) &&
-           date.isBefore(end.add(const Duration(days: 1)));
+        date.isBefore(end.add(const Duration(days: 1)));
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is DateTimeRange &&
-        other.start == start &&
-        other.end == end;
+    return other is DateTimeRange && other.start == start && other.end == end;
   }
 
   @override
@@ -60,9 +59,7 @@ class SearchResult {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is SearchResult &&
-        other.id == id &&
-        other.type == type;
+    return other is SearchResult && other.id == id && other.type == type;
   }
 
   @override
@@ -164,9 +161,7 @@ class PriceRange {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is PriceRange &&
-        other.min == min &&
-        other.max == max;
+    return other is PriceRange && other.min == min && other.max == max;
   }
 
   @override

@@ -18,23 +18,26 @@ void main() {
     group('calculateServiceCost', () {
       test('should calculate service cost correctly for duration', () {
         final duration = Duration(minutes: 90); // 1.5 hours
-        final cost = HostessPriceService.calculateServiceCost(duration, testPub.minuteRate);
-        
+        final cost = HostessPriceService.calculateServiceCost(
+            duration, testPub.minuteRate);
+
         // 90 minutes * $0.333/minute = $30.00
         expect(cost, equals(30.0));
       });
 
       test('should calculate service cost for zero duration', () {
         final duration = Duration.zero;
-        final cost = HostessPriceService.calculateServiceCost(duration, testPub.minuteRate);
-        
+        final cost = HostessPriceService.calculateServiceCost(
+            duration, testPub.minuteRate);
+
         expect(cost, equals(0.0));
       });
 
       test('should calculate service cost for partial minutes', () {
         final duration = Duration(minutes: 30); // 30 minutes
-        final cost = HostessPriceService.calculateServiceCost(duration, testPub.minuteRate);
-        
+        final cost = HostessPriceService.calculateServiceCost(
+            duration, testPub.minuteRate);
+
         // 30 minutes * $0.333/minute = $10.00
         expect(cost, equals(10.0));
       });
@@ -47,9 +50,10 @@ void main() {
           hourlyRate: 30.0, // $30/hour = $0.5/minute
           drinkPrice: 15.0,
         );
-        
-        final cost = HostessPriceService.calculateServiceCost(duration, highRatePub.minuteRate);
-        
+
+        final cost = HostessPriceService.calculateServiceCost(
+            duration, highRatePub.minuteRate);
+
         // 60 minutes * $0.5/minute = $30.00
         expect(cost, equals(30.0));
       });
@@ -59,12 +63,12 @@ void main() {
       test('should calculate tiered service cost correctly', () {
         final duration = Duration(minutes: 90); // 1.5 hours
         final cost = HostessPriceService.calculateTieredServiceCost(
-          duration, 
+          duration,
           30, // 30 minutes initial
           20.0, // $20 initial cost
           0.5, // $0.50 per minute after
         );
-        
+
         // Initial 30 minutes: $20.00
         // Remaining 60 minutes: 60 * $0.50 = $30.00
         // Total: $50.00
@@ -74,25 +78,26 @@ void main() {
       test('should calculate tiered service cost within initial period', () {
         final duration = Duration(minutes: 15); // 15 minutes
         final cost = HostessPriceService.calculateTieredServiceCost(
-          duration, 
+          duration,
           30, // 30 minutes initial
           20.0, // $20 initial cost
           0.5, // $0.50 per minute after
         );
-        
+
         // Within initial period: $20.00
         expect(cost, equals(20.0));
       });
 
-      test('should calculate tiered service cost exactly at initial period', () {
+      test('should calculate tiered service cost exactly at initial period',
+          () {
         final duration = Duration(minutes: 30); // 30 minutes
         final cost = HostessPriceService.calculateTieredServiceCost(
-          duration, 
+          duration,
           30, // 30 minutes initial
           20.0, // $20 initial cost
           0.5, // $0.50 per minute after
         );
-        
+
         // Exactly at initial period: $20.00
         expect(cost, equals(20.0));
       });
@@ -100,24 +105,24 @@ void main() {
       test('should return zero for invalid tiered pricing configuration', () {
         final duration = Duration(minutes: 60);
         final cost = HostessPriceService.calculateTieredServiceCost(
-          duration, 
+          duration,
           0, // Invalid: 0 initial minutes
-          20.0, 
+          20.0,
           0.5,
         );
-        
+
         expect(cost, equals(0.0));
       });
 
       test('should return zero for zero duration', () {
         final duration = Duration.zero;
         final cost = HostessPriceService.calculateTieredServiceCost(
-          duration, 
-          30, 
-          20.0, 
+          duration,
+          30,
+          20.0,
           0.5,
         );
-        
+
         expect(cost, equals(0.0));
       });
     });
@@ -125,7 +130,7 @@ void main() {
     group('calculateTotalBill', () {
       test('should calculate total bill with orders and tip', () {
         final visit = Visit.create(pubId: testPub.id);
-        
+
         // Add regular order
         final drinkItem = OrderItem.create(
           menuItem: MenuItem.create(
@@ -135,19 +140,20 @@ void main() {
           ),
           quantity: 2,
         );
-        
+
         final regularOrder = Order.create(
           hostessId: '',
           items: [drinkItem],
         );
-        
+
         final visitWithOrder = visit.copyWith(
           orders: [regularOrder],
           tip: 5.0,
         );
-        
-        final totalBill = HostessPriceService.calculateTotalBill(visitWithOrder, testPub);
-        
+
+        final totalBill =
+            HostessPriceService.calculateTotalBill(visitWithOrder, testPub);
+
         // Orders: 2 beers * $10 = $20.00
         // Hostess: $0.00 (no hostess orders)
         // Tip: $5.00
@@ -157,7 +163,7 @@ void main() {
 
       test('should calculate total bill with zero tip', () {
         final visit = Visit.create(pubId: testPub.id);
-        
+
         // Add regular order
         final drinkItem = OrderItem.create(
           menuItem: MenuItem.create(
@@ -167,19 +173,20 @@ void main() {
           ),
           quantity: 1,
         );
-        
+
         final regularOrder = Order.create(
           hostessId: '',
           items: [drinkItem],
         );
-        
+
         final visitWithOrder = visit.copyWith(
           orders: [regularOrder],
           tip: 0.0,
         );
-        
-        final totalBill = HostessPriceService.calculateTotalBill(visitWithOrder, testPub);
-        
+
+        final totalBill =
+            HostessPriceService.calculateTotalBill(visitWithOrder, testPub);
+
         // Orders: 1 beer * $10 = $10.00
         // Hostess: $0.00 (no hostess orders)
         // Tip: $0.00
@@ -191,14 +198,15 @@ void main() {
     group('calculateHostessCost', () {
       test('should return zero cost for visit without hostess orders', () {
         final visit = Visit.create(pubId: testPub.id);
-        final hostessCost = HostessPriceService.calculateHostessCost(visit, testPub);
-        
+        final hostessCost =
+            HostessPriceService.calculateHostessCost(visit, testPub);
+
         expect(hostessCost, equals(0.0));
       });
 
       test('should return zero cost for visit with only regular orders', () {
         final visit = Visit.create(pubId: testPub.id);
-        
+
         // Add regular order (not hostess order)
         final drinkItem = OrderItem.create(
           menuItem: MenuItem.create(
@@ -208,15 +216,16 @@ void main() {
           ),
           quantity: 1,
         );
-        
+
         final regularOrder = Order.create(
           hostessId: '',
           items: [drinkItem],
         );
-        
+
         final visitWithOrder = visit.copyWith(orders: [regularOrder]);
-        final hostessCost = HostessPriceService.calculateHostessCost(visitWithOrder, testPub);
-        
+        final hostessCost =
+            HostessPriceService.calculateHostessCost(visitWithOrder, testPub);
+
         expect(hostessCost, equals(0.0));
       });
     });
@@ -224,12 +233,13 @@ void main() {
     group('calculateIndividualHostessCost', () {
       test('should return zero for non-existent hostess', () {
         final visit = Visit.create(pubId: testPub.id);
-        final individualCost = HostessPriceService.calculateIndividualHostessCost(
-          visit, 
-          testPub, 
+        final individualCost =
+            HostessPriceService.calculateIndividualHostessCost(
+          visit,
+          testPub,
           'non-existent-id',
         );
-        
+
         expect(individualCost, equals(0.0));
       });
     });
@@ -238,10 +248,10 @@ void main() {
       test('should return zero duration for non-existent hostess', () {
         final visit = Visit.create(pubId: testPub.id);
         final duration = HostessPriceService.calculateHostessDuration(
-          visit, 
+          visit,
           'non-existent-id',
         );
-        
+
         expect(duration, equals(Duration.zero));
       });
     });
@@ -249,8 +259,9 @@ void main() {
     group('getIndividualHostessCosts', () {
       test('should return empty map for visit without hostess orders', () {
         final visit = Visit.create(pubId: testPub.id);
-        final individualCosts = HostessPriceService.getIndividualHostessCosts(visit, testPub);
-        
+        final individualCosts =
+            HostessPriceService.getIndividualHostessCosts(visit, testPub);
+
         expect(individualCosts, isEmpty);
       });
     });
@@ -258,8 +269,9 @@ void main() {
     group('getIndividualHostessDurations', () {
       test('should return empty map for visit without hostess orders', () {
         final visit = Visit.create(pubId: testPub.id);
-        final individualDurations = HostessPriceService.getIndividualHostessDurations(visit);
-        
+        final individualDurations =
+            HostessPriceService.getIndividualHostessDurations(visit);
+
         expect(individualDurations, isEmpty);
       });
     });

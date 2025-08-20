@@ -68,7 +68,7 @@ void main() {
       final startTime = DateTime(2024, 1, 1, 10, 0);
       final endTime = DateTime(2024, 1, 1, 12, 0);
       final order = Order.create(hostessId: 'hostess-1');
-      
+
       final visit = Visit(
         id: 'test-id',
         pubId: 'pub-1',
@@ -208,7 +208,7 @@ void main() {
       final visitWithOrder = visit.copyWith(orders: [hostessTimeOrder]);
 
       final hostessCost = visitWithOrder.calculateHostessCost(pub);
-      
+
       // The cost should be approximately 60.0 (2 hours * 0.5 per minute)
       // But since it's time-based, we'll just verify it's greater than 0
       expect(hostessCost, greaterThan(0.0));
@@ -250,13 +250,14 @@ void main() {
         id: 'order-2',
         hostessId: 'hostess-2',
         items: [OrderItem.create(menuItem: hostessTimeMenuItem, quantity: 1)],
-        timestamp: startTime.add(Duration(minutes: 30)), // Started 30 minutes ago
+        timestamp:
+            startTime.add(Duration(minutes: 30)), // Started 30 minutes ago
       );
 
       final visitWithOrders = visit.copyWith(orders: [order1, order2]);
 
       final hostessCost = visitWithOrders.calculateHostessCost(pub);
-      
+
       // The cost should be greater than 0 since both hostesses have been active
       expect(hostessCost, greaterThan(0.0));
     });
@@ -281,7 +282,8 @@ void main() {
       );
 
       final drinkItem = OrderItem.create(menuItem: drinkMenuItem, quantity: 2);
-      final hostessItem = OrderItem.create(menuItem: hostessMenuItem, quantity: 60); // 1 hour
+      final hostessItem =
+          OrderItem.create(menuItem: hostessMenuItem, quantity: 60); // 1 hour
 
       final order = Order.create(
         hostessId: 'hostess-1',
@@ -327,13 +329,14 @@ void main() {
         id: 'order-2',
         hostessId: 'hostess-1',
         items: [OrderItem.create(menuItem: hostessTimeMenuItem, quantity: 1)],
-        timestamp: startTime.add(Duration(minutes: 30)), // Started 30 minutes ago
+        timestamp:
+            startTime.add(Duration(minutes: 30)), // Started 30 minutes ago
       );
 
       final visitWithOrders = visit.copyWith(orders: [order1, order2]);
 
       final hostessDuration = visitWithOrders.getHostessDuration('hostess-1');
-      
+
       // The duration should be greater than 0 since the hostess has been active
       expect(hostessDuration, greaterThan(Duration.zero));
     });

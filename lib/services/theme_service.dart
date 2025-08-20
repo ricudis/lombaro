@@ -1,4 +1,5 @@
 /// Theme service for managing dark mode and theme preferences
+library;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,18 +10,18 @@ class ThemeService extends ChangeNotifier {
   static const String _colorSchemeKey = 'selected_color_scheme';
   static const String _useHapticFeedbackKey = 'use_haptic_feedback';
   static const String _useAnimationsKey = 'use_animations';
-  
+
   ThemeMode _themeMode = ThemeMode.system;
   ColorScheme _colorScheme = ColorScheme.fromSeed(seedColor: Colors.indigo);
   bool _useHapticFeedback = true;
   bool _useAnimations = true;
-  
+
   // Getters
   ThemeMode get themeMode => _themeMode;
   ColorScheme get colorScheme => _colorScheme;
   bool get useHapticFeedback => _useHapticFeedback;
   bool get useAnimations => _useAnimations;
-  
+
   /// Initialize theme service and load saved preferences
   Future<void> initialize() async {
     await _loadThemeMode();
@@ -29,42 +30,42 @@ class ThemeService extends ChangeNotifier {
     await _loadAnimations();
     notifyListeners();
   }
-  
+
   /// Set theme mode (system, light, dark)
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     await _saveThemeMode();
     notifyListeners();
   }
-  
+
   /// Set color scheme
   Future<void> setColorScheme(ColorScheme scheme) async {
     _colorScheme = scheme;
     await _saveColorScheme();
     notifyListeners();
   }
-  
+
   /// Toggle haptic feedback
   Future<void> toggleHapticFeedback() async {
     _useHapticFeedback = !_useHapticFeedback;
     await _saveHapticFeedback();
     notifyListeners();
   }
-  
+
   /// Toggle animations
   Future<void> toggleAnimations() async {
     _useAnimations = !_useAnimations;
     await _saveAnimations();
     notifyListeners();
   }
-  
+
   /// Get light theme configuration
   ThemeData getLightTheme() {
     return ThemeData(
       useMaterial3: true,
       colorScheme: _colorScheme,
       brightness: Brightness.light,
-      
+
       // App Bar Theme
       appBarTheme: AppBarTheme(
         backgroundColor: _colorScheme.primary,
@@ -77,7 +78,7 @@ class ThemeService extends ChangeNotifier {
           fontWeight: FontWeight.w600,
         ),
       ),
-      
+
       // Card Theme
       cardTheme: CardThemeData(
         elevation: 2,
@@ -86,7 +87,7 @@ class ThemeService extends ChangeNotifier {
         ),
         color: _colorScheme.surface,
       ),
-      
+
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -99,7 +100,7 @@ class ThemeService extends ChangeNotifier {
           elevation: 2,
         ),
       ),
-      
+
       // Floating Action Button Theme
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: _colorScheme.primary,
@@ -109,7 +110,7 @@ class ThemeService extends ChangeNotifier {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
-      
+
       // Input Decoration Theme
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
@@ -117,9 +118,10 @@ class ThemeService extends ChangeNotifier {
         ),
         filled: true,
         fillColor: _colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
-      
+
       // List Tile Theme
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -127,13 +129,13 @@ class ThemeService extends ChangeNotifier {
           borderRadius: BorderRadius.circular(8),
         ),
       ),
-      
+
       // Icon Theme
       iconTheme: IconThemeData(
         color: _colorScheme.onSurface,
         size: 24,
       ),
-      
+
       // Text Theme
       textTheme: TextTheme(
         headlineLarge: TextStyle(
@@ -162,16 +164,16 @@ class ThemeService extends ChangeNotifier {
       ),
     );
   }
-  
+
   /// Get dark theme configuration
   ThemeData getDarkTheme() {
     final darkColorScheme = _colorScheme.copyWith(brightness: Brightness.dark);
-    
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: darkColorScheme,
       brightness: Brightness.dark,
-      
+
       // App Bar Theme
       appBarTheme: AppBarTheme(
         backgroundColor: darkColorScheme.surface,
@@ -184,7 +186,7 @@ class ThemeService extends ChangeNotifier {
           fontWeight: FontWeight.w600,
         ),
       ),
-      
+
       // Card Theme
       cardTheme: CardThemeData(
         elevation: 1,
@@ -193,7 +195,7 @@ class ThemeService extends ChangeNotifier {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
-      
+
       // Elevated Button Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -206,7 +208,7 @@ class ThemeService extends ChangeNotifier {
           elevation: 2,
         ),
       ),
-      
+
       // Floating Action Button Theme
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: darkColorScheme.primary,
@@ -216,7 +218,7 @@ class ThemeService extends ChangeNotifier {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
-      
+
       // Input Decoration Theme
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(
@@ -224,9 +226,10 @@ class ThemeService extends ChangeNotifier {
         ),
         filled: true,
         fillColor: darkColorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
-      
+
       // List Tile Theme
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -234,13 +237,13 @@ class ThemeService extends ChangeNotifier {
           borderRadius: BorderRadius.circular(8),
         ),
       ),
-      
+
       // Icon Theme
       iconTheme: IconThemeData(
         color: darkColorScheme.onSurface,
         size: 24,
       ),
-      
+
       // Text Theme
       textTheme: TextTheme(
         headlineLarge: TextStyle(
@@ -269,23 +272,19 @@ class ThemeService extends ChangeNotifier {
       ),
     );
   }
-  
+
   /// Get animation duration based on user preference
   Duration getAnimationDuration() {
-    return _useAnimations 
-        ? const Duration(milliseconds: 300)
-        : Duration.zero;
+    return _useAnimations ? const Duration(milliseconds: 300) : Duration.zero;
   }
-  
+
   /// Get animation curve based on user preference
   Curve getAnimationCurve() {
-    return _useAnimations 
-        ? Curves.easeInOut
-        : Curves.linear;
+    return _useAnimations ? Curves.easeInOut : Curves.linear;
   }
-  
+
   // Private methods for persistence
-  
+
   Future<void> _loadThemeMode() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -296,7 +295,7 @@ class ThemeService extends ChangeNotifier {
       _themeMode = ThemeMode.system;
     }
   }
-  
+
   Future<void> _saveThemeMode() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -305,12 +304,12 @@ class ThemeService extends ChangeNotifier {
       // Ignore save errors
     }
   }
-  
+
   Future<void> _loadColorScheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final colorSchemeIndex = prefs.getInt(_colorSchemeKey) ?? 0;
-      
+
       // Default color schemes
       final colorSchemes = [
         ColorScheme.fromSeed(seedColor: Colors.indigo),
@@ -319,14 +318,14 @@ class ThemeService extends ChangeNotifier {
         ColorScheme.fromSeed(seedColor: Colors.purple),
         ColorScheme.fromSeed(seedColor: Colors.orange),
       ];
-      
+
       _colorScheme = colorSchemes[colorSchemeIndex % colorSchemes.length];
     } catch (e) {
       // Use default color scheme if loading fails
       _colorScheme = ColorScheme.fromSeed(seedColor: Colors.indigo);
     }
   }
-  
+
   Future<void> _saveColorScheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -336,7 +335,7 @@ class ThemeService extends ChangeNotifier {
       // Ignore save errors
     }
   }
-  
+
   Future<void> _loadHapticFeedback() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -346,7 +345,7 @@ class ThemeService extends ChangeNotifier {
       _useHapticFeedback = true;
     }
   }
-  
+
   Future<void> _saveHapticFeedback() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -355,7 +354,7 @@ class ThemeService extends ChangeNotifier {
       // Ignore save errors
     }
   }
-  
+
   Future<void> _loadAnimations() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -365,7 +364,7 @@ class ThemeService extends ChangeNotifier {
       _useAnimations = true;
     }
   }
-  
+
   Future<void> _saveAnimations() async {
     try {
       final prefs = await SharedPreferences.getInstance();

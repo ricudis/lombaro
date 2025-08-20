@@ -144,7 +144,8 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    onPressed: () => _decreaseCustomItemQuantity(index),
+                                    onPressed: () =>
+                                        _decreaseCustomItemQuantity(index),
                                     icon: const Icon(Icons.remove),
                                   ),
                                   Text(
@@ -155,12 +156,14 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
                                     ),
                                   ),
                                   IconButton(
-                                    onPressed: () => _increaseCustomItemQuantity(index),
+                                    onPressed: () =>
+                                        _increaseCustomItemQuantity(index),
                                     icon: const Icon(Icons.add),
                                   ),
                                   IconButton(
                                     onPressed: () => _removeCustomItem(index),
-                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    icon: const Icon(Icons.delete,
+                                        color: Colors.red),
                                   ),
                                 ],
                               ),
@@ -225,7 +228,9 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: (_selectedItems.isNotEmpty || _customItems.isNotEmpty) ? () => _submitOrder() : null,
+          onPressed: (_selectedItems.isNotEmpty || _customItems.isNotEmpty)
+              ? () => _submitOrder()
+              : null,
           child: const Text('Add Order'),
         ),
       ],
@@ -325,8 +330,10 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
   }
 
   double _getTotalCost() {
-    final menuItemsCost = _selectedItems.fold(0.0, (sum, item) => sum + item.totalCost);
-    final customItemsCost = _customItems.fold(0.0, (sum, item) => sum + item.totalCost);
+    final menuItemsCost =
+        _selectedItems.fold(0.0, (sum, item) => sum + item.totalCost);
+    final customItemsCost =
+        _customItems.fold(0.0, (sum, item) => sum + item.totalCost);
     return menuItemsCost + customItemsCost;
   }
 
@@ -379,7 +386,8 @@ class _AddOrderDialogState extends State<AddOrderDialog> {
 
 /// Dialog for adding custom items
 class _CustomItemDialog extends StatefulWidget {
-  final Function(String name, double price, ItemCategory category, int quantity) onAdd;
+  final Function(String name, double price, ItemCategory category, int quantity)
+      onAdd;
 
   const _CustomItemDialog({required this.onAdd});
 
@@ -422,7 +430,8 @@ class _CustomItemDialogState extends State<_CustomItemDialog> {
               validator: FormBuilderValidators.compose([
                 FormBuilderValidators.required(errorText: 'Price is required'),
                 FormBuilderValidators.numeric(errorText: 'Must be a number'),
-                FormBuilderValidators.min(0, errorText: 'Price must be positive'),
+                FormBuilderValidators.min(0,
+                    errorText: 'Price must be positive'),
               ]),
             ),
             const SizedBox(height: 16),
@@ -432,9 +441,10 @@ class _CustomItemDialogState extends State<_CustomItemDialog> {
                 labelText: 'Category',
               ),
               items: ItemCategory.values
-                  .where((category) => category != ItemCategory.hostessTime && 
-                                       category != ItemCategory.hostessDrink && 
-                                       category != ItemCategory.hostessTip)
+                  .where((category) =>
+                      category != ItemCategory.hostessTime &&
+                      category != ItemCategory.hostessDrink &&
+                      category != ItemCategory.hostessTip)
                   .map((category) => DropdownMenuItem(
                         value: category,
                         child: Text(category.name),
@@ -457,9 +467,11 @@ class _CustomItemDialogState extends State<_CustomItemDialog> {
               keyboardType: TextInputType.number,
               initialValue: '1',
               validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(errorText: 'Quantity is required'),
+                FormBuilderValidators.required(
+                    errorText: 'Quantity is required'),
                 FormBuilderValidators.numeric(errorText: 'Must be a number'),
-                FormBuilderValidators.min(1, errorText: 'Quantity must be at least 1'),
+                FormBuilderValidators.min(1,
+                    errorText: 'Quantity must be at least 1'),
               ]),
             ),
           ],
@@ -477,7 +489,7 @@ class _CustomItemDialogState extends State<_CustomItemDialog> {
               final name = formData['name'] as String;
               final price = double.parse(formData['price'] as String);
               final quantity = int.parse(formData['quantity'] as String);
-              
+
               widget.onAdd(name, price, _selectedCategory, quantity);
               Navigator.of(context).pop();
             }

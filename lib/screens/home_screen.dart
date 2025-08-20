@@ -5,7 +5,6 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/formatters.dart';
 import '../widgets/pub_form_dialog.dart';
-import '../widgets/global_search_bar.dart';
 import '../widgets/theme_toggle_widget.dart';
 import 'pub_detail_screen.dart';
 import 'active_visit_screen.dart';
@@ -20,9 +19,13 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
   @override
   void initState() {
     super.initState();
+    _searchController.addListener(_onSearchChanged);
 
     // Initialize the provider when the screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -31,7 +34,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await provider.initialize();
 
       // Check if there's an active visit and navigate to it (only once)
-      if (provider.hasActiveVisit && !provider.hasInitialNavigationToActiveVisit) {
+      if (provider.hasActiveVisit &&
+          !provider.hasInitialNavigationToActiveVisit) {
         provider.markInitialNavigationToActiveVisitDone();
         // Use a small delay to ensure the navigation happens after the build
         Future.delayed(const Duration(milliseconds: 100), () {
@@ -49,7 +53,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _searchController.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged() {
+    setState(() {
+      _searchQuery = _searchController.text.toLowerCase();
+    });
+  }
+
+  List<Pub> _getFilteredPubs(List<Pub> allPubs) {
+    if (_searchQuery.isEmpty) {
+      return allPubs;
+    }
+
+    return allPubs.where((pub) {
+      return pub.name.toLowerCase().contains(_searchQuery) ||
+          pub.address.toLowerCase().contains(_searchQuery);
+    }).toList();
   }
 
   @override
@@ -57,6 +79,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Consumer(
       builder: (context, ref, child) {
         final provider = ref.watch(appProvider);
+        final filteredPubs = _getFilteredPubs(provider.pubs);
+
         return Scaffold(
           appBar: AppBar(
             title: const Text('Lombaro - Pub Bill Manager'),
@@ -79,33 +103,59 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const QuickThemeToggle(),
             ],
-            bottom: const PreferredSize(
-              preferredSize: Size.fromHeight(60),
-              child: GlobalSearchBar(
-                showSuggestions: true,
-                showHistory: true,
-              ),
-            ),
           ),
-          body: Consumer(
-            builder: (context, ref, child) {
-              final searchState = ref.watch(searchProvider);
-              
-              // Show search results if available
-              if (searchState.hasSearchResults) {
-                return _buildSearchResults(searchState);
-              }
-              
-              // Show default pub list
-              return ListView.builder(
+          body: Column(
+            children: [
+              // Search bar for pubs
+              Container(
                 padding: const EdgeInsets.all(16),
-                itemCount: provider.pubs.length,
-                itemBuilder: (context, index) {
-                  final pub = provider.pubs[index];
-                  return _buildPubCard(context, pub, provider);
-                },
-              );
-            },
+                child: SearchBar(
+                  controller: _searchController,
+                  hintText: 'Search pubs by name or address...',
+                  leading: const Icon(Icons.search),
+                  trailing: [
+                    if (_searchController.text.isNotEmpty)
+                      IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                        },
+                        tooltip: 'Clear search',
+                      ),
+                  ],
+                ),
+              ),
+              // Results count
+              if (_searchQuery.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Text(
+                        '${filteredPubs.length} pub${filteredPubs.length == 1 ? '' : 's'} found',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 8),
+              // Main content area
+              Expanded(
+                child: filteredPubs.isEmpty && _searchQuery.isNotEmpty
+                    ? _buildNoResults()
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: filteredPubs.length,
+                        itemBuilder: (context, index) {
+                          final pub = filteredPubs[index];
+                          return _buildPubCard(context, pub, provider);
+                        },
+                      ),
+              ),
+            ],
           ),
           floatingActionButton: FloatingActionButton(
             onPressed: () => _showAddPubDialog(context, provider),
@@ -133,41 +183,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
-                      child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Pub image
-                if (pub.imagePath != null)
-                  Container(
-                    width: double.infinity,
-                    height: 120,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: Image.file(
-                        File(pub.imagePath!),
-                        width: double.infinity,
-                        height: 120,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            width: double.infinity,
-                            height: 120,
-                            color: Colors.grey[200],
-                            child: const Icon(
-                              Icons.business,
-                              size: 40,
-                              color: Colors.grey,
-                            ),
-                          );
-                        },
-                      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Pub image
+              if (pub.imagePath != null)
+                Container(
+                  width: double.infinity,
+                  height: 120,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Image.file(
+                      File(pub.imagePath!),
+                      width: double.infinity,
+                      height: 120,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: double.infinity,
+                          height: 120,
+                          color: Colors.grey[200],
+                          child: const Icon(
+                            Icons.business,
+                            size: 40,
+                            color: Colors.grey,
+                          ),
+                        );
+                      },
                     ),
                   ),
-                Row(
+                ),
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
@@ -321,71 +371,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSearchResults(dynamic searchProvider) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: searchProvider.searchResults.length,
-      itemBuilder: (context, index) {
-        final result = searchProvider.searchResults[index];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            leading: _getSearchResultIcon(result.type),
-            title: Text(result.title),
-            subtitle: Text(result.subtitle),
-            trailing: Text(
-              '${(result.relevance * 100).round()}%',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 12,
-              ),
-            ),
-            onTap: () {
-              // Handle search result selection
-              _handleSearchResultTap(result);
-            },
+  Widget _buildNoResults() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.search_off,
+            size: 64,
+            color: Colors.grey[400],
           ),
-        );
-      },
-    );
-  }
-
-  Widget _getSearchResultIcon(SearchType type) {
-    switch (type) {
-      case SearchType.pub:
-        return const CircleAvatar(
-          backgroundColor: Colors.indigo,
-          child: Icon(Icons.local_bar, color: Colors.white),
-        );
-      case SearchType.hostess:
-        return const CircleAvatar(
-          backgroundColor: Colors.pink,
-          child: Icon(Icons.person, color: Colors.white),
-        );
-      case SearchType.visit:
-        return const CircleAvatar(
-          backgroundColor: Colors.green,
-          child: Icon(Icons.receipt, color: Colors.white),
-        );
-      case SearchType.order:
-        return const CircleAvatar(
-          backgroundColor: Colors.orange,
-          child: Icon(Icons.shopping_cart, color: Colors.white),
-        );
-      case SearchType.all:
-        return const CircleAvatar(
-          backgroundColor: Colors.grey,
-          child: Icon(Icons.search, color: Colors.white),
-        );
-    }
-  }
-
-  void _handleSearchResultTap(SearchResult result) {
-    // TODO: Implement navigation based on search result type
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Selected: ${result.title}'),
-        duration: const Duration(seconds: 1),
+          const SizedBox(height: 16),
+          Text(
+            'No pubs found',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[600],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Try adjusting your search terms',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey[500],
+            ),
+          ),
+        ],
       ),
     );
   }

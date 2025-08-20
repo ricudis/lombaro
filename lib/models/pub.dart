@@ -13,7 +13,7 @@ class Pub {
   final List<MenuItem> menuItems;
   final double totalSpent;
   final String? imagePath;
-  
+
   // Tiered pricing structure
   final int initialMinutes;
   final double initialCost;
@@ -63,7 +63,8 @@ class Pub {
       imagePath: imagePath ?? this.imagePath,
       initialMinutes: initialMinutes ?? this.initialMinutes,
       initialCost: initialCost ?? this.initialCost,
-      subsequentRatePerMinute: subsequentRatePerMinute ?? this.subsequentRatePerMinute,
+      subsequentRatePerMinute:
+          subsequentRatePerMinute ?? this.subsequentRatePerMinute,
     );
   }
 
@@ -104,7 +105,8 @@ class Pub {
       imagePath: json['imagePath'] as String?,
       initialMinutes: json['initialMinutes'] as int? ?? 0,
       initialCost: json['initialCost'] as double? ?? 0.0,
-      subsequentRatePerMinute: json['subsequentRatePerMinute'] as double? ?? 0.0,
+      subsequentRatePerMinute:
+          json['subsequentRatePerMinute'] as double? ?? 0.0,
     );
   }
 
@@ -147,16 +149,18 @@ class Pub {
   /// Calculate the total cost for hostess services using tiered pricing
   double calculateTieredServiceCost(Duration duration) {
     return HostessPriceService.calculateTieredServiceCost(
-      duration, 
-      initialMinutes, 
-      initialCost, 
+      duration,
+      initialMinutes,
+      initialCost,
       subsequentRatePerMinute,
     );
   }
 
   /// Check if this pub uses tiered pricing
   bool get usesTieredPricing {
-    return initialMinutes > 0 && initialCost > 0.0 && subsequentRatePerMinute > 0.0;
+    return initialMinutes > 0 &&
+        initialCost > 0.0 &&
+        subsequentRatePerMinute > 0.0;
   }
 }
 

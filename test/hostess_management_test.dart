@@ -659,58 +659,62 @@ void main() {
       // This test simulates the AppProvider behavior for linking hostesses
       final pubs = <Pub>[];
       final hostesses = <Hostess>[];
-      
+
       // Create a pub and hostess
       final pub = Pub.create(name: 'Test Pub', address: '123 Test Street');
       final hostess = Hostess.create(name: 'Test Hostess');
-      
+
       pubs.add(pub);
       hostesses.add(hostess);
-      
+
       // Simulate linking hostess to pub (updateHostess behavior)
       final updatedHostess = hostess.copyWith(pubIds: [pub.id]);
       final hostessIndex = hostesses.indexWhere((h) => h.id == hostess.id);
       hostesses[hostessIndex] = updatedHostess;
-      
+
       // Update pub to reflect hostess assignment
       final pubIndex = pubs.indexWhere((p) => p.id == pub.id);
-      final updatedPub = pub.copyWith(hostessIds: [...pub.hostessIds, hostess.id]);
+      final updatedPub =
+          pub.copyWith(hostessIds: [...pub.hostessIds, hostess.id]);
       pubs[pubIndex] = updatedPub;
-      
+
       // Verify the bidirectional relationship
       expect(updatedHostess.pubIds, contains(pub.id));
       expect(updatedPub.hostessIds, contains(hostess.id));
       expect(updatedPub.hostessIds.length, equals(1));
-      
+
       // Verify the hostess count calculation (as used in home screen)
       final hostessCount = updatedPub.hostessIds.length;
       expect(hostessCount, equals(1));
     });
 
-    test('should update pub hostess count when creating new hostess with pub assignment', () {
+    test(
+        'should update pub hostess count when creating new hostess with pub assignment',
+        () {
       // This test simulates the AppProvider behavior for adding new hostesses
       final pubs = <Pub>[];
-      
+
       // Create a pub
       final pub = Pub.create(name: 'Test Pub', address: '123 Test Street');
       pubs.add(pub);
-      
+
       // Create a new hostess with pub assignment
       final newHostess = Hostess.create(
         name: 'New Hostess',
         pubIds: [pub.id],
       );
-      
+
       // Simulate addHostess behavior
-      final updatedPub = pub.copyWith(hostessIds: [...pub.hostessIds, newHostess.id]);
+      final updatedPub =
+          pub.copyWith(hostessIds: [...pub.hostessIds, newHostess.id]);
       final pubIndex = pubs.indexWhere((p) => p.id == pub.id);
       pubs[pubIndex] = updatedPub;
-      
+
       // Verify the bidirectional relationship
       expect(newHostess.pubIds, contains(pub.id));
       expect(updatedPub.hostessIds, contains(newHostess.id));
       expect(updatedPub.hostessIds.length, equals(1));
-      
+
       // Verify the hostess count calculation
       final hostessCount = updatedPub.hostessIds.length;
       expect(hostessCount, equals(1));
@@ -719,37 +723,39 @@ void main() {
     test('should handle multiple hostesses linked to same pub', () {
       final pubs = <Pub>[];
       final hostesses = <Hostess>[];
-      
+
       // Create a pub
       final pub = Pub.create(name: 'Test Pub', address: '123 Test Street');
       pubs.add(pub);
-      
+
       // Create multiple hostesses
       final hostess1 = Hostess.create(name: 'Hostess 1');
       final hostess2 = Hostess.create(name: 'Hostess 2');
       final hostess3 = Hostess.create(name: 'Hostess 3');
-      
+
       hostesses.addAll([hostess1, hostess2, hostess3]);
-      
+
       // Simulate linking all hostesses to the pub
       var updatedPub = pub;
       for (final hostess in hostesses) {
         final updatedHostess = hostess.copyWith(pubIds: [pub.id]);
         final hostessIndex = hostesses.indexWhere((h) => h.id == hostess.id);
         hostesses[hostessIndex] = updatedHostess;
-        
-        updatedPub = updatedPub.copyWith(hostessIds: [...updatedPub.hostessIds, hostess.id]);
+
+        updatedPub = updatedPub
+            .copyWith(hostessIds: [...updatedPub.hostessIds, hostess.id]);
       }
-      
+
       // Verify all hostesses are linked to the pub
       for (final hostess in hostesses) {
         expect(hostess.pubIds, contains(pub.id));
       }
-      
+
       // Verify the pub has all hostesses
       expect(updatedPub.hostessIds.length, equals(3));
-      expect(updatedPub.hostessIds, containsAll([hostess1.id, hostess2.id, hostess3.id]));
-      
+      expect(updatedPub.hostessIds,
+          containsAll([hostess1.id, hostess2.id, hostess3.id]));
+
       // Verify the hostess count calculation
       final hostessCount = updatedPub.hostessIds.length;
       expect(hostessCount, equals(3));
@@ -758,40 +764,41 @@ void main() {
     test('should handle unlinking hostess from pub', () {
       final pubs = <Pub>[];
       final hostesses = <Hostess>[];
-      
+
       // Create a pub with multiple hostesses
       final pub = Pub.create(name: 'Test Pub', address: '123 Test Street');
       final hostess1 = Hostess.create(name: 'Hostess 1');
       final hostess2 = Hostess.create(name: 'Hostess 2');
-      
+
       pubs.add(pub);
       hostesses.addAll([hostess1, hostess2]);
-      
+
       // Initially link both hostesses
       var updatedPub = pub.copyWith(hostessIds: [hostess1.id, hostess2.id]);
       final updatedHostess1 = hostess1.copyWith(pubIds: [pub.id]);
       final updatedHostess2 = hostess2.copyWith(pubIds: [pub.id]);
-      
+
       hostesses[0] = updatedHostess1;
       hostesses[1] = updatedHostess2;
-      
+
       // Verify initial state
       expect(updatedPub.hostessIds.length, equals(2));
-      
+
       // Simulate unlinking hostess2 (updateHostess behavior)
       final unlinkedHostess2 = updatedHostess2.copyWith(pubIds: []);
       hostesses[1] = unlinkedHostess2;
-      
+
       // Update pub to remove hostess2
       updatedPub = updatedPub.copyWith(
-        hostessIds: updatedPub.hostessIds.where((id) => id != hostess2.id).toList(),
+        hostessIds:
+            updatedPub.hostessIds.where((id) => id != hostess2.id).toList(),
       );
-      
+
       // Verify hostess2 is unlinked
       expect(unlinkedHostess2.pubIds, isEmpty);
       expect(updatedPub.hostessIds, contains(hostess1.id));
       expect(updatedPub.hostessIds, isNot(contains(hostess2.id)));
-      
+
       // Verify the hostess count calculation
       final hostessCount = updatedPub.hostessIds.length;
       expect(hostessCount, equals(1));
@@ -800,35 +807,36 @@ void main() {
     test('should handle hostess reassignment between pubs', () {
       final pubs = <Pub>[];
       final hostesses = <Hostess>[];
-      
+
       // Create two pubs
       final pub1 = Pub.create(name: 'Pub 1', address: '123 Street');
       final pub2 = Pub.create(name: 'Pub 2', address: '456 Street');
       pubs.addAll([pub1, pub2]);
-      
+
       // Create a hostess
       final hostess = Hostess.create(name: 'Test Hostess');
       hostesses.add(hostess);
-      
+
       // Initially link hostess to pub1
       var updatedPub1 = pub1.copyWith(hostessIds: [hostess.id]);
-      
+
       // Simulate reassigning hostess from pub1 to pub2
       final reassignedHostess = hostess.copyWith(pubIds: [pub2.id]);
       hostesses[0] = reassignedHostess;
-      
+
       // Update pubs to reflect the change
       updatedPub1 = updatedPub1.copyWith(
-        hostessIds: updatedPub1.hostessIds.where((id) => id != hostess.id).toList(),
+        hostessIds:
+            updatedPub1.hostessIds.where((id) => id != hostess.id).toList(),
       );
       final updatedPub2 = pub2.copyWith(hostessIds: [hostess.id]);
-      
+
       // Verify the reassignment
       expect(reassignedHostess.pubIds, contains(pub2.id));
       expect(reassignedHostess.pubIds, isNot(contains(pub1.id)));
       expect(updatedPub1.hostessIds, isEmpty);
       expect(updatedPub2.hostessIds, contains(hostess.id));
-      
+
       // Verify the hostess count calculations
       expect(updatedPub1.hostessIds.length, equals(0));
       expect(updatedPub2.hostessIds.length, equals(1));
@@ -838,7 +846,7 @@ void main() {
       // Test with empty pub
       final emptyPub = Pub.create(name: 'Empty Pub', address: '123 Street');
       expect(emptyPub.hostessIds.length, equals(0));
-      
+
       // Test with pub that has hostess IDs but no actual hostesses
       final pubWithIds = Pub.create(
         name: 'Pub with IDs',
@@ -846,36 +854,37 @@ void main() {
         hostessIds: ['non-existent-hostess-1', 'non-existent-hostess-2'],
       );
       expect(pubWithIds.hostessIds.length, equals(2));
-      
+
       // Test with duplicate hostess IDs (should be handled gracefully)
       final pubWithDuplicates = Pub.create(
         name: 'Pub with Duplicates',
         address: '123 Street',
         hostessIds: ['hostess-1', 'hostess-1', 'hostess-2'],
       );
-      expect(pubWithDuplicates.hostessIds.length, equals(3)); // Counts all, including duplicates
+      expect(pubWithDuplicates.hostessIds.length,
+          equals(3)); // Counts all, including duplicates
     });
 
     test('should maintain data consistency across hostess and pub updates', () {
       final pubs = <Pub>[];
       final hostesses = <Hostess>[];
-      
+
       // Create test data
       final pub = Pub.create(name: 'Test Pub', address: '123 Street');
       final hostess = Hostess.create(name: 'Test Hostess');
-      
+
       pubs.add(pub);
       hostesses.add(hostess);
-      
+
       // Simulate the complete linking process
       final linkedHostess = hostess.copyWith(pubIds: [pub.id]);
       final linkedPub = pub.copyWith(hostessIds: [hostess.id]);
-      
+
       // Verify bidirectional consistency
       expect(linkedHostess.pubIds.length, equals(linkedPub.hostessIds.length));
       expect(linkedHostess.pubIds, contains(pub.id));
       expect(linkedPub.hostessIds, contains(hostess.id));
-      
+
       // Verify that the count matches the actual relationship
       final hostessCount = linkedPub.hostessIds.length;
       final pubCount = linkedHostess.pubIds.length;

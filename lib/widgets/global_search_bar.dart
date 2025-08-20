@@ -1,4 +1,5 @@
 /// Global search bar widget with search suggestions and history
+library;
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ class GlobalSearchBar extends ConsumerStatefulWidget {
   final bool showHistory;
   final String? hintText;
   final models.SearchType? defaultSearchType;
-  
+
   const GlobalSearchBar({
     super.key,
     this.onResultSelected,
@@ -47,7 +48,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
     super.initState();
     _searchController.addListener(_onSearchChanged);
     _searchFocusNode.addListener(_onFocusChanged);
-    
+
     // Load search history on init
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(searchProvider).loadSearchHistory();
@@ -64,10 +65,10 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
 
   void _onSearchChanged() {
     final query = _searchController.text.trim();
-    
+
     // Cancel previous timer
     _debounceTimer?.cancel();
-    
+
     if (query.isEmpty) {
       setState(() {
         _suggestions = [];
@@ -76,11 +77,12 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
       });
       return;
     }
-    
+
     // Debounce search suggestions
     _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
       if (mounted && widget.showSuggestions) {
-        final suggestions = await ref.read(searchProvider).getSuggestions(query);
+        final suggestions =
+            await ref.read(searchProvider).getSuggestions(query);
         setState(() {
           _suggestions = suggestions;
           _showSuggestions = suggestions.isNotEmpty;
@@ -109,18 +111,18 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
 
   void _onSearchSubmitted(String query) async {
     if (query.trim().isEmpty) return;
-    
+
     setState(() {
       _isSearching = true;
       _showSuggestions = false;
       _showHistory = false;
     });
-    
+
     try {
       await ref.read(searchProvider).search(
-        query.trim(),
-        type: widget.defaultSearchType ?? models.SearchType.all,
-      );
+            query.trim(),
+            type: widget.defaultSearchType ?? models.SearchType.all,
+          );
     } finally {
       if (mounted) {
         setState(() {
@@ -156,7 +158,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
   @override
   Widget build(BuildContext context) {
     final searchState = ref.watch(searchProvider);
-    
+
     return Column(
       children: [
         // Main search bar
@@ -164,7 +166,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
           controller: _searchController,
           focusNode: _searchFocusNode,
           hintText: widget.hintText ?? 'Search pubs, hostesses, visits...',
-          leading: _isSearching 
+          leading: _isSearching
               ? const SizedBox(
                   width: 20,
                   height: 20,
@@ -172,33 +174,33 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
                 )
               : const Icon(Icons.search),
           trailing: [
-                         if (searchState.hasActiveFilters)
-               IconButton(
-                 icon: const Icon(Icons.filter_list, color: Colors.orange),
-                 onPressed: _showAdvancedFilters,
-                 tooltip: 'Active filters',
-               ),
-             IconButton(
-               icon: const Icon(Icons.filter_list),
-               onPressed: _showAdvancedFilters,
-               tooltip: 'Advanced filters',
-             ),
-             if (_searchController.text.isNotEmpty)
-               IconButton(
-                 icon: const Icon(Icons.clear),
-                 onPressed: () {
-                   _searchController.clear();
-                   searchState.clearSearch();
-                 },
-                 tooltip: 'Clear search',
-               ),
+            if (searchState.hasActiveFilters)
+              IconButton(
+                icon: const Icon(Icons.filter_list, color: Colors.orange),
+                onPressed: _showAdvancedFilters,
+                tooltip: 'Active filters',
+              ),
+            IconButton(
+              icon: const Icon(Icons.filter_list),
+              onPressed: _showAdvancedFilters,
+              tooltip: 'Advanced filters',
+            ),
+            if (_searchController.text.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _searchController.clear();
+                  searchState.clearSearch();
+                },
+                tooltip: 'Clear search',
+              ),
           ],
           onChanged: (value) {
             // Handled by controller listener
           },
           onSubmitted: _onSearchSubmitted,
         ),
-        
+
         // Suggestions and history overlay
         if (_showSuggestions || _showHistory)
           Container(
@@ -226,7 +228,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
     } else if (_showHistory) {
       return _buildHistoryList();
     }
-    
+
     return const SizedBox.shrink();
   }
 
@@ -253,7 +255,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
   Widget _buildHistoryList() {
     final searchState = ref.watch(searchProvider);
     final history = searchState.searchHistory;
-    
+
     if (history.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(16),
@@ -263,7 +265,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
         ),
       );
     }
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -320,7 +322,8 @@ class AdvancedFilterDialog extends ConsumerStatefulWidget {
   const AdvancedFilterDialog({super.key});
 
   @override
-  ConsumerState<AdvancedFilterDialog> createState() => _AdvancedFilterDialogState();
+  ConsumerState<AdvancedFilterDialog> createState() =>
+      _AdvancedFilterDialogState();
 }
 
 class _AdvancedFilterDialogState extends ConsumerState<AdvancedFilterDialog> {
@@ -350,12 +353,13 @@ class _AdvancedFilterDialogState extends ConsumerState<AdvancedFilterDialog> {
               ),
               onTap: _selectDateRange,
             ),
-            
+
             // Price range slider
             ListTile(
               leading: const Icon(Icons.attach_money),
               title: const Text('Price Range'),
-              subtitle: Text('\$${_priceRange.start.round()} - \$${_priceRange.end.round()}'),
+              subtitle: Text(
+                  '\$${_priceRange.start.round()} - \$${_priceRange.end.round()}'),
             ),
             RangeSlider(
               values: _priceRange,
@@ -372,7 +376,7 @@ class _AdvancedFilterDialogState extends ConsumerState<AdvancedFilterDialog> {
                 });
               },
             ),
-            
+
             // Location filter
             ListTile(
               leading: const Icon(Icons.location_on),
@@ -380,7 +384,7 @@ class _AdvancedFilterDialogState extends ConsumerState<AdvancedFilterDialog> {
               subtitle: Text(_selectedLocation ?? 'Any location'),
               onTap: _selectLocation,
             ),
-            
+
             // Active status filter
             ListTile(
               leading: const Icon(Icons.check_circle),
@@ -415,7 +419,7 @@ class _AdvancedFilterDialogState extends ConsumerState<AdvancedFilterDialog> {
       lastDate: DateTime.now(),
       initialDateRange: _selectedDateRange,
     );
-    
+
     if (picked != null) {
       setState(() {
         _selectedDateRange = picked;
@@ -505,7 +509,7 @@ class _AdvancedFilterDialogState extends ConsumerState<AdvancedFilterDialog> {
       location: _selectedLocation,
       isActive: _isActive,
     );
-    
+
     ref.read(searchProvider).applyFilters(filters);
     Navigator.of(context).pop();
   }

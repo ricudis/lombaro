@@ -43,7 +43,7 @@ class PubImagePicker extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        
+
         // Image picker buttons
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -68,7 +68,7 @@ class PubImagePicker extends StatelessWidget {
             ),
           ],
         ),
-        
+
         // Remove image button
         if (currentImagePath != null) ...[
           const SizedBox(height: 8),

@@ -28,7 +28,7 @@ class _LombaroAppState extends ConsumerState<LombaroApp> {
   @override
   Widget build(BuildContext context) {
     final themeService = ref.watch(themeServiceProvider);
-    
+
     return MaterialApp(
       title: 'Lombaro - Pub Bill Manager',
       themeMode: themeService.themeMode,

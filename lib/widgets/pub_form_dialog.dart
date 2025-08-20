@@ -47,7 +47,8 @@ class _PubFormDialogState extends State<PubFormDialog> {
             'drinkPrice': widget.pub?.drinkPrice.toString() ?? '8.0',
             'initialMinutes': widget.pub?.initialMinutes.toString() ?? '30',
             'initialCost': widget.pub?.initialCost.toString() ?? '20.0',
-            'subsequentRatePerMinute': widget.pub?.subsequentRatePerMinute.toString() ?? '0.5',
+            'subsequentRatePerMinute':
+                widget.pub?.subsequentRatePerMinute.toString() ?? '0.5',
           },
           child: SingleChildScrollView(
             child: Column(
@@ -175,7 +176,8 @@ class _PubFormDialogState extends State<PubFormDialog> {
                               labelText: 'Initial Minutes',
                               border: OutlineInputBorder(),
                               prefixIcon: Icon(Icons.access_time),
-                              helperText: 'Number of minutes included in initial cost',
+                              helperText:
+                                  'Number of minutes included in initial cost',
                             ),
                             keyboardType: TextInputType.number,
                             validator: FormBuilderValidators.compose([
@@ -209,7 +211,8 @@ class _PubFormDialogState extends State<PubFormDialog> {
                               labelText: 'Subsequent Rate per Minute (\$)',
                               border: OutlineInputBorder(),
                               prefixIcon: Icon(Icons.trending_up),
-                              helperText: 'Rate per minute after initial period',
+                              helperText:
+                                  'Rate per minute after initial period',
                             ),
                             keyboardType: TextInputType.number,
                             validator: FormBuilderValidators.compose([
@@ -253,9 +256,13 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             imagePath: _imagePath,
-            initialMinutes: _useTieredPricing ? int.parse(formData['initialMinutes']) : 0,
-            initialCost: _useTieredPricing ? double.parse(formData['initialCost']) : 0.0,
-            subsequentRatePerMinute: _useTieredPricing ? double.parse(formData['subsequentRatePerMinute']) : 0.0,
+            initialMinutes:
+                _useTieredPricing ? int.parse(formData['initialMinutes']) : 0,
+            initialCost:
+                _useTieredPricing ? double.parse(formData['initialCost']) : 0.0,
+            subsequentRatePerMinute: _useTieredPricing
+                ? double.parse(formData['subsequentRatePerMinute'])
+                : 0.0,
           ) ??
           Pub.create(
             name: formData['name'],
@@ -263,9 +270,13 @@ class _PubFormDialogState extends State<PubFormDialog> {
             hourlyRate: double.parse(formData['hourlyRate']),
             drinkPrice: double.parse(formData['drinkPrice']),
             imagePath: _imagePath,
-            initialMinutes: _useTieredPricing ? int.parse(formData['initialMinutes']) : 0,
-            initialCost: _useTieredPricing ? double.parse(formData['initialCost']) : 0.0,
-            subsequentRatePerMinute: _useTieredPricing ? double.parse(formData['subsequentRatePerMinute']) : 0.0,
+            initialMinutes:
+                _useTieredPricing ? int.parse(formData['initialMinutes']) : 0,
+            initialCost:
+                _useTieredPricing ? double.parse(formData['initialCost']) : 0.0,
+            subsequentRatePerMinute: _useTieredPricing
+                ? double.parse(formData['subsequentRatePerMinute'])
+                : 0.0,
           );
 
       Navigator.of(context).pop(pub);

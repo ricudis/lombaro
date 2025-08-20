@@ -3,10 +3,10 @@ import '../models/models.dart';
 /// Service for calculating hostess-related costs and pricing
 class HostessPriceService {
   /// Calculate the total cost for hostess services at a pub using per-minute rate
-  /// 
+  ///
   /// [duration] - The duration of hostess service
   /// [minuteRate] - The per-minute rate for hostess services
-  /// 
+  ///
   /// Returns the total cost for the given duration
   static double calculateServiceCost(Duration duration, double minuteRate) {
     final minutes = duration.inMinutes;
@@ -14,48 +14,50 @@ class HostessPriceService {
   }
 
   /// Calculate the total cost for hostess services using tiered pricing
-  /// 
+  ///
   /// [duration] - The duration of hostess service
   /// [initialMinutes] - The number of minutes included in the initial cost
   /// [initialCost] - The fixed cost for the initial period
   /// [subsequentRatePerMinute] - The rate per minute after the initial period
-  /// 
+  ///
   /// Returns the total cost for the given duration using tiered pricing
   static double calculateTieredServiceCost(
-    Duration duration, 
-    int initialMinutes, 
-    double initialCost, 
+    Duration duration,
+    int initialMinutes,
+    double initialCost,
     double subsequentRatePerMinute,
   ) {
     final totalMinutes = duration.inMinutes;
-    
+
     // If no tiered pricing is configured, return 0
-    if (initialMinutes <= 0 || initialCost <= 0.0 || subsequentRatePerMinute <= 0.0) {
+    if (initialMinutes <= 0 ||
+        initialCost <= 0.0 ||
+        subsequentRatePerMinute <= 0.0) {
       return 0.0;
     }
-    
+
     // If duration is zero, return 0 (no service provided)
     if (totalMinutes <= 0) {
       return 0.0;
     }
-    
+
     // If duration is within the initial period
     if (totalMinutes <= initialMinutes) {
       return initialCost;
     }
-    
+
     // Calculate cost for initial period plus subsequent minutes
     final subsequentMinutes = totalMinutes - initialMinutes;
     final subsequentCost = subsequentMinutes * subsequentRatePerMinute;
-    
+
     return initialCost + subsequentCost;
   }
 
   /// Calculate the total hostess cost for a visit
-  /// 
+  ///
   /// [visit] - The visit to calculate hostess costs for
   /// [pub] - The pub where the visit took place
-  /// 
+  ///
   /// Returns the total hostess cost for the visit
   static double calculateHostessCost(Visit visit, Pub pub) {
     double totalHostessCost = 0.0;
@@ -98,9 +100,9 @@ class HostessPriceService {
       // Calculate cost for this hostess's total time
       if (pub.usesTieredPricing) {
         totalHostessCost += calculateTieredServiceCost(
-          totalDuration, 
-          pub.initialMinutes, 
-          pub.initialCost, 
+          totalDuration,
+          pub.initialMinutes,
+          pub.initialCost,
           pub.subsequentRatePerMinute,
         );
       } else {
@@ -112,10 +114,10 @@ class HostessPriceService {
   }
 
   /// Calculate the total bill including tip and hostess costs
-  /// 
+  ///
   /// [visit] - The visit to calculate the total bill for
   /// [pub] - The pub where the visit took place
-  /// 
+  ///
   /// Returns the total bill amount
   static double calculateTotalBill(Visit visit, Pub pub) {
     final orderCost = visit.totalOrderCost;
@@ -124,13 +126,14 @@ class HostessPriceService {
   }
 
   /// Calculate the cost for a specific hostess in a visit
-  /// 
+  ///
   /// [visit] - The visit containing the hostess
   /// [pub] - The pub where the visit took place
   /// [hostessId] - The ID of the hostess to calculate cost for
-  /// 
+  ///
   /// Returns the cost for the specific hostess, or 0.0 if hostess not found
-  static double calculateIndividualHostessCost(Visit visit, Pub pub, String hostessId) {
+  static double calculateIndividualHostessCost(
+      Visit visit, Pub pub, String hostessId) {
     final hostessOrders = visit.hostessTimeOrders
         .where((order) => order.hostessId == hostessId)
         .toList();
@@ -163,9 +166,9 @@ class HostessPriceService {
 
     if (pub.usesTieredPricing) {
       return calculateTieredServiceCost(
-        totalDuration, 
-        pub.initialMinutes, 
-        pub.initialCost, 
+        totalDuration,
+        pub.initialMinutes,
+        pub.initialCost,
         pub.subsequentRatePerMinute,
       );
     } else {
@@ -174,10 +177,10 @@ class HostessPriceService {
   }
 
   /// Calculate the duration for a specific hostess in a visit
-  /// 
+  ///
   /// [visit] - The visit containing the hostess
   /// [hostessId] - The ID of the hostess to calculate duration for
-  /// 
+  ///
   /// Returns the total duration for the specific hostess, or Duration.zero if hostess not found
   static Duration calculateHostessDuration(Visit visit, String hostessId) {
     final hostessOrders = visit.hostessTimeOrders
@@ -214,10 +217,10 @@ class HostessPriceService {
   }
 
   /// Get a map of hostess IDs to their individual costs for a visit
-  /// 
+  ///
   /// [visit] - The visit to calculate individual hostess costs for
   /// [pub] - The pub where the visit took place
-  /// 
+  ///
   /// Returns a map where keys are hostess IDs and values are their individual costs
   static Map<String, double> getIndividualHostessCosts(Visit visit, Pub pub) {
     final hostessAssignments = <String, List<Order>>{};
@@ -229,16 +232,17 @@ class HostessPriceService {
     final individualCosts = <String, double>{};
 
     for (final hostessId in hostessAssignments.keys) {
-      individualCosts[hostessId] = calculateIndividualHostessCost(visit, pub, hostessId);
+      individualCosts[hostessId] =
+          calculateIndividualHostessCost(visit, pub, hostessId);
     }
 
     return individualCosts;
   }
 
   /// Get a map of hostess IDs to their individual durations for a visit
-  /// 
+  ///
   /// [visit] - The visit to calculate individual hostess durations for
-  /// 
+  ///
   /// Returns a map where keys are hostess IDs and values are their individual durations
   static Map<String, Duration> getIndividualHostessDurations(Visit visit) {
     final hostessAssignments = <String, List<Order>>{};
@@ -250,7 +254,8 @@ class HostessPriceService {
     final individualDurations = <String, Duration>{};
 
     for (final hostessId in hostessAssignments.keys) {
-      individualDurations[hostessId] = calculateHostessDuration(visit, hostessId);
+      individualDurations[hostessId] =
+          calculateHostessDuration(visit, hostessId);
     }
 
     return individualDurations;

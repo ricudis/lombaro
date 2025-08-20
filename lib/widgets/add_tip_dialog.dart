@@ -26,7 +26,8 @@ class _AddTipDialogState extends State<AddTipDialog> {
   void initState() {
     super.initState();
     _selectedTipAmount = widget.currentTip;
-    _tipController.text = _selectedTipAmount > 0 ? _selectedTipAmount.toString() : '';
+    _tipController.text =
+        _selectedTipAmount > 0 ? _selectedTipAmount.toString() : '';
   }
 
   @override
@@ -167,9 +168,10 @@ class _AddTipDialogState extends State<AddTipDialog> {
                 spacing: 8,
                 runSpacing: 8,
                 children: suggestedTips.map((tip) {
-                  final percentage = (tip / widget.totalOrderCost * 100).round();
+                  final percentage =
+                      (tip / widget.totalOrderCost * 100).round();
                   final isSelected = (_selectedTipAmount - tip).abs() < 0.01;
-                  
+
                   return InkWell(
                     onTap: () {
                       setState(() {
@@ -202,7 +204,9 @@ class _AddTipDialogState extends State<AddTipDialog> {
                             '$percentage%',
                             style: TextStyle(
                               fontSize: 12,
-                              color: isSelected ? Colors.white70 : Colors.grey[600],
+                              color: isSelected
+                                  ? Colors.white70
+                                  : Colors.grey[600],
                             ),
                           ),
                         ],
@@ -304,4 +308,4 @@ class _AddTipDialogState extends State<AddTipDialog> {
       }
     }
   }
-} 
+}

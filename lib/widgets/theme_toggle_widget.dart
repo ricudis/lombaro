@@ -1,4 +1,5 @@
 /// Theme toggle widget for switching between light, dark, and system themes
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,7 +15,7 @@ final themeServiceProvider = ChangeNotifierProvider<ThemeService>((ref) {
 class ThemeToggleWidget extends ConsumerWidget {
   final bool showLabel;
   final IconData? customIcon;
-  
+
   const ThemeToggleWidget({
     super.key,
     this.showLabel = false,
@@ -24,7 +25,7 @@ class ThemeToggleWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeService = ref.watch(themeServiceProvider);
-    
+
     return PopupMenuButton<ThemeMode>(
       icon: Icon(customIcon ?? Icons.brightness_6),
       tooltip: 'Change theme',
@@ -84,7 +85,7 @@ class ThemeSettingsWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeService = ref.watch(themeServiceProvider);
-    
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -105,7 +106,7 @@ class ThemeSettingsWidget extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            
+
             // Theme mode selection
             ListTile(
               leading: const Icon(Icons.brightness_6),
@@ -113,7 +114,7 @@ class ThemeSettingsWidget extends ConsumerWidget {
               subtitle: Text(_getThemeModeText(themeService.themeMode)),
               trailing: ThemeToggleWidget(showLabel: false),
             ),
-            
+
             // Haptic feedback toggle
             SwitchListTile(
               secondary: const Icon(Icons.vibration),
@@ -127,7 +128,7 @@ class ThemeSettingsWidget extends ConsumerWidget {
                 }
               },
             ),
-            
+
             // Animations toggle
             SwitchListTile(
               secondary: const Icon(Icons.animation),
@@ -146,7 +147,7 @@ class ThemeSettingsWidget extends ConsumerWidget {
       ),
     );
   }
-  
+
   String _getThemeModeText(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
@@ -166,7 +167,7 @@ class QuickThemeToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeService = ref.watch(themeServiceProvider);
-    
+
     return IconButton(
       icon: _getThemeIcon(themeService.themeMode),
       onPressed: () async {
@@ -183,7 +184,7 @@ class QuickThemeToggle extends ConsumerWidget {
             nextMode = ThemeMode.system;
             break;
         }
-        
+
         await themeService.setThemeMode(nextMode);
         if (themeService.useHapticFeedback) {
           HapticFeedback.lightImpact();
@@ -192,7 +193,7 @@ class QuickThemeToggle extends ConsumerWidget {
       tooltip: 'Toggle theme (${_getThemeModeText(themeService.themeMode)})',
     );
   }
-  
+
   Icon _getThemeIcon(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
@@ -203,7 +204,7 @@ class QuickThemeToggle extends ConsumerWidget {
         return const Icon(Icons.nightlight_round);
     }
   }
-  
+
   String _getThemeModeText(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
@@ -221,14 +222,15 @@ class AnimatedThemeToggle extends ConsumerStatefulWidget {
   const AnimatedThemeToggle({super.key});
 
   @override
-  ConsumerState<AnimatedThemeToggle> createState() => _AnimatedThemeToggleState();
+  ConsumerState<AnimatedThemeToggle> createState() =>
+      _AnimatedThemeToggleState();
 }
 
 class _AnimatedThemeToggleState extends ConsumerState<AnimatedThemeToggle>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _rotationAnimation;
-  
+
   @override
   void initState() {
     super.initState();
@@ -244,17 +246,17 @@ class _AnimatedThemeToggleState extends ConsumerState<AnimatedThemeToggle>
       curve: Curves.easeInOut,
     ));
   }
-  
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final themeService = ref.watch(themeServiceProvider);
-    
+
     return AnimatedBuilder(
       animation: _rotationAnimation,
       builder: (context, child) {
@@ -264,7 +266,7 @@ class _AnimatedThemeToggleState extends ConsumerState<AnimatedThemeToggle>
             icon: _getThemeIcon(themeService.themeMode),
             onPressed: () async {
               _controller.forward().then((_) => _controller.reset());
-              
+
               // Cycle through themes
               ThemeMode nextMode;
               switch (themeService.themeMode) {
@@ -278,19 +280,20 @@ class _AnimatedThemeToggleState extends ConsumerState<AnimatedThemeToggle>
                   nextMode = ThemeMode.system;
                   break;
               }
-              
-                             await themeService.setThemeMode(nextMode);
-               if (themeService.useHapticFeedback) {
-                 HapticFeedback.lightImpact();
-               }
+
+              await themeService.setThemeMode(nextMode);
+              if (themeService.useHapticFeedback) {
+                HapticFeedback.lightImpact();
+              }
             },
-            tooltip: 'Toggle theme (${_getThemeModeText(themeService.themeMode)})',
+            tooltip:
+                'Toggle theme (${_getThemeModeText(themeService.themeMode)})',
           ),
         );
       },
     );
   }
-  
+
   Icon _getThemeIcon(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
@@ -301,7 +304,7 @@ class _AnimatedThemeToggleState extends ConsumerState<AnimatedThemeToggle>
         return const Icon(Icons.nightlight_round);
     }
   }
-  
+
   String _getThemeModeText(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:

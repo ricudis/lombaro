@@ -104,7 +104,7 @@ class _AddHostessToVisitDialogState extends State<AddHostessToVisitDialog> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedHostessId,
+              initialValue: _selectedHostessId,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: 'Hostess',

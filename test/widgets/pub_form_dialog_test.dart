@@ -38,21 +38,26 @@ void main() {
       );
     }
 
-    testWidgets('should display tiered pricing section', (WidgetTester tester) async {
+    testWidgets('should display tiered pricing section',
+        (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
 
       // Check that tiered pricing section is present
       expect(find.text('Tiered Hostess Pricing'), findsOneWidget);
-      expect(find.text('Enable tiered pricing: First X minutes cost \$Y, then \$Z per minute'), findsOneWidget);
+      expect(
+          find.text(
+              'Enable tiered pricing: First X minutes cost \$Y, then \$Z per minute'),
+          findsOneWidget);
     });
 
-    testWidgets('should display basic pub form fields', (WidgetTester tester) async {
+    testWidgets('should display basic pub form fields',
+        (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
@@ -64,9 +69,10 @@ void main() {
       expect(find.text('Drink Price (\$)'), findsOneWidget);
     });
 
-    testWidgets('should show tiered pricing toggle', (WidgetTester tester) async {
+    testWidgets('should show tiered pricing toggle',
+        (WidgetTester tester) async {
       await tester.pumpWidget(createTestWidget());
-      
+
       // Open the dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
@@ -75,7 +81,8 @@ void main() {
       expect(find.byType(Switch), findsOneWidget);
     });
 
-    testWidgets('should load existing pub data when editing', (WidgetTester tester) async {
+    testWidgets('should load existing pub data when editing',
+        (WidgetTester tester) async {
       final existingPub = Pub.create(
         name: 'Test Pub',
         address: '123 Test Street',
@@ -85,7 +92,7 @@ void main() {
       );
 
       await tester.pumpWidget(createTestWidget(pub: existingPub));
-      
+
       // Open the dialog
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();

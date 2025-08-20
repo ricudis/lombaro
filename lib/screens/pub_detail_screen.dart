@@ -28,17 +28,38 @@ class PubDetailScreen extends ConsumerStatefulWidget {
 class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final TextEditingController _hostessSearchController =
+      TextEditingController();
+  String _hostessSearchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _hostessSearchController.addListener(_onHostessSearchChanged);
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _hostessSearchController.dispose();
     super.dispose();
+  }
+
+  void _onHostessSearchChanged() {
+    setState(() {
+      _hostessSearchQuery = _hostessSearchController.text.toLowerCase();
+    });
+  }
+
+  List<Hostess> _getFilteredHostesses(List<Hostess> allHostesses) {
+    if (_hostessSearchQuery.isEmpty) {
+      return allHostesses;
+    }
+
+    return allHostesses.where((hostess) {
+      return hostess.name.toLowerCase().contains(_hostessSearchQuery);
+    }).toList();
   }
 
   @override
@@ -331,6 +352,25 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                     ],
                   ),
                   const SizedBox(height: 12),
+                  // Search bar for hostesses
+                  if (hostesses.isNotEmpty) ...[
+                    SearchBar(
+                      controller: _hostessSearchController,
+                      hintText: 'Search hostesses by name...',
+                      leading: const Icon(Icons.search, size: 20),
+                      trailing: [
+                        if (_hostessSearchController.text.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.clear, size: 20),
+                            onPressed: () {
+                              _hostessSearchController.clear();
+                            },
+                            tooltip: 'Clear search',
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   if (hostesses.isEmpty) ...[
                     const Padding(
                       padding: EdgeInsets.all(16),
@@ -345,43 +385,69 @@ class _PubDetailScreenState extends ConsumerState<PubDetailScreen>
                       ),
                     ),
                   ] else ...[
-                    ...hostesses.map((hostess) {
-                      return ListTile(
-                        leading: hostess.imagePath != null
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: Image.file(
-                                  File(hostess.imagePath!),
-                                  width: 40,
-                                  height: 40,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return CircleAvatar(
+                    Builder(
+                      builder: (context) {
+                        final filteredHostesses =
+                            _getFilteredHostesses(hostesses);
+
+                        if (filteredHostesses.isEmpty &&
+                            _hostessSearchQuery.isNotEmpty) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(
+                              child: Text(
+                                'No hostesses found',
+                                style: TextStyle(
+                                  color: Colors.grey,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        return Column(
+                          children: filteredHostesses.map((hostess) {
+                            return ListTile(
+                              leading: hostess.imagePath != null
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: Image.file(
+                                        File(hostess.imagePath!),
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) {
+                                          return CircleAvatar(
+                                            backgroundColor: Colors.indigo[100],
+                                            child: const Icon(Icons.person,
+                                                color: Colors.indigo),
+                                          );
+                                        },
+                                      ),
+                                    )
+                                  : CircleAvatar(
                                       backgroundColor: Colors.indigo[100],
                                       child: const Icon(Icons.person,
                                           color: Colors.indigo),
-                                    );
-                                  },
-                                ),
-                              )
-                            : CircleAvatar(
-                                backgroundColor: Colors.indigo[100],
-                                child: const Icon(Icons.person,
-                                    color: Colors.indigo),
+                                    ),
+                              title: Text(hostess.name),
+                              subtitle: Text(
+                                'Minute: \$${currentPub.minuteRate.toStringAsFixed(3)} • Drink: ${Formatters.formatCurrency(currentPub.drinkPrice)}',
                               ),
-                        title: Text(hostess.name),
-                        subtitle: Text(
-                          'Minute: \$${currentPub.minuteRate.toStringAsFixed(3)} • Drink: ${Formatters.formatCurrency(currentPub.drinkPrice)}',
-                        ),
-                        trailing: IconButton(
-                          onPressed: () =>
-                              _removeHostessFromPub(hostess.id, currentPub),
-                          icon: const Icon(Icons.remove_circle_outline),
-                          tooltip: 'Remove from pub',
-                          color: Colors.red[300],
-                        ),
-                      );
-                    }),
+                              trailing: IconButton(
+                                onPressed: () => _removeHostessFromPub(
+                                    hostess.id, currentPub),
+                                icon: const Icon(Icons.remove_circle_outline),
+                                tooltip: 'Remove from pub',
+                                color: Colors.red[300],
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      },
+                    ),
                   ],
                 ],
               ),
